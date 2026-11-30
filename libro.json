@@ -16,7 +16,17 @@
    "Informática",
    "Matemáticas"
   ],
-  "palabras": [],
+  "palabras": [
+   "lógica proposicional",
+   "lógica de primer orden",
+   "tableros semánticos",
+   "formas normales",
+   "DPLL",
+   "resolución",
+   "Skolem",
+   "Julia",
+   "JuLIus"
+  ],
   "portada": "img/portada.jpg"
  },
  "cifras": {
@@ -154,6 +164,7 @@
   "mapa_conceptos": "Mapa/conceptos.json",
   "cursos": "Cursos/cursos.json",
   "ejercicios": "Compl/Ejercicios/index.html",
-  "librerias": "Julia/Librerias/"
+  "librerias": "Julia/Librerias/",
+  "empieza": "Julia/empieza.html"
  }
 }
