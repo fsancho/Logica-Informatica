@@ -1,0 +1,1049 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Aplicaciones de la LP
+
+!!!note-right
+   Todo el código de este capítulo se puede ejecutar en la propia página (en los bloques de Julia de cada sección).
+
+
+## Introducción
+
+![](img/modelado.png align=left width=50%)En general, el problema del modelado se refiere a la dificultad de representar de manera precisa y efectiva los aspectos relevantes de un dominio particular. Esto implica no solo la identificación de las variables y relaciones clave de cierta área del conocimiento, sino también la formulación de supuestos y simplificaciones que permitan un análisis manejable sin perder de vista la complejidad inherente del problema.
+
+La capacidad de traducir problemas del mundo real a formulaciones lógicas (y otros  formalismos) constituye uno de los pilares fundamentales de las Matemáticas y las Ciencias en general, y muy particularmente de la Inteligencia Artificial y la Ciencia de la Computación moderna. La Lógica Proposicional, aunque aparentemente simple en su estructura básica, ofrece un marco muy flexible y potente para capturar la esencia de una amplia gama de situaciones complejas que encontramos en dominios tan diversos como la planificación automática, diagnóstico de sistemas, verificación de software y toma de decisiones bajo incertidumbre.
+
+Esta representación es uno de los mecanismos de modelado más antiguos y estudiados en la historia de las Ciencias, y constituye una de las herramientas más versátiles y efectivas para abordar problemas que involucran razonamiento, restricciones y optimización. La capacidad de expresar condiciones lógicas mediante variables proposicionales y conectivas lógicas permite construir modelos que son explicables y manipulables mediante algoritmos computacionales.
+
+### El Arte de la Abstracción Lógica
+
+Como hemos visto ya en diversos ejemplos a lo largo del curso, la representación efectiva de un problema en cualquiera de las lógicas requiere un proceso cuidadoso de abstracción para identificar los elementos esenciales del dominio y establecer correspondencias precisas entre los conceptos del mundo real y los elementos del lenguaje (variables proposicionales, por ejemplo). Este proceso no es meramente técnico: representa un ejercicio intelectual profundo que obliga a comprender la estructura subyacente de los problemas que enfrentamos a la vez que del mecanismo formal que se use para su representación. Por ello, tiene un valor directo no solo en la resolución de problemas específicos, sino también en el desarrollo de habilidades analíticas y de pensamiento crítico que son transferibles a una amplia gama de contextos.
+
+Cuando modelamos un sistema de control de semáforos, por ejemplo, no simplemente asignamos variables a cada luz; debemos capturar las relaciones temporales, las restricciones de seguridad y las condiciones de flujo de tráfico que gobiernan el comportamiento del sistema. La elegancia de la solución final depende crucialmente de nuestra capacidad para identificar las proposiciones correctas y formular las restricciones apropiadas que preserven la semántica del problema original.
+
+### La Importancia de la Parametrización
+
+Uno de los aspectos más sofisticados en el modelado lógico es el desarrollo de representaciones parametrizadas que puedan adaptarse a instancias específicas del problema sin requerir una reformulación completa. En un primer nivel, la parametrización de variables proposicionales permite crear esquemas de representación genéricos que mantienen su validez estructural independientemente del tamaño o las características particulares de cada instancia.
+
+!!!ejemplo:#
+    Consideremos el problema clásico de coloración de grafos que ya hemos discutido. En lugar de definir variables proposicionales específicas para un grafo particular, podemos establecer un esquema parametrizado donde `color(v,c)` representa la proposición *el vértice $v$ tiene el color $c$*. 
+    
+    Esta parametrización permite expresar las restricciones fundamentales del problema mediante fórmulas que son válidas para cualquier grafo: para cada arista $(u,v)\in E$, no puede ocurrir que ambos vértices tengan el mismo color, lo cual se expresa como $¬(color(u,c) ∧ color(v,c))$ para todo color $c$.
+
+    Esta restricción puede ser formulada tanto en Lógica Proposicional como en Lógica de Primer Orden, y la elección entre ambas dependerá de las necesidades específicas del problema y de las herramientas disponibles para su resolución:
+
+    * En Lógica Proposicional (LP), deberemos instanciar todas las variables y restricciones para cada vértice y color específico, lo que puede llevar a una explosión combinatoria en el tamaño de la fórmula. Así, si tenemos $G=(V,E)$ con $|V|=n$ y $C$ el conjunto de colores con $|C|=k$, necesitaremos $n×k$ variables proposicionales y un número considerable de cláusulas para expresar todas las restricciones, que podríamos denotar $color_{v,c_i}$ para cada $v ∈ V$ y $c_i ∈ C$. Añadimos una fórmula $$¬(color_{u,c} ∧ color_{v,c})$$ por cada arista $(u,v) ∈ E$ y cada color $c ∈ C$. Si $|E|=m$, estas restricciones dan $m×k$ cláusulas, a las que hay que sumar las que piden que cada vértice tenga exactamente un color: $n$ cláusulas de «al menos uno» y $n·k(k-1)/2$ de «a lo sumo uno» (por pares).
+
+    * En Lógica de Primer Orden (LPO), podemos mantener la formulación en términos de cuantificadores y predicados, lo que nos permite expresar las mismas restricciones de manera más compacta y general. La fórmula podría escribirse como $$\forall u,v\ (E(u,v) → ∀c\ (¬(color(u,c) ∧ color(v,c))))$$ donde $E(u,v)$ es un predicado que indica la existencia de una arista entre los vértices $u$ y $v$, y $color(u,c)$ es un predicado que representa la relación de coloración entre el vértice $u$ y el color $c$. En esta formalización $u$, $v$ y $c$ son variables que pueden tomar cualquier valor dentro de sus respectivos dominios (vértices y colores).
+
+La parametrización va más allá de una mera conveniencia notacional: habilita el desarrollo de algoritmos y técnicas de resolución que pueden aplicarse sistemáticamente a familias enteras de problemas. Esto es particularmente valioso en el contexto del problema SAT, donde los solucionadores modernos pueden aprovechar patrones estructurales comunes en las formulaciones parametrizadas para optimizar su rendimiento.
+
+También permite analizar de manera más precisa las características computacionales de los modelos construidos. Al expresar el tamaño de la formulación lógica en términos de los parámetros del problema original, se pueden establecer relaciones claras entre la complejidad de la instancia del problema y los recursos computacionales requeridos para su resolución.
+
+Esta perspectiva es fundamental al considerar la aplicabilidad práctica de los modelos. Un esquema de representación que produzca formulaciones de tamaño exponencial en función de los parámetros del problema puede ser teóricamente elegante pero prácticamente inútil. Por el contrario, representaciones que mantengan una relación polinomial entre el tamaño del problema original y la formulación lógica resultante abren posibilidades reales para la aplicación de técnicas de resolución eficientes.
+
+### Preservación Semántica y Corrección
+
+![](img/semantica.png align=right width=40%)Un aspecto crítico en el diseño de representaciones parametrizadas es garantizar que la formulación lógica preserve fielmente la semántica del problema original. Esto implica no solo verificar que las soluciones válidas del problema se correspondan con modelos satisfactorios de la fórmula lógica, sino también que no se introduzcan soluciones espurias sin interpretación válida en el dominio original.
+
+La verificación de esta correspondencia semántica requiere un análisis cuidadoso de las propiedades de completitud y corrección de la representación elegida: debe demostrarse que toda solución del problema original puede expresarse como un modelo de la fórmula lógica, y recíprocamente, que todo modelo que satisface la fórmula puede interpretarse como una solución válida del problema original.
+
+La importancia de una representación sólida se pone de manifiesto cuando nos movemos de la teoría a la práctica. Los problemas del mundo real rara vez se presentan en la forma limpia y estructurada que se encuentra en los libros de texto, sino que requieren un proceso iterativo de refinamiento donde la representación inicial se ajusta y evoluciona a medida que la comprensión del dominio mejora y se enfrentan las complejidades imprevistas que aparecen durante la implementación.
+
+En este contexto, la flexibilidad inherente en las representaciones parametrizadas gana aún más valor, ya que permiten modificar aspectos específicos del modelo sin reconstruir toda la formulación, facilitando la experimentación con diferentes enfoques y la incorporación de nuevas restricciones a medida que evolucionan los requerimientos del problema.
+
+La maestría en la representación de problemas usando lenguajes lógicos formales no se adquiere únicamente a través del estudio teórico, sino mediante una práctica constante y la exposición a una diversidad de dominios de aplicación: cada problema presenta desafíos únicos que enriquecen nuestra comprensión de las posibilidades y limitaciones de este marco de representación.
+
+En las secciones siguientes vamos a explorar casos específicos que ilustran estos principios en acción, demostrando cómo la combinación de rigor teórico y experiencia práctica puede producir soluciones elegantes y eficientes a problemas complejos del mundo real.
+
+## Primeros ejercicios
+
+### El problema de los rectángulos
+
+!!!ejercicio:#
+    ![](img/rect.jpg align=right)Un rectángulo se divide en seis rectángulos menores tal y como se indica en la figura adyacente. 
+
+    Demostrar que, si cada uno de los rectángulos menores tiene un lado (base o altura) cuya medida es un número entero, entonces la medida de alguno de los lados (base o altura) del rectángulo mayor (el formado por la unión de los rectángulos menores, y que los contiene) es un número entero.
+
+##### Representación
+
+El primer paso es identificar las variables proposicionales que nos permitirán representar las propiedades relevantes del problema. En este caso, podemos definir las siguientes variables, que determinan el dominio del problema y además permiten representar la información relevante del ejemplo, así como el objetivo que se desea alcanzar (un total de $14$ variables):
+
+* $b$ (1 variable): la base del rectángulo mayor es un número entero
+* $h$ (1 variable): la altura del rectángulo mayor es un número entero
+* $b_x$ (6 variables): la base del rectángulo $x$ es un número entero
+* $h_x$ (6 variables): la altura del rectángulo $x$ es un número entero
+
+A partir de la definición del problema, podemos extraer las siguientes propiedades que deben verificarse entre las variables involucradas (observa que no se usa para nada qué significa que un lado sea un número entero, aunque se modelan las relaciones básicas como *la suma/diferencia de enteros es entero*, o *si dos lados son iguales y uno de ellos es entero, el otro también lo es*):
+
+| Regla General  | Fórmula Proposicional |
+|----------------|:---------------------|
+| Cada rectángulo tiene un lado cuya <br>medida es un número entero | $b_A∨ h_A$<br> $b_B ∨ h_B$ <br> $b_C ∨ h_C$ <br> $b_D ∨ h_D$ <br> $b_E ∨ h_E$ <br> $b_F ∨ h_F$ |
+| Descomposiciones de bases   | $b_A ∧ b_D → b_F,\quad b_F ∧ b_A → b_D,\quad b_F ∧ b_D → b_A$<br> $b_D ∧ b_E → b_B,\quad b_B ∧ b_D → b_E,\quad b_B ∧ b_E → b_D$ <br>  $b_A ∧ b_B → b,\quad b ∧ b_A → b_B,\quad b ∧ b_B → b_A$ <br>  $b_F ∧ b_E → b,\quad b ∧ b_F → b_E,\quad b ∧ b_E → b_F$ <br>  $b_A ∧ b_D ∧ b_E → b,\quad  b ∧ b_A ∧ b_D → b_E,\quad b ∧ b_A ∧ b_E → b_D,\quad b ∧ b_D ∧ b_E → b_A$ |
+| Descomposiciones de alturas |  $h_D ∧ h_F → h_E,\quad h_E ∧ h_D → h_F,\quad h_E ∧ h_F → h_D$ <br>  $h_A ∧ h_C ∧ h_F → h,\quad h ∧ h_A ∧ h_C → h_F,\quad h ∧ h_A ∧ h_F → h_C,\quad h ∧ h_C ∧ h_F → h_A$ <br>  $h_B ∧ h_D ∧ h_F → h,\quad h ∧ h_B ∧ h_D → h_F,\quad h ∧ h_B ∧ h_F → h_D,\quad h ∧ h_D ∧ h_F → h_B$ <br>  $h_B ∧ h_E → h,\quad h ∧ h_B → h_E,\quad h ∧ h_E → h_B$ |
+
+##### Objetivo
+
+|  Objetivo | Fórmula Proposicional |
+|-----------|:---------------------:|
+| Al menos uno de los lados del rectángulo<br> mayor es un número entero | $b ∨ h$ | 
+
+Formalmente, consiste en probar si $S \models b ∨ h$, donde $S$ es el conjunto de fórmulas que representan las reglas generales.
+
+!!!code:# Julia
+    <details>
+    La representación anterior, en Julia (usando la librería de Lógica Proposicional del libro):
+
+    ~~~~ Julia live
+    include("PropositionalLogic.jl")
+    b,h,b_A,h_A,b_B,h_B,b_C,h_C,b_D,h_D,b_E,h_E,b_F,h_F = vars("b","h","b_A","h_A","b_B","h_B","b_C","h_C","b_D","h_D","b_E","h_E","b_F","h_F")
+
+    R = [
+        b_A | h_A,  b_B | h_B,  b_C | h_C,  b_D | h_D,  b_E | h_E,  b_F | h_F,
+        b_A ~ b_C, 
+        b_A & b_D > b_F,  b_F & b_A > b_D,  b_F & b_D > b_A,
+        b_D & b_E > b_B,  b_B & b_D > b_E,  b_B & b_E > b_D,
+        b_A & b_B > b,  b & b_A > b_B,  b & b_B > b_A,
+        b_F & b_E > b,  b & b_F > b_E,  b & b_E > b_F,
+        b_A & b_D & b_E > b,  b & b_A & b_D > b_E,  b & b_A & b_E > b_D,  b & b_D & b_E > b_A,
+        h_D & h_F > h_E,  h_E & h_D > h_F,  h_E & h_F > h_D,
+        h_A & h_C & h_F > h,  h & h_A & h_C > h_F,  h & h_A & h_F > h_C,  h & h_C & h_F > h_A,
+        h_B & h_D & h_F > h,  h & h_B & h_D > h_F,  h & h_B & h_F > h_D,  h & h_D & h_F > h_B,
+        h_B & h_E > h,  h & h_B > h_E,  h & h_E > h_B 
+        ]
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    La conclusión se sigue de las premisas, tanto por la definición de consecuencia lógica como con DPLL:
+
+    ~~~~ Julia live
+    LC_Def(R, b | h), DPLL_LC(R, b | h)
+    ~~~~
+
+## Ejercicios Parametrizables
+
+### Variables y Fórmulas Parametrizadas
+
+Los problemas interesantes tienen una estructura que se puede expresar de manera compacta mediante variables y fórmulas parametrizadas. En este caso, la representación de las variables proposicionales se hace mediante un esquema que permite generar automáticamente las variables necesarias para cada instancia del problema, dependiendo de los parámetros involucrados.
+
+* Estructura base: **Vector**	
+
+   ```Julia
+   p = Vector{Var_PL}(undef, N)
+   for i in 1:N
+      p[i] = Var_PL("p_$i")
+   end
+   ```
+
+   O de forma más compacta:
+   ```Julia
+   p = [Var_PL("p_$i") for i in 1:N]
+   ```
+
+   El acceso desde Julia debe hacerse mediante `p[1]`, `p[2]`, ... aunque se mostrarán como `p_1`, `p_2`, ...
+
+* Estructura base: **Matriz**
+
+   ```Julia
+   p = Matrix{Var_PL}(undef, N, M)
+   for i in 1:N, j in 1:M
+      p[i, j] = Var_PL("p($i,$j)")
+   end
+   ```
+
+   O de forma más compacta:
+   ```Julia
+   p = [Var_PL("p($i,$j)") for i in 1:N, j in 1:M]
+   ```
+
+   El acceso desde Julia debe hacerse mediante `p[1,1]`, ... aunque se mostrarán como `p(1,1)`, ...
+
+* Estructura base: **Diccionario**
+
+   ```Julia
+   p = Dict{Tuple{A,B}, Var_PL}()
+   for a in A, b in B
+      p[(a,b)] = Var_PL("p($a,$b)")
+   end
+   ```
+
+   O de forma más compacta:
+   ```Julia
+   p = Dict((a, b) => Var_PL("p($a,$b)") for a in A, b in B)
+   ```
+
+   El acceso desde Julia debe hacerse mediante `p[(a1,b1)]`, ... aunque se mostrarán como `p(a1,b1)`, ...
+
+Para facilitar la creación de este tipo de estructuras, se puede utilizar la siguiente función (con despacho múltiple):
+
+* `par_vars(base, :vector, N)`: Crea un vector 1-dimensional de variables proposicionales. Usa la base como símbolo para el nombre de las variables, y N como tamaño del vector.
+* `par_vars(base, :matriz, N1, ..., Nm)`: Crea una matriz m-dimensional de variables proposicionales (`Ni` es el tamaño de la dimensión i).
+* `par_vars(base, :dict, A1, ..., An)`: Crea un diccionario de tuplas a variables proposicionales. Asocia cada tupla `(a1,...,an)` con una variable proposicional `p(a1,...,an)`. Los límites pueden ser enteros (se interpretan como 1:N) o cualquier colección.
+
+!!!code:# Julia
+    <details>
+    La definición de `par_vars` (no es parte de la librería; la definimos aquí para este capítulo):
+
+    ~~~~ Julia live
+    function par_vars(base::Union{Symbol,AbstractString}, tipo::Symbol, limites...)
+        isempty(limites) && throw(ArgumentError("Faltan los límites de la parametrización"))
+        nombre = string(base)
+        dominio(l) = l isa Integer ? (1:l) : l
+        doms = map(dominio, limites)
+        if tipo == :vector
+            length(doms) == 1 ||
+                throw(ArgumentError("Un vector necesita exactamente un límite"))
+            return [Var_PL("$(nombre)_$i") for i in doms[1]]
+        elseif tipo == :matriz
+            all(l -> l isa Integer, limites) ||
+                throw(ArgumentError("Una matriz necesita límites enteros N1,...,Nm"))
+            arr = Array{Var_PL}(undef, limites...)
+            for idx in CartesianIndices(arr)
+                arr[idx] = Var_PL("$(nombre)(" * join(Tuple(idx), ",") * ")")
+            end
+            return arr
+        elseif tipo == :dict
+            d = Dict{Tuple{eltype.(doms)...}, Var_PL}()
+            for t in Iterators.product(doms...)
+                d[t] = Var_PL("$(nombre)(" * join(t, ",") * ")")
+            end
+            return d
+        else
+            throw(ArgumentError("Tipo desconocido: $tipo (use :vector, :matriz o :dict)"))
+        end
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    Por ejemplo:
+
+    ~~~~ Julia live
+    p = par_vars(:p, :vector, 5)              # p[1] ... p[5]
+    r = par_vars(:r, :matriz, 8, 8)           # r[1,1] ... r[1,8], r[2,1], ... r[8,8]
+    C = par_vars(:C, :dict, ["ES","FR"], 1:4) # C[("ES",1)], ..., C[("ES",4)], C[("FR",1)], ..., C[("FR",4)]
+    p[3], r[2,5], C[("FR",2)]
+    ~~~~
+
+
+### Algunos operadores auxiliares
+
+!!!side:#
+    La expresión de estos operadores no es única, aunque todas las que se den deben ser equivalentes. Además, las expresiones que se muestran a continuación son versiones simples, que no consideran casos límite, que sí se consideran en las librerías de Julia implementadas.
+Para facilitar la representación de ciertos tipos de restricciones, podemos definir algunos operadores lógicos adicionales que nos permitan expresar ciertas condiciones de manera más compacta. Estos operadores no forman parte del lenguaje básico de la Lógica Proposicional, pero pueden ser definidos en términos de las conectivas estándar (¬, ∧, ∨, →). A continuación, se presentan algunos de estos operadores auxiliares $^#$:   
+
+#### Al Menos Uno
+
+Dada una colección de variables proposicionales, el operador «al menos uno» (denotado como $∃$) se utiliza para expresar que «al menos una de las variables en la colección debe ser verdadera». Formalmente, si tenemos un conjunto de variables proposicionales $vars ⊆ VP$, lo podemos expresar en LP como:
+
+$$∃(vars) = ⋁(vars)$$
+
+!!!code:# Julia
+    <details>
+    En Julia, el operador «al menos uno» se puede definir como sigue:
+
+    ~~~~ Julia live
+    # Función para crear restricciones "al menos uno"
+    function al_menos_uno(vps::Vector{Var_PL})
+        return ⋁(vps)           
+    end
+    ~~~~
+    </details>
+
+#### A lo sumo uno
+
+!!!side:#
+    Otra forma de describir este operador sería: $$⋀\limits_{v ∈ vars} (v → ⋀\limits_{u ∈ vars, u ≠ v} ¬u)$$
+Dada una colección de variables proposicionales, el operador «a lo sumo uno» (denotado como $\exists_{≤1}$) se utiliza para expresar que «a lo sumo una de las variables en la colección puede ser verdadera». Formalmente, si tenemos un conjunto de variables proposicionales $vars ⊆ VP$, lo podemos expresar como $^#$:
+
+$$\exists_{≤1}(vars) = ⋀\limits_{v_1≠v_2,v_1,v_2 ∈ vars} ¬(v_1 ∧ v_2)$$
+
+!!!side:#
+    Es más eficiente usar una representación basada en índices, con el fin de evitar que aparezcan expresiones repetidas.
+!!!code:# Julia
+    <details>
+    En Julia, el operador «a lo sumo uno» se puede definir como sigue $^#$:
+
+    ~~~~ Julia live
+    # Función para crear restricciones "a lo sumo uno"
+    function a_lo_sumo_uno(vps::Vector{Var_PL})
+        return ⋀([-(v1 & v2) for v1 in vps for v2 in vps if v1 != v2])
+    end
+    ~~~~
+
+    Escrita con índices, como indica la nota al margen, cada par aparece una sola vez (es la versión que usaremos a partir de ahora, porque las fórmulas son la mitad de grandes):
+
+    ~~~~ Julia live
+    function a_lo_sumo_uno(vps::Vector{Var_PL})
+        n = length(vps)
+        return ⋀([¬(vps[i] ∧ vps[j]) for i in 1:n-1 for j in (i+1):n])
+    end
+    ~~~~
+    </details>
+
+#### Exactamente Uno
+
+Dada una colección de variables proposicionales, el operador «exactamente uno» (denotado como $∃_{=1}$) se utiliza para expresar que «exactamente una de las variables en la colección debe ser verdadera». Formalmente, si tenemos un conjunto de variables proposicionales $vars ⊆ VP$, lo podemos expresar como:
+
+$$∃_{=1}(vars) = ∃(vars) ∧ ∃_{≤1}(vars)$$
+
+!!!code:# Julia
+    <details>
+    En Julia, el operador «exactamente uno» se puede definir como sigue:
+
+    ~~~~ Julia live
+    # Función para crear restricciones "exactamente uno"
+    function Ex1(vps::Vector{Var_PL})
+        return al_menos_uno(vps) & a_lo_sumo_uno(vps)
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    Por ejemplo, con tres variables (y `par_vars`, que vimos en el apartado anterior):
+
+    ~~~~ Julia live
+    v = par_vars(:v, :vector, 3)
+    Ex1(v)
+    ~~~~
+
+    La librería trae también estos operadores, `exactly_one` y `at_most_one`. El segundo tiene además una codificación alternativa (`encoding = :sequential`) que usa variables auxiliares y da fórmulas mucho más pequeñas, útil en problemas grandes (no es equivalente a la original, pero sí equisatisfactible):
+
+    ~~~~ Julia live
+    exactly_one(v)
+    ~~~~
+
+#### Una codificación más pequeña: la codificación secuencial
+
+La codificación de «a lo sumo uno» que acabamos de ver, **por pares**, escribe una cláusula $¬v_i ∨ ¬v_j$ por cada par de variables: $n(n-1)/2$ cláusulas. Con unas pocas variables no importa, pero en los problemas grandes (una fila de un tablero de $100 × 100$, todos los valores posibles de una casilla...) el número de cláusulas crece con el cuadrado de $n$ y se convierte en el grueso del problema.
+
+!!!side:#
+   Igual que la transformación de Tseitin del capítulo de [Formas Clausales, DPLL y Resolución](../FormasClausalesDPLLResolucion/index.html#forma_clausal/formas_clausales_equisatisfactibles_la_transformaci%C3%B3n_de_tseitin): las variables nuevas «dan nombre» a una parte del problema.
+Hay codificaciones con muchas menos cláusulas a cambio de añadir **variables auxiliares** $^#$. La más conocida es la **codificación secuencial** [@sinz2005]: para $v_1, …, v_n$ introduce $n - 1$ variables nuevas, $s_1, …, s_{n-1}$, donde $s_i$ significa «alguna de $v_1, …, v_i$ es verdadera», y las cláusulas
+
+$$¬v_1 ∨ s_1, \qquad ¬v_i ∨ s_i,\quad ¬s_{i-1} ∨ s_i,\quad ¬v_i ∨ ¬s_{i-1} \quad (1 < i < n), \qquad ¬v_n ∨ ¬s_{n-1}$$
+
+Las dos primeras propagan el «ya ha aparecido una verdadera» hacia la derecha, y la tercera impide que aparezca una segunda. En total son $3n - 4$ cláusulas, un número que crece **linealmente** con $n$.
+
+!!!att: Equisatisfactible, no equivalente
+   La fórmula que se obtiene habla de variables que no estaban en el problema, así que no es equivalente a la original, sino **equisatisfactible**: tiene modelos si y solo si los tiene la original, y de cada uno de sus modelos se obtiene uno de la original olvidando las variables $s_i$. Sirve, por tanto, para **buscar modelos** (con DPLL o CDCL), pero no para comprobar tautologías o equivalencias.
+
+!!!code:# Pruébalo
+    La librería usa la codificación secuencial con `encoding = :sequential` (en `at_most_one` y `exactly_one`) o `cardinality = :sequential` (al leer fórmulas paramétricas con `parse_formula` o `parse_premises`); las variables auxiliares se llaman `aux_…`. Con cuatro variables:
+
+    ~~~~ Julia live
+    xs = [Var_PL("x$i") for i in 1:4]
+    to_CF(at_most_one(xs; encoding = :sequential))
+    ~~~~
+
+    El número de cláusulas de las dos codificaciones:
+
+    ~~~~ Julia live
+    for n in (5, 10, 20, 50, 100)
+        xs = [Var_PL("x$i") for i in 1:n]
+        println("n = $n: por pares $(length(to_CF(at_most_one(xs)))), secuencial $(length(to_CF(at_most_one(xs; encoding = :sequential))))")
+    end
+    ~~~~
+
+Menos cláusulas no significa siempre menos tiempo: depende del algoritmo. Con el problema de las 30 reinas (siguiente apartado), la codificación secuencial reduce las cláusulas de unas 43 000 a unas 10 000 y CDCL lo resuelve en la tercera parte de tiempo; pero el DPLL de la librería, que decide las variables auxiliares en último lugar, es más lento con ella en tableros de 16 casillas de lado. En la web de JuLIus se puede elegir la codificación en **⚙ Settings**.
+
+
+### Problema de las $N$ reinas
+
+!!!ejercicio:#
+    Calcular las formas de colocar $N$ reinas en un tablero de $N×N$ de forma que no se ataquen entre sí.
+    
+    ![](img/8reinas.png width=300px)
+
+    Una reina ataca a cualquier otra pieza que se encuentre en su misma fila, columna o diagonal (principal o secundaria).
+
+    Nuestro objetivo no va a ser encontrar todas las posibles soluciones, sino únicamente dar una representación formal en una de las lógicas y usar un algoritmo como DPLL para encontrar una de las soluciones.
+
+
+En este caso, vamos a dar una formalización general, dependiendo de $N$, por lo que tendremos que hace uso de una formalización parametrizada, donde se crean las variables necesarias dependiendo del tamaño del tablero.
+
+
+##### Representación
+
+Haremos uso de $N×N$ variables proposicionales, $r_{ij}\ (1 \leq i,j \leq N)$, donde $r_{ij}$ indica si hay una reina en la fila $i$ columna $j$.
+
+Este conjunto de variables proposicionales determinan exactamente la solución del problema:
+1. El conjunto de valores $r_{ij}$ determina una colocación concreta de las reinas en el tablero. La representación de las restricciones lógicas que impondremos determinarán si esta colocación es solución del problema.
+2. Una solución cualquiera del problema se asocia únivocamente con una asignación booleana a las posiciones del tablero y, en consecuencia, a las variables proposicionales anteriores.
+
+La descomposición de las diferentes restricciones que deben cumplirse para que una colocación de reinas sea válida es la siguiente:
+1. Exactamente una reina por fila: Para cada fila, debe haber exactamente una reina en esa fila.
+$$⋀\limits_{f\in Filas} \exists_{=1}(\{r_{fj}: j\in 1:N\})$$
+
+2. Exactamente una reina por columna: Para cada columna, debe haber exactamente una reina en esa columna.
+$$⋀\limits_{c\in Columnas} \exists_{=1}(\{r_{ic}: i\in 1:N\})$$
+
+3. A lo sumo, una reina por diagonal principal (↘): Para cada diagonal principal, debe haber a lo sumo una reina en esa diagonal.
+    $$⋀\limits_{d\in D_{↘}} \exists_{≤1}(\{r_{ij}: (i,j)\in d\})$$
+    donde $D_{↘}$ es el conjunto de todas las diagonales principales del tablero.
+
+4. A lo sumo, una reina por diagonal secundaria (↙): Para cada diagonal secundaria, debe haber a lo sumo una reina en esa diagonal.
+    $$⋀\limits_{d\in D_{↙}} \exists_{≤1}(\{r_{ij}: (i,j)\in d\})$$
+    donde $D_{↙}$ es el conjunto de todas las diagonales secundarias del tablero.
+
+!!!side:#
+    Donde se usa `DPLL` podríamos usar cualquier otro algoritmo de resolución de SAT visto en los diversos temas del curso.
+!!!code:# Julia
+    <details>
+    En Julia, podemos reproducir la construcción de estas fórmulas como sigue. Observa cómo hemos definido una matriz de variables proposicionales con los mismos nombres que usamos en la representación matemática, y cómo usamos los operadores auxiliares definidos anteriormente para expresar las restricciones de manera compacta. En lugar de una única fórmula, la función devuelve la lista de todas las restricciones: los algoritmos de la librería aceptan un conjunto de fórmulas (que equivale a su conjunción), y así la forma clausal se calcula mucho más deprisa:
+
+    ~~~~ Julia live
+    # Función para el problema de las N-reinas
+    function formula_n_reinas(r::Matrix{Var_PL})        
+
+        n = size(r, 1)  # tamaño del tablero (n x n)
+
+        # Restricción 1: Exactamente una reina por fila
+        Fila(i) = [r[i, j] for j in 1:n]      # variables de la fila i
+        Filas = [Ex1(Fila(i)) for i in 1:n]
+
+        # Restricción 2: Exactamente una reina por columna
+        Columna(j) = [r[i, j] for i in 1:n]      # variables de la columna j
+        Columnas = [Ex1(Columna(j)) for j in 1:n]
+
+        # Restricción 3: A lo sumo una reina por diagonal principal (↘)
+
+        Diags1 = FormulaPL[]
+        for k in -(n-2):(n-2)  # Diagonales paralelas a la principal
+            D = [ r[i, j] for i in 1:n, j in 1:n if i - j == k ]  # variables de la 
+                                                                # diagonal principal k
+            d = length(D)
+            Diags1 = [Diags1; [!(D[i] & D[j]) for i in 1:d-1 for j in (i+1):d]]
+        end
+
+        # Restricción 4: A lo sumo una reina por diagonal secundaria (↙)
+
+        Diags2 = FormulaPL[]
+        for k in 2:(2*n)   # Diagonales paralelas a la secundaria
+            D = [ r[i, j] for i in 1:n, j in 1:n if i + j == k] # variables de la 
+                                                                # diagonal secundaria k
+            d = length(D)
+            Diags2 = [Diags2; [!(D[i] & D[j]) for i in 1:d-1 for j in (i+1):d]]
+        end
+
+        return [Filas ; Columnas ; Diags1 ; Diags2]
+    end
+    ~~~~
+
+    Para representar la solución usamos `board`, de la librería, que dibuja en un tablero las variables `r(i,j)` que son ciertas en una valoración:
+
+    ~~~~ Julia live
+    # Función para visualizar la solución de N-reinas: `board` (de la librería) coloca
+    # las variables r(i,j) verdaderas en un tablero, según sus índices.
+    function visual_sol_n_reinas(solution_dict, r::Matrix{Var_PL})
+        g = board(solution_dict, r; marks = ("♕", "▢"))
+        display(g)
+        println("
+    Reinas colocadas: $(count(==(true), g.cells))/$(size(r, 1))")
+        return g
+    end
+    ~~~~
+
+    Una función para comprobar el uso de un resolvedor LP para este problema sería $^#$:
+
+    ~~~~ Julia live
+    # Ejemplo de uso:
+    function test_n_reinas(n::Int)
+        # Generar variables r_{ij} - reina en fila i, columna j
+        r = par_vars(:r, :matriz, n, n)
+
+        # Crear la matriz de variables directamente:
+        #  r = Matrix{Var_PL}(undef, n, n)
+        #  for i in 1:n, j in 1:n
+        #      r[i,j] = Var_PL("r($i,$j)")
+        #  end
+
+        # Crear la fórmula 
+        formula = formula_n_reinas(r);
+
+        # Resolver
+        sat, sol = DPLL(formula);
+        #sol = TS_solve(formula)
+
+        # Representar
+        if sat == false
+            println("No hay solución para $n reinas.")
+        else
+            println("Solución encontrada:")
+            visual_sol_n_reinas(sol, r)
+        end
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    Una prueba de $N$-reinas para $N=4$ y para $N=8$ sería:
+
+    ~~~~ Julia live
+    test_n_reinas(4);
+    ~~~~
+
+    ~~~~ Julia live
+    test_n_reinas(8);
+    ~~~~
+
+
+### Sudoku
+
+!!!ejercicio:#
+    El Sudoku es un popular juego de lógica que consiste en rellenar una cuadrícula de $9×9$ celdas con números del $1$ al $9$, de manera que cada fila, cada columna y cada una de las nueve subcuadrículas de $3×3$ contengan todos los números del $1$ al $9$ sin repetirse.
+
+    ![](img/sudoku.png width = 20%)
+
+    El objetivo es completar la cuadrícula siguiendo estas reglas, partiendo de una configuración inicial en la que algunas celdas ya están rellenas con números.
+
+    
+
+Nuestro objetivo no va a ser encontrar todas las posibles soluciones, sino únicamente dar una representación formal en una de las lógicas y usar un algoritmo como DPLL para encontrar una de las soluciones.
+
+##### Representación
+
+De forma similar a como se hizo con el problema de las reinas, podemos representar el Sudoku utilizando una matriz de variables booleanas. En este caso, cada celda de la cuadrícula se representará como una variable que puede ser verdadera o falsa, dependiendo de si contiene un número del $1$ al $9$.
+
+Para formalizar el Sudoku, definimos un conjunto de variables $\{S(i,j,k):\ i,j,k ∈ 1:9\}$ que será verdadera si la celda en la fila $i$ y columna $j$ contiene el número $k$. Así, para cada celda de la cuadrícula, tendremos 9 variables booleanas, una para cada número posible, haciendo un total de $9 \times 9 \times 9 = 729$ variables.
+
+Las restricciones del Sudoku se pueden expresar de la siguiente manera (que damos ya con las fórmulas proposicionales correspondientes):
+
+1. **Restricciones de completado**: Cada celda debe contener exactamente algún número del 1 al 9.
+   $$⋀\limits_{i∈1:9}⋀\limits_{j∈1:9} ∃_{=1}\{S(i,j,k):\ k ∈ 1:9\}$$
+
+2. **Restricciones de fila**: Cada número del 1 al 9 debe aparecer exactamente una vez en cada fila.
+   $$⋀\limits_{k∈1:9} ⋀\limits_{i∈1:9} ∃_{=1}\{S(i,j,k):\ j ∈ 1:9\}$$
+
+3. **Restricciones de columna**: Cada número del 1 al 9 debe aparecer exactamente una vez en cada columna.
+   $$⋀\limits_{k∈1:9} ⋀\limits_{j∈1:9} ∃_{=1}\{S(i,j,k):\ i ∈ 1:9\}$$
+
+4. **Restricciones de bloque**: Cada número del 1 al 9 debe aparecer exactamente una vez en cada bloque de $3×3$.
+   $$⋀\limits_{B\in Bloques} ∃_{=1}\{S(i,j,k):\ (i,j) ∈ B\}$$
+
+5. **Restricciones de celdas iniciales**: Las celdas que ya contienen un número en la configuración inicial deben respetar esa asignación.
+
+
+!!!code:# Julia
+    <details>
+    La función que se encarga de construir la fórmula del Sudoku para una matriz de variables `S`, teniendo en cuenta un conjunto de celdas ya rellenadas, es la siguiente (de nuevo, devuelve la lista de restricciones):
+
+    ~~~~ Julia live
+    function formula_sudoku(S::Array{Var_PL}, Rellenas::Vector{Tuple{Int, Int, Int}} = [] )    
+        # Exactamente un número por celda
+        celda(i,j) = Ex1([S[i, j, k] for k in 1:9])
+        Celdas = [celda(i, j) for i in 1:9 for j in 1:9]
+
+        # Exactamente una ocurrencia de cada número por fila
+        Fila(i,k) = Ex1([S[i, j, k] for j in 1:9])
+        Filas = [Fila(i, k) for i in 1:9 for k in 1:9]
+
+        # Exactamente una ocurrencia de cada número por columna
+        Columna(j,k) = Ex1([S[i, j, k] for i in 1:9])
+        Columnas = [Columna(j, k) for j in 1:9 for k in 1:9]
+
+        # Exactamente una ocurrencia de cada número por bloque de Sudoku
+        Bloque(i, j, k) = Ex1([S[i + bi, j + bj, k] for bi in 0:2 for bj in 0:2])
+        Bloques = [Bloque(i, j, k) for i in [1 4 7] for j in [1 4 7] for k in 1:9]
+
+        # Restricciones de celdas ya rellenadas
+        Rellenas = [S[i, j, k] for (i, j, k) in Rellenas]
+
+        return [Celdas ; Filas ; Columnas ; Bloques ; Rellenas]
+    end
+    ~~~~
+
+    La función `visual_sol_sudoku` se encarga de mostrar la solución encontrada en un formato legible (con tres índices, `board` escribe en la casilla $(i,j)$ el número $k$ de la variable $S(i,j,k)$ que es cierta):
+
+    ~~~~ Julia live
+    # Función para visualizar la solución del Sudoku: con tres índices S(i,j,k),
+    # `board` escribe k en la casilla (i,j). Las casillas en blanco (·) o con varios
+    # valores ({3,7}) señalarían un error en el modelado.
+    function visual_sol_sudoku(solution_dict, S)
+        g = board(solution_dict, S)
+        display(g)
+        return g
+    end
+    ~~~~
+
+    La función para hacer la llamada al resolvedor LP y representar la solución encontrada es:
+
+    ~~~~ Julia live
+    # Ejemplo de uso:
+    function test_sudoku()
+        # Variables S(i,j,k) - número k en posición (i,j)
+        S = par_vars(:S, :matriz, 9, 9, 9)
+
+        # Crear la matriz de variables directamente:
+        #  S = Array{Var_PL}(undef, 9, 9, 9)
+        #  for i in 1:9, j in 1:9, k in 1:9
+        #      S[i,j,k] = Var_PL("S($i,$j,$k)")
+        #  end
+
+        formula = formula_sudoku(S, [(1, 1, 1), (1, 2, 2), (1, 3, 3), (1, 4, 4), 
+                                  (1, 5, 5), (1, 6, 6), (1, 7, 7), (1, 8, 8), 
+                                  (1, 9, 9)]);
+        sat, sol = DPLL(formula)
+
+        if sat == false
+            println("No hay solución para el Sudoku.")
+        else
+            println("Solución encontrada:")
+            visual_sol_sudoku(sol, S)
+        end
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    La ejecución de `test_sudoku()` resulta en (son $729$ variables y casi $12000$ cláusulas, así que tarda unos segundos):
+
+    ~~~~ Julia live
+    test_sudoku();
+    ~~~~
+
+
+### Coloreado de mapas
+
+!!!ejercicio:#
+    Dado un mapa dividido en regiones, el problema de coloreado de mapas consiste en asignar un color a cada región de manera que no haya dos regiones adyacentes (que comparten una frontera común) con el mismo color. El objetivo es utilizar el menor número posible de colores para lograr esta tarea.
+
+    ![](img/map_coloring.png width = 40%)
+
+    $\quad$
+
+Nuestro objetivo no va a ser encontrar todas las posibles soluciones, sino únicamente dar una representación formal en una de las lógicas y usar un algoritmo como DPLL para encontrar una de las soluciones.
+
+##### Representación
+
+Vamos a representar el problema de coloreado de mapas utilizando variables proposicionales. Sea $P$ el conjunto de países (o regiones) en el mapa y sea $C$ el conjunto de colores disponibles. Definimos un conjunto de variables proposicionales $\{C(p, c): p ∈ P, c ∈ C\}$, donde la variable $C(p, c)$ es verdadera si el país $p$ está coloreado con el color $c$.
+
+Hay dos restricciones principales que deben cumplirse para que una asignación de colores sea válida:
+
+1. Cada país debe tener exactamente un color asignado:
+$$⋀\limits_{p∈P} ∃_{=1}\{C(p,c): c ∈ C\}$$
+
+2. Dos países que comparten una frontera no pueden tener el mismo color:
+$$⋀\limits_{(p_1,p_2)∈F} ⋀\limits_{c∈C} ¬(C(p_1,c) ∧ C(p_2,c))$$
+
+!!!code:# Julia
+    <details>
+    La función para construir la fórmula del problema de coloreado de mapas es la siguiente (donde `C` es el conjunto de variables proposicionales, `paises` es el conjunto de países y `fronteras` es el conjunto de fronteras entre países):
+
+    ~~~~ Julia live
+    # Función para el problema del coloreado de mapas
+    function formula_coloreado_mapas(paises::Vector{String}, fronteras::Vector{Tuple{String, String}}, C, num_colores::Int = 4)
+
+        # Restricción 1: Cada país debe tener exactamente un color
+        pais_color(pais) = Ex1([C[(pais, color)] for color in 1:num_colores])
+        Coloreado_funcional = [pais_color(pais) for pais in paises]
+
+        # Restricción 2: Países que comparten frontera no pueden tener el mismo color
+        Coloreado_correcto = [ !(C[(p1, c)] & C[(p2, c)]) for (p1, p2) in fronteras for c in 1:num_colores ]
+
+        return [Coloreado_funcional ; Coloreado_correcto]
+    end
+    ~~~~
+
+    Y, como en los casos anteriores, una función para representar la solución y otra para probar el uso de un resolvedor LP sobre un mapa:
+
+    ~~~~ Julia live
+    # Función para visualizar la solución del coloreado de mapas: con `value = 2`,
+    # `board` escribe en la fila de cada país el segundo índice de C(país, color).
+    function visual_sol_coloreado_mapas(solution_dict, paises::Vector{String}, C, num_colores::Int = 4)
+        println("
+    Visualización del Coloreado de Mapas:")
+        display(board(solution_dict, :C; value = 2, rows = sort(paises)))
+    end
+
+    # Función para probar el coloreado de mapas
+    function test_coloreado_mapas(paises::Vector{String}, fronteras::Vector{Tuple{String, String}}, num_colores::Int = 4)
+        println("Probando coloreado de mapas con $(length(paises)) países y $num_colores colores")
+        println("Países: $(join(paises, ", "))")
+        println("Fronteras: $(length(fronteras)) conexiones")
+
+        # Generar variables C(pais, color) - país tiene color
+        C = par_vars(:C, :dict, paises, 1:num_colores)
+
+        # Crear la colección de variables directamente:
+        #  C = Dict{Tuple{String, Int}, Var_PL}()
+        #  for pais in paises, color in 1:num_colores
+        #      C[(pais, color)] = Var_PL("C($pais,$color)")
+        #  end
+
+        formula = formula_coloreado_mapas(paises, fronteras, C, num_colores)
+        sat, sol = DPLL(formula)
+
+        if sat == false
+            println("No hay solución para el coloreado con $num_colores colores.")
+            return sat, sol
+        else
+            println("¡Solución encontrada!")
+            visual_sol_coloreado_mapas(sol, paises, C, num_colores)
+        end
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    Lo podemos comprobar ya sobre un ejemplo concreto para ver el resultado (con $3$ colores):
+
+    ~~~~ Julia live
+    paises_europa = ["España", "Francia", "Alemania", "Italia", "Suiza", "Austria", "Bélgica"]
+    fronteras_europa = [
+        ("España", "Francia"),
+        ("Francia", "Alemania"), ("Francia", "Italia"), ("Francia", "Suiza"), ("Francia", "Bélgica"),
+        ("Alemania", "Austria"), ("Alemania", "Suiza"), ("Alemania", "Bélgica"),
+        ("Italia", "Suiza"), ("Italia", "Austria"),
+        ("Suiza", "Austria")
+    ]
+    test_coloreado_mapas(paises_europa, fronteras_europa, 3);
+    ~~~~
+
+### Puzles Lógicos: El Puzle de la Cebra
+
+!!!ejercicio:#
+    También conocido como el **Acertijo de Einstein** (aunque parece que no tiene nada que ver con Einstein, salvo la fama de que había que ser muy inteligente para resolverlo), es un acertijo lógico que se ha convertido en estándar de muchos problemas lógicos similares que aparecían como juegos en las publicaciones de principio de S. XX (tal y como hoy aparecen crucigramas o sudokus).
+
+    Han surgido muchas variantes de este acertijo. La versión que daremos sustituye la cebra por un pez (algo más común en las casas que una cebra), pero el planteamiento es el mismo. Hay versiones en las que se sustituyen las marcas de cigarrillos por alguna otra característica con mejor valoración social, en las que se cambian nacionalidades por tipos de sombreros, se cambia el número de casa, su distribución (por ejemplo, formando un círculo), o se cambian las bebidas por marcas de whisky.
+
+    En este caso, nos dan cierta información acerca de las características de un pequeño barrio formado por 5 casas en línea, y consiste en deducir qué características tiene cada una de las casas. Se sabe que cada casa tiene exactamente un ocupante de una nacionalidad distinta, está pintada de un color distinto, vive una mascota distinta, el ocupante bebe una bebida distinta y fuma una marca de cigarrillos distinta. Además, cada característica aparece en exactamente una casa.
+
+    ![](img/cebra.png align=right width=40%)Las características son:
+
+    - **Nacionalidades**: Británico, Sueco, Danés, Noruego, Alemán.
+    - **Colores**: Rojo, Verde, Amarillo, Azul, Blanco.
+    - **Mascotas**: Perro, Pájaro, Gato, Caballo, Pez.
+    - **Bebidas**: Té, Café, Leche, Cerveza, Agua.
+    - **Cigarrillos**: Pall Mall, Dunhill, Blend, Blue Master, Prince.
+
+    y la información que nos dan es:
+
+    1. El británico vive en la casa roja. 
+    2. El sueco tiene un perro.
+    3. El danés bebe té.
+    4. La casa verde está inmediatamente a la izquierda de la casa blanca.
+    5. El dueño de la casa verde bebe café.
+    6. La persona que fuma Pall Mall tiene un pájaro.
+    7. El dueño de la casa amarilla fuma Dunhill.
+    8. El hombre en la casa del medio bebe leche.
+    9. El noruego vive en la primera casa.
+    10. El hombre que fuma Blend vive al lado del que tiene un gato.
+    11. El hombre que tiene un caballo vive al lado del que fuma Dunhill.
+    12. El hombre que fuma Blue Master bebe cerveza.
+    13. El alemán fuma Prince.
+    14. El noruego vive al lado de la casa azul.
+    15. El hombre que fuma Blend vive al lado del que bebe agua.
+
+    El puzle se llama **El Puzle de la Cebra** porque la pregunta final es: **¿Quién tiene la cebra como mascota?** (en nuestro caso: **¿Quién tiene el pez como mascota?**), aunque para poder responder a esta pregunta hay que situar correctamente todas las características en las casas.
+
+##### Representación
+
+Hay muchas formas de poder representar este tipo de problemas por medio de variables proposicionales. Una de las más sencillas es considerar que las posiciones de las casas ocupan los números $1:5$ y para cada característica utilizar una variable proposicional que indique si una determinada característica está presente en una determinada casa.
+
+Por ejemplo, podríamos tener variables como:
+
+- $R_i$: La casa $i$ es roja.
+- $V_i$: La casa $i$ es verde.
+- $A_i$: La casa $i$ es amarilla.
+- ...
+
+Y así sucesivamente para las demás características (nacionalidad, mascota, bebida, cigarrillos). Luego, a partir de las pistas dadas, se pueden establecer una serie de cláusulas lógicas que deben cumplirse.
+
+Para que sea más fácil trabajar con estas variables, a menudo se utilizan matrices o tablas para organizar la información y visualizar las relaciones entre las diferentes características. En este caso, usaremos variables del tipo:
+
+| Variable | Significado |
+|----------|-------------|
+|$N_{i, n}$| El ocupante de la casa $i$ tiene nacionalidad $n$|
+|$C_{i, c}$| La casa $i$ es de color $c$|
+|$M_{i, m}$| La casa $i$ tiene la mascota $m$|
+|$B_{i, b}$| El ocupante de la casa $i$ bebe $b$|
+|$F_{i, cig}$| El ocupante de la casa $i$ fuma $cig$|
+
+donde $i ∈ 1:5$, $n ∈ Nacionalidades$, $c ∈ Colores$, $m ∈ Mascotas$, $b ∈ Bebidas$, $cig ∈ Cigarrillos$. De esta forma, trabajamos con $125$ variables proposicionales.
+
+El siguiente código de Julia deja clara esta representación, y la automatiza, haciendo mucho más sencillo la declaración de las variables, el trabajo posterior de definir las restricciones, y construir la fórmula completa del problema:
+
+!!!code:# Julia
+    <details>
+    ~~~~ Julia live
+    # Definir los conjuntos de características
+    nacionalidades = ["Britanico", "Sueco", "Danes", "Noruego", "Aleman"]
+    colores = ["Rojo", "Verde", "Amarillo", "Azul", "Blanco"]
+    mascotas = ["Perro", "Pajaro", "Gato", "Caballo", "Pez"]
+    bebidas = ["Te", "Cafe", "Leche", "Cerveza", "Agua"]
+    cigarrillos = ["PallMall", "Dunhill", "Blend", "BlueMaster", "Prince"]
+
+    # Variables: X(casa, caracteristica) - la casa tiene esa característica
+    N = par_vars(:N, :dict, 1:5, nacionalidades)  # Nacionalidades
+    C = par_vars(:C, :dict, 1:5, colores)
+    M = par_vars(:M, :dict, 1:5, mascotas)  # Mascotas
+    B = par_vars(:B, :dict, 1:5, bebidas)  # Bebidas
+    F = par_vars(:F, :dict, 1:5, cigarrillos)  # Cigarrillos (Smoking)
+    ~~~~
+    </details>
+
+Esta vez, no daremos la formalización matemática de las restricciones, sino que directamente daremos la función en Julia que construye la fórmula completa del problema, teniendo en cuenta todas las restricciones necesarias:
+
+!!!code:# Julia
+    <details>
+    ~~~~ Julia live
+    function formula_acertijo_einstein()
+        # Definir los conjuntos de características
+        nacionalidades = ["Britanico", "Sueco", "Danes", "Noruego", "Aleman"]
+        colores = ["Rojo", "Verde", "Amarillo", "Azul", "Blanco"]
+        mascotas = ["Perro", "Pajaro", "Gato", "Caballo", "Pez"]
+        bebidas = ["Te", "Cafe", "Leche", "Cerveza", "Agua"]
+        cigarrillos = ["PallMall", "Dunhill", "Blend", "BlueMaster", "Prince"]
+
+        # Variables: X(casa, caracteristica) - la casa tiene esa característica
+        N = par_vars(:N, :dict, 1:5, nacionalidades)  # Nacionalidades
+        C = par_vars(:C, :dict, 1:5, colores)
+        M = par_vars(:M, :dict, 1:5, mascotas)  # Mascotas
+        B = par_vars(:B, :dict, 1:5, bebidas)  # Bebidas
+        F = par_vars(:F, :dict, 1:5, cigarrillos)  # Cigarrillos (Smoking)
+
+        # Creación de variables directamente:
+        #  N = Dict{Tuple{Int, String}, Var_PL}()  # Nacionalidades
+        #  C = Dict{Tuple{Int, String}, Var_PL}()  # Colores
+        #  M = Dict{Tuple{Int, String}, Var_PL}()  # Mascotas
+        #  B = Dict{Tuple{Int, String}, Var_PL}()  # Bebidas
+        #  F = Dict{Tuple{Int, String}, Var_PL}()  # Cigarrillos (Smoking)
+
+        # Generar todas las variables
+        #  for casa in 1:5
+        #      for nac in nacionalidades
+        #          N[(casa, nac)] = Var_PL("N($casa,$nac)")
+        #      end
+        #      for col in colores
+        #          C[(casa, col)] = Var_PL("C($casa,$col)")
+        #      end
+        #      for mas in mascotas
+        #          M[(casa, mas)] = Var_PL("M($casa,$mas)")
+        #      end
+        #      for beb in bebidas
+        #          B[(casa, beb)] = Var_PL("B($casa,$beb)")
+        #      end
+        #      for cig in cigarrillos
+        #          F[(casa, cig)] = Var_PL("F($casa,$cig)")
+        #      end
+        #  end
+
+        # RESTRICCIONES BÁSICAS: 
+
+        # Cada casa tiene exactamente una nacionalidad, color, mascota, bebida y 
+        # cigarrillo
+        Basicas = [ [Ex1([N[(casa, nac)] for nac in nacionalidades]) for casa in 1:5] ;
+                  [Ex1([C[(casa, col)] for col in colores]) for casa in 1:5] ; 
+                  [Ex1([M[(casa, mas)] for mas in mascotas]) for casa in 1:5] ;
+                  [Ex1([B[(casa, beb)] for beb in bebidas]) for casa in 1:5] ;
+                  [Ex1([F[(casa, cig)] for cig in cigarrillos]) for casa in 1:5] ]
+
+        # Cada característica aparece en exactamente una casa
+        Caracteristicas = [ [Ex1([N[(casa, nac)] for casa in 1:5]) for nac in nacionalidades] ;
+                          [Ex1([C[(casa, col)] for casa in 1:5]) for col in colores] ;
+                          [Ex1([M[(casa, mas)] for casa in 1:5]) for mas in mascotas] ;
+                          [Ex1([B[(casa, beb)] for casa in 1:5]) for beb in bebidas] ;
+                          [Ex1([F[(casa, cig)] for casa in 1:5]) for cig in cigarrillos] ]
+
+        # RESTRICCIONES DEL ACERTIJO
+        rest = Vector{Vector{FormulaPL}}(undef, 15)  # Vector para las restricciones 
+                                                     # del acertijo
+
+        # 1. El británico vive en la casa roja
+        rest[1] = [ (N[(casa, "Britanico")] ~ C[(casa, "Rojo")]) for casa in 1:5 ]
+
+        # 2. El sueco tiene un perro
+        rest[2] = [ (N[(casa, "Sueco")] ~ M[(casa, "Perro")]) for casa in 1:5 ]
+
+        # 3. El danés bebe té
+        rest[3] = [ (N[(casa, "Danes")] ~ B[(casa, "Te")]) for casa in 1:5 ]
+
+        # 4. La casa verde está inmediatamente a la izquierda de la casa blanca
+        rest[4] = [[ (C[(casa, "Verde")] > C[(casa+1, "Blanco")]) for casa in 1:4 ] ;
+                 [!C[(1, "Blanco")]];  # La casa blanca no puede estar en la pos. 1
+                 [!C[(5, "Verde")]]]   # La casa verde no puede estar en la pos. 5
+
+        # 5. El dueño de la casa verde bebe café
+        rest[5] = [ (C[(casa, "Verde")] ~ B[(casa, "Cafe")]) for casa in 1:5 ]
+
+        # 6. La persona que fuma Pall Mall tiene un pájaro
+        rest[6] = [ (F[(casa, "PallMall")] ~ M[(casa, "Pajaro")]) for casa in 1:5 ]
+
+        # 7. El dueño de la casa amarilla fuma Dunhill
+        rest[7] = [ (C[(casa, "Amarillo")] ~ F[(casa, "Dunhill")]) for casa in 1:5 ]
+
+        # 8. El hombre en la casa del medio bebe leche
+        rest[8] = [B[(3, "Leche")]]  # La casa del medio (casa 3) bebe leche
+
+        # 9. El noruego vive en la primera casa
+        rest[9] = [N[(1, "Noruego")]]  # El noruego vive en la primera casa
+
+        # 10. El hombre que fuma Blend vive al lado del que tiene un gato
+        r10 = FormulaPL[]
+        for casa in 1:5
+            vecinos_gato = FormulaPL[]
+            if casa > 1
+                push!(vecinos_gato, M[(casa-1, "Gato")])
+            end
+            if casa < 5
+                push!(vecinos_gato, M[(casa+1, "Gato")])
+            end
+            if length(vecinos_gato) > 0
+                push!(r10, (F[(casa, "Blend")] > ⋁(vecinos_gato)))
+            end
+        end
+
+        rest[10] = r10  # Asegurar que se cumple para todas las casas
+
+        # 11. El hombre que tiene un caballo vive al lado del que fuma Dunhill
+        r11 = FormulaPL[]
+        for casa in 1:5
+            vecinos_dunhill = FormulaPL[]
+            if casa > 1
+                push!(vecinos_dunhill, F[(casa-1, "Dunhill")])
+            end
+            if casa < 5
+                push!(vecinos_dunhill, F[(casa+1, "Dunhill")])
+            end
+            if length(vecinos_dunhill) > 0
+                push!(r11, (M[(casa, "Caballo")] > ⋁(vecinos_dunhill)))
+            end
+        end
+        rest[11] = r11  # Asegurar que se cumple para todas las casas
+
+        # 12. El hombre que fuma Blue Master bebe cerveza
+        rest[12] = [ (F[(casa, "BlueMaster")] ~ B[(casa, "Cerveza")]) for casa in 1:5 ]
+
+        # 13. El alemán fuma Prince
+        rest[13] = [ (N[(casa, "Aleman")] ~ F[(casa, "Prince")]) for casa in 1:5 ]
+
+        # 14. El noruego vive al lado de la casa azul
+        # Como el noruego está en casa 1, la casa azul debe estar en casa 2
+        rest[14] = [C[(2, "Azul")]]
+
+        # 15. El hombre que fuma Blend vive al lado del que bebe agua
+        r15 = FormulaPL[]
+        for casa in 1:5
+            vecinos_agua = FormulaPL[]
+            if casa > 1
+                push!(vecinos_agua, B[(casa-1, "Agua")])
+            end
+            if casa < 5
+                push!(vecinos_agua, B[(casa+1, "Agua")])
+            end
+            if length(vecinos_agua) > 0
+                push!(r15, (F[(casa, "Blend")] > ⋁(vecinos_agua)))
+            end
+        end
+        rest[15] = r15  # Asegurar que se cumple para todas las casas
+
+        Acertijo = reduce(vcat, [rest[i] for i in 1:15])
+        #Acertijo = ⋀(restricciones_acertijo)
+
+        return [Basicas ; Caracteristicas ; Acertijo]
+    end
+    ~~~~
+    </details>
+
+Con la función que define las restricciones del problema, ya es sencillo preparar una función de Julia que lo resuelve:
+
+!!!code:# Julia
+    <details>
+    Donde la dificultad principal es interpretar la solución encontrada, que se hace con la siguiente función:
+
+    ~~~~ Julia live
+    # Función para visualizar la solución del acertijo de Einstein
+    function visual_sol_acertijo_einstein(solution_dict)    
+        # Crear estructura para almacenar la solución
+        casas = [Dict{String, String}() for _ in 1:5]
+
+        # Procesar la solución
+        for (var, value) in solution_dict
+            if value == 1
+                # Parsear variables del tipo X(casa,caracteristica)
+                if occursin(r"^[NCMBF]\(\d+,\w+\)$", var.name)
+                    tipo = var.name[1]
+                    contenido = var.name[3:end-1]
+                    partes = split(contenido, ",")
+                    casa = parse(Int, partes[1])
+                    caracteristica = string(partes[2])
+
+                    categoria = Dict('N' => "Nacionalidad", 'C' => "Color", 
+                                   'M' => "Mascota", 'B' => "Bebida", 'F' => "Cigarrillo")[tipo]
+                    casas[casa][categoria] = caracteristica
+                end
+            end
+        end
+
+        # Mostrar la tabla
+        println("┌──────┬──────────────┬───────────┬──────────┬──────────┬────────────┐")
+        println("│ Casa │ Nacionalidad │   Color   │ Mascota  │  Bebida  │ Cigarrillo │")
+        println("├──────┼──────────────┼───────────┼──────────┼──────────┼────────────┤")
+
+        for casa in 1:5
+            nac = get(casas[casa], "Nacionalidad", "?")
+            col = get(casas[casa], "Color", "?")
+            mas = get(casas[casa], "Mascota", "?")
+            beb = get(casas[casa], "Bebida", "?")
+            cig = get(casas[casa], "Cigarrillo", "?")
+
+            println("│  $casa   │ $(rpad(nac, 12)) │ $(rpad(col, 9)) │ $(rpad(mas, 8)) │ $(rpad(beb, 8)) │ $(rpad(cig, 10)) │")
+        end
+
+        println("└──────┴──────────────┴───────────┴──────────┴──────────┴────────────┘")
+
+        # Encontrar y destacar quién tiene el pez
+        println("\n" * "="^25 * " RESPUESTA " * "="^25)
+        for casa in 1:5
+            if get(casas[casa], "Mascota", "") == "Pez"
+                nacionalidad = get(casas[casa], "Nacionalidad", "Desconocido")
+                println("         ¡El $nacionalidad tiene el PEZ! (Casa #$casa)")
+                break
+            end
+        end
+        println("="^61)
+
+    end
+    ~~~~
+
+    Y la función que lo resuelve:
+
+    ~~~~ Julia live
+    # Función principal para resolver el acertijo
+    function resolver_acertijo_einstein()
+        println("Resolviendo el Acertijo de Einstein...")
+        println("   (También conocido como 'Zebra Puzzle')")
+
+        println("\n⏳ Generando fórmula SAT...")
+        formula = formula_acertijo_einstein()
+
+        println("\n⏳ Ejecutando solucionador DPLL...")
+        sat, sol = DPLL(formula)
+
+        if sat == false
+            println("❌ No se encontró solución. ¡Esto no debería pasar!")
+            return false
+        else
+            println("✅ ¡Solución encontrada!")
+            casas = visual_sol_acertijo_einstein(sol)
+            return casas
+        end
+    end
+    ~~~~
+    </details>
+
+!!!code:# Pruébalo
+    La ejecución de `resolver_acertijo_einstein()` genera la tabla con la solución del acertijo de Einstein:
+
+    ~~~~ Julia live
+    resolver_acertijo_einstein();
+    ~~~~
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P5 · Lógica proposicional: aplicaciones**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P5) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/Aplicaciones/P5_aplicaciones_PL.jl` del paquete de prácticas.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

@@ -1,0 +1,534 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Formas Prenex, de Skolem y Teorema de Herbrand
+
+!!!side:#
+   Para que se parezcan lo más posible a las fórmulas proposicionales: sin cuantificadores, y sin variables libres.
+Al igual que hemos visto cómo extender los Tableros Semánticos de LP a LPO, en este capítulo vamos a presentar algunas herramientas para extender las Formas Normales y Formas Clausales vistas en LP a un formato igualmente útil en LPO. El objetivo no solo será disponer de fórmulas equivalentes, sino ver hasta qué punto podemos trasladar los algoritmos que hemos desarrollado para Proposicional al contexto de Primer Orden. Para ello, no solo tendremos que manipular los cuantificadores, sino ver también cómo extender el lenguaje (si es necesario) para obtener fórmulas equivalentes abiertas y cerradas.
+
+Con estos objetivos en mente, introduciremos dos nuevos tipos de Formas Normales: **las Formas Prenex** y **las Formas de Skolem**, que servirán como preprocesado de las fórmulas LPO para poder aplicar entonces las Formas Normales FNC y FND similares a las vistas en el caso proposicional, y veremos cómo los trabajos del matemático Jacques Herbrand nos permitirán en gran medida reducir la complejidad de las interpretaciones LPO a modelos finitos parecidos a los que se tratan en LP.
+
+!!!def:# Equivalencia
+   Dos fórmulas $F$ y $G$ de un LPO son equivalentes si y sólo si la fórmula $F ↔ G$ es lógicamente válida (es decir, $F≡ G\ ⇔ \ \models F ↔ G$).
+
+!!!note
+   Nótese que si $F$ y $G$ son cerradas entonces se tiene la misma definición que en el caso LP, esto es: 
+   $$F ≡ G ⇔ modelos(F) = modelos(G)$$
+   Para fórmulas no cerradas la equivalencia queda como: 
+   $$F ≡ G \ ⇔ \ \models ∀\vec{x}\, (F(\vec{x}) ↔ G(\vec{x}))$$
+
+Al igual que en la Lógica Proposicional, el uso de preprocesamientos que mantengan la equivalencia es indispensable para poder obtener algoritmos que resuelvan los problemas de decisión que nos interesan. Hemos visto que los algoritmos más interesantes son aquellos que hacen uso de la Forma Normal Conjuntiva, así que nuestros esfuerzos irán dirigidos a obtener expresiones similares también en fórmulas LPO.
+
+## Formas Normales en LPO
+
+### Forma Prenex
+
+El primer paso es manipular los cuantificadores que aparecen en las fórmulas para obtener expresiones equivalentes que sean más _cercanas_ a fórmulas proposicionales sobre las que podemos calcular la FNC.
+
+!!!def:# Forma Prenex
+   Una fórmula, $F$, de un lenguaje LPO está expresada en **Forma Prenex** si todos los cuantificadores se encuentran en la cabeza de la fórmula, es decir, $F$ es de la forma: $$ Q_1x_1 \, Q_2x_2 \, … Q_nx_n G(x_1, x_2, …, x_n)$$ donde $Q_i ∈ \{∃, ∀\}$ y $G(x_1, …, x_n)$ es abierta.
+   
+   Se dice que una fórmula, $H$, es una **Forma Normal Prenexa** de $F$ si se tiene que $F≡ H$ y $H$ está en Forma Prenex.
+
+La siguiente tabla proporciona un conjunto de operaciones atómicas (llamadas **operaciones prenex**) que permiten manipular los cuantificadores de fórmulas de primer orden obteniendo fórmulas equivalentes (es fácil probar que realmente es así), pero en las que los cuantificadores se van agrupando para aproximarse a una forma normal prenexa:
+
+!!!def:# Operaciones Prenex
+   | **Operación** | **Equivalencia**                                                                 | **Descripción**              |**Restricción**|
+   |:--------------|:---------------------------------------------------------------------------------|:-----------------------------|:--------------|
+   | **P1**        | $Q x\, F(x) ≡ Q y\, F(y)$                                                        | Cambio de variable ligada    | $y ∉ VL(F)$   |
+   | **P2**        | $¬Q x\, F(x) ≡ \bar{Q} x\, ¬F(x)$                                                | Interiorización de negación  |               |
+   | **P3**        | $(Q x\, F(x)) ∨ G ≡ Q x\, (F(x) ∨ G)$ <br> $G ∨ (Q x\, F(x)) ≡ Q x\, (G ∨ F(x))$ | Extracción desde disyunción  | $x ∉ VL(G)$   |
+   | **P4**        | $(Q x\, F(x)) ∧ G ≡ Q x\, (F(x) ∧ G)$ <br> $G ∧ (Q x\, F(x)) ≡ Q x\, (G ∧ F(x))$ | Extracción desde conjunción  | $x ∉ VL(G)$   |
+   | **P5**        | $(Q x\, F(x)) → G ≡ \bar{Q} x\, (F(x) → G)$                                      | Extracción desde antecedente | $x ∉ VL(G)$   |
+   | **P6**        | $G → (Q x\, F(x)) ≡ Q x\, (G → F(x))$                                            | Extracción desde consecuente | $x ∉ VL(G)$   |
+
+   donde $VL(G)$ denota el conjunto de variables libres de $G$, $Q ∈ \{∀,\ ∃\}$, $\bar{∀} = ∃$ y $\bar{∃} = ∀$.
+   
+Este resultado se puede formalizar bajo el siguiente Lema:
+
+!!!teorema:Lema
+   
+   Si $F'$ se obtiene de $F$ por aplicación de una operación prenex, entonces $F ≡ F'$.
+
+Y se completa con el siguiente Teorema, que nos indica no solo que siempre es posible obtener una forma prenexa equivalente, sino que indica cómo hacerlo:
+
+!!!teorema:# Existencia de Forma Prenex
+   
+   Para toda fórmula, $F$, existe otra, $G$, en forma prenex, que es equivalente a $F$.
+
+!!!demo:Demostración
+   De hecho, basta seguir los pasos siguientes para el cálculo de una forma prenex:
+
+   1.  Sustitución de las expresiones de la forma $(F ↔ G)$ por $(F → G) ∧ (G → F)$.
+   2.  Renombrado (usando P1) de las variables para que no se produzcan interferencias en las cuantificaciones.
+   3.  Interiorización de las negaciones (usando P2).
+   4.  Extracción iterada de los cuantificadores según el tipo de fórmula (usando P3-P6).
+
+!!!side:#
+   Por razones que se entenderán más adelante (en la Forma de Skolem), normalmente tomaremos como opción más deseable aquella en la que los cuantificadores existenciales quedan en posiciones más externas (es decir, están más altos en el árbol de 
+   formación).
+Evidentemente, la forma prenex no es única, ya que cuando aparece más de un cuantificador al mismo nivel de profundidad en el árbol de formación de la fórmula se puede elegir el orden que se desee para la extracción, por lo que puede haber variaciones en el orden de aparición de los cuantificadores en la cabeza de la fórmula resultante $^#$. 
+   
+Veamos un par de ejemplos de aplicación del método anterior:
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Calcular una forma prenex de: $$F(z,y) ≡ ∀x \, ∃y \, (x + z = y) → ∃z \, ∀x (x·y = 0 + z)$$
+         
+         1.  No es necesaria la sustitución de $↔$.
+         2.  Renombrado de variables (porque en las dos subfórmulas se usan las mismas variables, pero como si fueran objetos distintos): $$∀x_1 \, ∃y_1 \, (x_1 + z = y_1) → ∃z_1 \, ∀x_2 (x_2·y = 0 + z_1)$$
+         3.  No es necesario interiorizar negaciones.
+         4.  Extracción de cuantificadores del antecedente (intercambiados) y del consecuente priorizando los existenciales en la cabeza:
+         
+         $$\begin{array}{c}
+         ∃x_1 \, \left(∃y_1 \, (x_1 + z = y_1) → ∃z_1 \, ∀x_2 (x_2·y = 0 + z_1) \right) \\ 
+         ∃x_1 \,∃z_1 \, \left(∃ y_1 \, (x_1 + z = y_1) → ∀x_2 (x_2·y = 0 + z_1) \right) \\ 
+         ∃x_1 \,∃z_1\, ∀y_1 \, \left((x_1 + z = y_1) → ∀x_2 (x_2·y = 0 + z_1) \right) \\ 
+         ∃x_1 \,∃z_1\, ∀y_1\, ∀x_2 \,\left((x_1 + z = y_1) → (x_2·y = 0 + z_1) \right)\\ 
+         \end{array}$$
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Calcular una forma prenex de: $$G(x) ≡ ∃x \, P(x,a) → \left( ∀z \, P(x,z) → ∀x \, P(x,a) \right)$$
+         
+         1.  No es necesaria la sustitución de $↔$.
+         2.  Renombrado de variables: $$∃x_1 \, P(x_1,a) → \left( ∀z_1 \, P(x,z_1) → ∀x_2 \, P(x_2,a) \right)$$
+         3.  No es necesario interiorizar negaciones.
+         4.  Extracción de cuantificadores del antecedente (intercambiados) y del consecuente priorizando los existenciales en la cabeza:
+         
+         $$\begin{array}{c} 
+         ∃x_1 \, P(x_1,a) → ∃z_1\, ∀x_2 \, (P(x,z_1) → P(x_2, a))\\ 
+         ∃z_1\, ∀x_1\, ∀x_2 \, (P(x_1,a) → (P(x,z_1) → P(x_2, a)))\\ 
+         \end{array}$$
+
+!!!code:# Julia
+   <details>
+   La librería de Lógica de Primer Orden del libro ([`FirstOrderLogic/src/normalforms.jl`](../../Julia/Librerias/FirstOrderLogic/src/normalforms.jl)) calcula la forma prenex con una variante del método anterior: en lugar de extraer los cuantificadores de las implicaciones (P5 y P6), primero pasa la fórmula a **forma normal negativa** (sin $→$ ni $↔$, y con las negaciones junto a los átomos, como en LP, usando P2 para los cuantificadores), después renombra las variables ligadas (P1) y, por último, saca los cuantificadores (P3 y P4) en el orden que da la forma de Skolem más sencilla (los existenciales tan fuera como se pueda, como indica la nota al margen):
+
+   ~~~~Julia linenumbers
+   function to_Px(f::FOLFormula)
+       g = rename_vars(to_NNF(f))
+       qs = _quantifiers(g)
+       return _build(qs, _best_order(qs), extract_matrix(g))
+   end
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con la fórmula $G(x)$ del Ejemplo 2 (escrita en Julia, para que $x$ quede como variable libre), paso a paso:
+
+   ~~~~ Julia live
+   include("FirstOrderLogic.jl")
+   x, z = vars(:x, :z)
+   a = const_(:a)
+   P = predicate("P", 2)
+   G = ∃(x, P(x, a)) → (∀(z, P(x, z)) → ∀(x, P(x, a)))
+   println("G       : ", G)
+   println("FNN     : ", to_NNF(G))
+   println("renombr.: ", rename_vars(to_NNF(G)))
+   println("prenex  : ", to_Px(G))
+   ~~~~
+
+   `prenex_forms_sorted` da todas las formas prenex posibles, junto con la aridad total de las funciones de Skolem que producirían (la de la librería es la primera):
+
+   ~~~~ Julia live
+   prenex_forms_sorted(G)
+   ~~~~
+
+
+### Forma de Skolem
+
+Tras obtener la Forma Prenex, vamos a ir un paso más allá y transformar las fórmulas LPO obtenidas en otras, también LPO (aunque quizás en un lenguaje ligeramente distinto) más sencillas... tanto, que pudieran parecer *casi proposicionales*.
+
+!!!side:#
+   Si no fuera así, basta calcular la forma Prenex de la clausura universal de la fórmula original.
+La **Forma de Skolem** trata de restringir la complejidad de las fórmulas LPO sin perder la expresividad de las mismas. Solo se puede aplicar sobre fórmulas cerradas y que se encuentren en Forma Prenex $^#$, y devolverá una fórmula en forma Prenex pero que no hace uso de cuantificadores existenciales.
+
+!!!note
+   Recordemos que en LPO una fórmula con variables libres se manipula por medio de su cierre universal, por lo que una fórmula en forma Prenex que solo tiene cuantificadores universales se identifica con una fórmula abierta:
+   
+   $$∀ x_1 … ∀ x_m \, H(x_1, …, x_m) ≡ H(x_1, …, x_m)$$
+
+!!!att
+   Se debe tener en cuenta que:
+
+   * La nueva fórmula obtenida mediante la aplicación del método de Skolem **no será, en general, equivalente a la fórmula original**.
+
+   * **Sí se mantiene la consistencia** (es **equiconsistente**), es decir, si la original era consistente, entonces la nueva también lo es, y viceversa. 
+
+!!!side:#
+   Y veremos también que, en caso de serlo, es fácil transformar un modelo de una fórmula en un modelo de la otra.
+Es todo lo que necesitamos para poder responder a problemas como el de la consecuencia lógica $^#$. Veremos que la forma en que lo hace recuerda, en cierta forma, a las reglas $\delta$ y $\gamma$ que se usan en los Tableros Semánticos de Primer Orden.
+
+!!!def:# Funciones y Constantes de Skolem
+   Para eliminar los cuantificadores existenciales de una fórmula en Forma Prenex se aplican las siguientes reglas:
+   
+   * Por cada bloque del tipo $$∃ x\ F(x)$$ se añade una **nueva** **constante**, $c$, y se reescribe como $$F(c)$$ Se dice que $F(c)$ se obtiene a partir de la original introduciendo una **constante de Skolem**.
+
+   * Por cada bloque $$∀ x_1 … ∀ x_n ∃ y\, F(x_1,…,x_n,y)$$ se introduce un **nuevo símbolo de función**, $g$, de aridad $n$, y se reescribe como $$∀ x_1 … ∀ x_n \, F(x_1,…,x_n,g(x_1,…, x_n))$$ Se dice que la segunda fórmula se obtiene a partir de la original introduciendo una **función de Skolem**.
+
+!!!note:Interpretación de los símbolos de Skolem
+   Nótese que la interpretación del cuantificador existencial determina qué se está haciendo al introducir estos símbolos:
+   * En el caso de las constantes de Skolem, se trata de objetos que ya existían en el universo del lenguaje (porque, si la fórmula $∃ x\, F(x)$ es cierta, nos dice que hay un objeto en el mundo que verifica $F$), pero que no tenían un nombre propio. La introducción de una constante de Skolem es como si le diéramos un nombre propio a ese objeto, nada más.
+
+   * En el caso de las funciones de Skolem, se trata de relaciones que ya existían en el universo del lenguaje, pero que no estaban definidas explícitamente. 
+      
+      Veámoslo en el caso más sencillo, una fórmula con la estructura $∀ x\, ∃ y\, F(x,y)$, que nos dice que para cada objeto, $a$, del universo hay un objeto, $a'$, que verifica $F(a,a')$. La introducción de una función de Skolem, $g$, es como si definimos una relación que nos permite calcular el objeto $a'$ a partir del objeto $a$, es decir, $g(a) = a'$ es el objeto que verifica la relación $F(a,g(a))$. Aunque no sepamos cómo se define $g$, sabemos que existe, que es todo lo que importa para poder razonar sobre la fórmula.
+
+!!!def:# Forma de Skolem
+   Repitiendo este proceso tantas veces como cuantificadores existenciales haya en la forma Prenex obtendremos finalmente una nueva fórmula en forma Prenex que solo tendrá cuantificadores universales, y que denominamos **Forma de Skolem**.
+
+Ahora podemos entender por qué es más deseable tener los cuantificadores existenciales más exteriores en la forma de Skolem resultante (cuando sea posible), ya que cuantos menos cuantificadores universales precedan a los existenciales, más sencillas son las funciones (pudiendo llegar a ser constantes) de Skolem que se introducen, simplificando la expresión de la forma de Skolem final.
+
+!!!ejemplo:#
+   Por ejemplo, si $F=∃ x\, A(x) ∧ ∀ y\, B(y)$, encontramos dos posibles formas Prenex:
+   
+   1.  $∃x ∀y\, (A(x) ∧ B(y))$.
+   2.  $∀y ∃x\, (A(x) ∧ B(y))$.
+   
+   Que dan lugar a dos fórmulas bastante diferentes (al menos, desde el punto de vista de la complejidad de los símbolos que se introducen):
+   
+   1.  $∀y\, (A(a) ∧ B(y))$ (se ha introducido una constante de Skolem, $a$).
+   2.  $∀y\, (A(f(y)) ∧ B(y))$ (se ha introducido una función de Skolem, $f$).
+
+   Que, como comentamos, identificaremos respectivamente con $A(a) ∧ B(y)$ y $A(f(y)) ∧ B(y)$ teniendo en cuenta se considera el cierre universal de las fórmulas.
+
+   JuLIus elige la forma prenex que da los símbolos de Skolem más sencillos (aquí, la 1, con una constante), y calcula también la forma de Skolem y la clausal; cambia la fórmula para ver otras:
+
+   ~~~~ none julius
+   logic: FOL
+   tools: normalforms
+   formula: ∃x A(x) ∧ ∀y B(y)
+   ~~~~
+
+!!!note: Elegir la forma prenex
+   El orden de los cuantificadores en la forma prenex no siempre está determinado: al sacarlos de una conjunción o una disyunción, un cuantificador que no depende de otro (porque su variable no aparece en su ámbito) se puede colocar antes o después. La forma de Skolem depende de esa elección, y la regla práctica es **sacar primero los existenciales**, siempre que se pueda: cada $∀$ que queda delante de un $∃$ es un argumento más para su función de Skolem. La librería calcula todas las formas prenex posibles (`prenex_forms_sorted`, en el «Pruébalo» de la sección anterior) y elige la que da la menor **aridad total** de los símbolos de Skolem; otra técnica habitual con el mismo fin es «encoger» antes el ámbito de los cuantificadores, llevándolos lo más adentro posible.
+
+   La elección importa, y mucho, para el resto del capítulo: las constantes de Skolem mantienen **finito** el universo de Herbrand, mientras que una sola función de Skolem lo hace **infinito**. En el ejemplo, la primera forma de Skolem tiene el universo de Herbrand $\{a\}$, y la segunda, $\{a, f(a), f(f(a)), …\}$ (si el lenguaje tiene una constante $a$). Veremos al final del capítulo que de eso depende que el [procedimiento de Gilmore](#teorema_de_herbrand/el_procedimiento_de_gilmore) termine, y en el capítulo de [Resolución](../ResolucionLPO/index.html), que sea decidible la Lógica Predicativa.
+
+Sea cual sea el orden en que se haga, los siguientes resultados nos confirman que su utilidad está asegurada para los fines que perseguimos.
+
+El siguiente resultado confirma la _equiconsistencia_ que buscábamos:
+
+!!!side:#
+   Aunque en ningún momento se asegura que los modelos de ambas fórmulas coincidan. 
+!!!teorema:# Equiconsistencia
+   La introducción de símbolos (constantes y funciones) de Skolem conserva la consistencia $^#$.
+
+   Es decir, dada una fórmula $F$ en LPO, si $F'$ se obtiene por medio de la aplicación del método de Skolem, entonces se tiene que: $$F \textit{ posee un modelo } ⇔ F' \textit{ posee un modelo }$$
+
+!!!att:Equiconsistencia vs. Equivalencia
+   No debe confundirse la equiconsistencia con la equivalencia, ya que $F$ y $F'$ pueden ser equiconsistentes y no usar siquiera el mismo lenguaje. Para que sean equivalentes, $F$ y $F'$ deben ser fórmulas del mismo lenguaje para poder comparar sus modelos o poder escribir $F ↔ F'$ como fórmula de algún lenguaje.
+   
+   El caso que nos ocupa es un caso particular de ello, donde $F'$ es una Forma de Skolem de $F$, $F'$ usará símbolos de un lenguaje más amplio que el de $F$, ya que se han introducido nuevos símbolos de Skolem para construirla.
+
+!!!side:#
+   En realidad, como $L\subseteq L'$, podemos considerar que $F$ también es una fórmula del lenguaje $L'$ que no hace uso de $a$,... pero eso es algo que usaremos más adelante.
+!!!ejemplo:#
+   Por ejemplo, hemos visto que la forma de Skolem de la fórmula 
+   $$F = ∃x ∀y\, (A(x) ∧ B(y))$$
+   es 
+   $$F' = ∀y\, (A(a) ∧ B(y))$$
+   El lenguaje para $F$ es $L = \{A,\ B\}$, mientras que el lenguaje para $F'$ es $L' = L\cup \{a\} =\{a,\ A,\ B\}$ (con $a ∉ L$). Por tanto, $F$ y $F'$ no están definidas sobre el mismo lenguaje y, en principio, tiene sentido comprobar si son equiconsistentes, pero no equivalentes $^#$.
+
+
+Pero, además, tenemos un resultado más potente que nos indica que, esencialmente, hemos introducido símbolos para relaciones y objetos que ya estaban ahí, aunque sin nombre propio, pero no hemos ampliado el conocimiento que se puede deducir de la fórmula original, por lo que no podemos deducir nada nuevo que no se pudiera deducir antes de las transformaciones:
+
+!!!teorema:# Skolem
+   La introducción de símbolos de Skolem no aumenta el conocimiento deducible del lenguaje original.
+
+   Es decir, dada una fórmula cerrada, $F$, de un lenguaje de primer orden, $L$, si $F'$ se obtiene por medio de la aplicación del método de Skolem, entonces se tiene que para toda fórmula $H$ del lenguaje de $L$: 
+   $$ F \models H ⇔ F' \models H $$
+
+Además, podemos extender estas definiciones y resultados para conjuntos de fórmulas (que es lo que necesitamos para tratar el **problema de la consecuencia**, por ejemplo):
+
+!!!teorema:#
+   Dado un conjunto, $Σ=\{F_1, …, F_n\}$, de fórmulas cerradas de un lenguaje de primer orden, $L$, y un conjunto, $Σ'$, formado por las formas de Skolem de las fórmulas de $Σ$, entonces:
+   
+   *   $Σ$ posee un modelo si y sólo si $Σ'$ posee un modelo (es decir, son equiconsistentes).
+   *   Para toda fórmula, $H$, del lenguaje $L$, se cumple: $$ Σ \models H ⇔ Σ' \models H $$
+
+Veamos, algunos ejemplos de cálculo de _Formas de Skolem_:
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Calcular la forma de Skolem de: $$F ≡ ∀x\, ∃y\, ∃z \, (P(y,x) ∧ P(z,y))$$
+         
+         $F$ ya se encuentra en forma _Prenex_ y es cerrada, por lo que basta aplicar el método de _Skolem_:
+         
+         1.  El primer existencial que encontramos se encuentra en un bloque del tipo $∀x\,∃ y$, por lo que introducimos una función de Skolem, $f_1$, dependiente de la variable $x$, sustituimos la variable $y$ y eliminamos el cuantificador $∃y$: $$∀x\, ∃z \, (P(f_1(x),x) ∧ P(z,f_1(x)))$$
+         2.  Tras el paso 1 estamos en la misma situación, pero con la variable $z$, por lo que introducimos una función de Skolem, $f_2$, dependiente de la variable $x$ que sustituye a la variable $z$ y eliminamos el cuantificador $∃z$: $$∀x \, (P(f_1(x),x) ∧ P(f_2(x),f_1(x)))$$
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Calcular la forma de Skolem de: $$F ≡ ∃x_1\, ∀y_1\, ∃z_2\, ∀x_2\, ∃y_2 \, ((x_1 + b = y_1) → (x_2 · y_2 = 0 + z_2)) $$
+         
+         $F$ ya se encuentra en forma _Prenex_ y es cerrada, por lo que basta aplicar el método de _Skolem_:
+         
+         1.  Introducimos una constante de Skolem, $c$, que sustituye a $x_1$ y eliminamos el cuantificador $∃x_1$: $$ ∀y_1\, ∃z_2\, ∀x_2\, ∃y_2 \, ((c + b = y_1) → (x_2 · y_2 = 0 + z_2)) $$
+         2.  Introducimos una función de Skolem, $f_1$, dependiente de la variable $y_1$ sustituyendo a la variable $z_2$ y eliminamos el cuantificador $∃z_2$: $$∀y_1\, ∀x_2\, ∃y_2 \, ((c + b = y_1) → (x_2 · y_2 = 0 + f_1(y_1))) $$
+         3.  Introducimos una función de Skolem, $f_2$, dependiente de las variables $y_1$ y $x_2$ sustituyendo a la variable $y_2$ y eliminamos el cuantificador $∃ y_2$: $$∀ y_1\, ∀ x_2 \, ((c + b = y_1) → (x_2 · f_2(y_1,x_2) = 0 + f_1(y_1))) $$
+
+!!!code:# Julia
+   <details>
+   En la librería, cada existencial se sustituye por un término nuevo (`sk1`, `sk2`, …): una constante si no hay universales delante, o una función de las variables universales que lo preceden (`univ`), justo como en la definición:
+
+   ~~~~Julia linenumbers
+   _skolemize(f::FOLFormula, univ, next) = f                     # quantifier-free part
+   _skolemize(f::Forall, univ, next) = Forall(f.var, _skolemize(f.body, [univ; f.var], next))
+   function _skolemize(f::Exists, univ, next)
+       name = next()
+       t = isempty(univ) ? Const_FOL(name) : Func_FOL(name, Term[univ...])
+       return _skolemize(substitute_var(f.body, f.var, t), univ, next)
+   end
+   ~~~~
+
+   `to_Sk` calcula primero una forma prenex (si la fórmula no lo está) y después aplica este proceso.
+   </details>
+
+!!!code:# Pruébalo
+   Con el Ejemplo 1:
+
+   ~~~~ Julia live
+   F1 = parse_formula("∀x ∃y ∃z (P(y,x) ∧ P(z,y))")
+   to_Sk(F1)
+   ~~~~
+
+   Y con la fórmula $∃x\, A(x) ∧ ∀y\, B(y)$, sus dos formas prenex dan lugar a una constante o a una función de Skolem:
+
+   ~~~~ Julia live
+   F = parse_formula("∃x A(x) ∧ ∀y B(y)")
+   [(g, to_Sk(g)) for g in prenex_forms(F)]
+   ~~~~
+
+### Forma Clausal
+
+De igual forma a como definíamos la FNC y FND para fórmulas proposicionales, ahora podemos definirlas para fórmulas de LPO:
+
+!!!def:# Formas Normales en LPO
+   
+   *   Una fórmula, $F$, de un LPO se dice **Literal** si es una fórmula atómica o la negación de una fórmula atómica.
+   *   Una fórmula abierta está en **Forma Normal Conjuntiva** si está expresada como conjunción de disyunciones de literales: $$F = ⋀ \limits_{i=1}^{n}\left(⋁ \limits_{j=1}^{m_i} L_{i,j}\right)$$
+   *   Una fórmula abierta está en **Forma Normal Disyuntiva** si está expresada como disyunción de conjunciones de literales: $$F = ⋁ \limits_{i=1}^{n}\left(⋀ \limits_{j=1}^{m_i} L_{i,j}\right)$$
+   *   Una **cláusula** corresponde a una disyunción de literales, por tanto es una fórmula abierta. Al igual que en el caso proposicional identificaremos una cláusula con el conjunto de literales que aparecen en ella, y denotaremos la cláusula vacía con el símbolo □.
+   *   Dada una fórmula $F$ de $L$, una **Forma Clausal** de $F$ corresponde a un conjunto de cláusulas, $S$ (ahora no es necesario que sean del lenguaje $L$, ya que en la forma de Skolem hemos podido introducir nuevos símbolos), que es equiconsistente con $F$ (es decir, que $F$ tiene un modelo si y solo si $S$ tiene un modelo).
+
+!!!teorema:# Forma Clausal
+   Sea $F$ una fórmula de un LPO, entonces existe una Forma Clausal, $S$, de $F$.
+!!!demo:Demostración
+   Uniendo todas las formas vistas anteriormente, la obtención de una forma clausal se reduce a la aplicación del siguiente procedimiento:
+
+   *   Obtener una Forma Prenex del cierre universal de $F$ (si $F$ no es cerrada): $G$.
+   
+   *   Obtener una Forma de Skolem para $G$: $G_{sk}$, y expresarla en su forma abierta (obviando los cuantificadores universales).
+   
+   *   Obtener una FNC para $G_{sk}$, siguiendo el procedimiento visto en el caso LP, de forma que cada una de las disyunciones corresponde a una cláusula y la conjunción de las disyunciones corresponde a la unión de las cláusulas: $⋀ \limits_{i=1}^{n} C_i$.
+   
+   *   Una Forma Clausal para $F$ será: $\{C_1,\ C_2,\ …\ ,\ C_n\}$.
+
+!!!ejemplo:#
+   Calcular una Forma Clausal de: $$F ≡ ∀x \, \left( ∀y\, H(x,y) → ∃z\, ∀u \, (u ≠ z → P(z,u))\right)$$
+   
+   Teniendo en cuenta que $F$ es una fórmula cerrada, y siguiendo el procedimiento descrito:
+   1. Obtenemos una forma Prenex de $F$: $$∀x\, ∃y\, ∃z\, ∀u \, \left( H(x,y) → (u ≠ z → P(z,u))\right)$$  
+   2. Obtenemos una forma de Skolem a partir de ella y la expresamos como fórmula abierta: 
+   $$ \begin{array}{c} 
+   ∀x\, ∀u \, \left(H(x, f_1(x)) → (u ≠ f_2(x) → P(f_2(x),u)) \right) \\
+   ⇓ \\
+   H(x, f_1(x)) → (u ≠ f_2(x) → P(f_2(x),u)) \\
+   \end{array}$$
+   3. Obtenemos una FNC de esta nueva fórmula: $$¬ H(x, f_1(x)) ∨ u = f_2(x) ∨ P(f_2(x), u)$$
+   4. Obtenemos una Forma Clausal directamente de la expresión anterior: $$\Bigl\{  \{ ¬H(x, f_1(x)),\ u = f_2(x),\ P(f_2(x), u) \} \Bigl\}$$
+
+   Las mismas etapas, calculadas por JuLIus (sus símbolos de Skolem se llaman `sk1`, `sk2`…):
+
+   ~~~~ none julius
+   logic: FOL
+   tools: normalforms
+   formula: ∀x (∀y H(x, y) → ∃z ∀u (u ≠ z → P(z, u)))
+   ~~~~
+
+!!!code:# Pruébalo
+   En Julia, las tres etapas del ejemplo anterior (la igualdad se escribe `=` en el texto que lee `parse_formula`):
+
+   ~~~~ Julia live
+   H = parse_formula("∀x (∀y H(x,y) → ∃z ∀u (¬(u = z) → P(z,u)))")
+   println("prenex : ", to_Px(H))
+   println("Skolem : ", to_Sk(H))
+   to_CF(H)
+   ~~~~
+
+!!!def:# Forma Clausal para un conjunto de fórmulas
+   Una Forma Clausal para un conjunto de fórmulas, $\Gamma$, corresponde a un conjunto de fórmulas equiconsistente, $S$, que se puede obtener como la unión de las formas clausales de cada una de las fórmulas de $\Gamma$.
+
+
+## Teorema de Herbrand
+
+En este apartado vamos a exponer cómo podemos reducir la consistencia de un conjunto de fórmulas de un LPO a la de un conjunto de fórmulas proposicionales usando los trabajos del matemático Jacques Herbrand.
+
+Para ello, si $Γ$ es un conjunto de fórmulas de un LPO, $L$, debemos tener en cuenta que:
+
+*   Hemos visto que el cálculo de formas de Skolem reduce la consistencia de $Γ$ a la consistencia de un conjunto, $Σ$, de fórmulas abiertas (de hecho, si se quiere, cláusulas) en un nuevo lenguaje $L'$ (que extiende a $L$ con nuevos símbolos).
+*   Daremos un paso más y reduciremos la consistencia de $Γ$ a la consistencia de un conjunto de fórmulas que son abiertas y cerradas a la vez.
+*   Una fórmula abierta y cerrada puede identificarse con su esqueleto proposicional y, por tanto, considerarse una fórmula proposicional (pero escrita con símbolos de un lenguaje LPO).
+
+Para ello, Herbrand define un conjunto de fórmulas que se puede formar cerrando, de la forma más general posible, las variables libres en nuestros conjuntos de fórmulas:
+
+!!!def:# Extensión de Herbrand
+   Sea $Σ$ un conjunto de fórmulas abiertas en un lenguaje $L$. La **extensión de Herbrand** de $Σ$, es el conjunto:
+      $$EH(Σ) = \{F(t_1, …, t_n) \ :\ F ∈ Σ,\ t_i \text{ es un término cerrado de } L\}$$
+   es decir, formado por todas las fórmulas cerradas que pueden obtenerse sustituyendo, de todas las formas posibles, las variables de las fórmulas de $Σ$ por términos cerrados del lenguaje:
+
+Esencialmente, los términos cerrados del lenguaje representan todos aquellos objetos del mundo que el lenguaje es capaz de nombrar usando los símbolos del lenguaje. Nótese que el conjunto de términos cerrados de un lenguaje puede ser infinito (basta que haya, por ejemplo, un símbolo de constante y un símbolo de función).
+
+!!!ejemplo:#
+   Sea $Σ = \{P(x),\ ¬Q(f(x)),\ P(f(x)) → Q(x)\}$, en el lenguaje $L=\{a,\ f,\ P,\ Q\}$, entonces $EH(Σ)$ contiene las siguientes fórmulas cerradas (infinitas):
+   *   $P(a)$, $P(f(a))$, $P(f(f(a)))$, …
+   *   $¬Q(f(a))$, $¬Q(f(f(a)))$, …
+   *   $P(f(a)) → Q(a)$, $P(f(f(a))) → Q(f(a))$, …
+   Ya que el conjunto de términos cerrados del lenguaje $L$ es: $\{a,\ f(a),\ f(f(a)),\ …\}$.
+
+!!!code:# Pruébalo
+   La librería calcula el universo de Herbrand (`H_Un`) y la extensión de Herbrand (`H_Ex`) hasta una profundidad dada de anidamiento de funciones (son infinitos en cuanto hay un símbolo de función). Si el lenguaje no tiene constantes, añade una, `a`, como hemos hecho en el ejemplo. Con el conjunto $Σ$ del ejemplo (escrito en Julia, para que $x$ sea una variable):
+
+   ~~~~ Julia live
+   y = var(:y)
+   Pr, Q = predicates(:P => 1, :Q => 1)
+   f = function_("f", 1)
+   Σ = [Pr(x), ¬Q(f(x)), Pr(f(x)) → Q(x)]
+   H_Un(Σ; max_depth = 3)
+   ~~~~
+
+   ~~~~ Julia live
+   show_H_ex(H_Ex(Σ; max_depth = 2))
+   ~~~~
+
+Lo interesante es que, realmente, la consistencia o inconsistencia de un conjunto de fórmulas depende únicamente de expresiones que usan términos cerrados, porque si hay una inconsistencia, ésta debe ser expresada haciendo uso de esos términos. Esto es lo que dice el conocido como **Teorema de Herbrand**:
+
+!!!teorema:# Herbrand
+   Sea $Σ$ un conjunto de fórmulas abiertas (o, si se desea, cláusulas). Son equivalentes:
+   
+   1.  $Σ$ tiene un modelo (es consistente, en el sentido LPO, por medio de un universo y sus interpretaciones asociadas).
+   2.  $EH(Σ)$ tiene un modelo (es consistente, en el sentido LPO, por medio de un universo y sus interpretaciones asociadas).
+   3.  $EH(Σ)$ es satisfactible proposicionalmente. Es decir, si identificamos cada fórmula $EH(Σ)$ con su esqueleto proposicional, entonces el conjunto de fórmulas proposicionales es satisfactible (es consistente, en el sentido LP, con una valoración que las hace simultáneamente ciertas).
+
+!!!ejemplo:#
+   En el ejemplo anterior, donde $Σ = \{P(x),\ ¬Q(f(x)),\ P(f(x)) → Q(x)\}$, $L=\{a,\ f,\ P,\ Q\}$, y $EH(Σ)$ contiene las fórmulas cerradas:
+   *   $P(a)$, $P(f(a))$, $P(f(f(a)))$, …
+   *   $¬Q(f(a))$, $¬Q(f(f(a)))$, …
+   *   $P(f(a)) → Q(a)$, $P(f(f(a))) → Q(f(a))$, …
+   Podemos dar el esqueleto proposicional de las fórmulas cerradas de $EH(Σ)$ asociando variables proposicionales a cada una de las fórmulas atómicas que se usan en $EH(Σ)$. 
+   
+   Si tomamos las siguientes variables proposicionales:
+   * $p_0 = P(a)$, $p_1 = P(f(a))$, $p_2 = P(f(f(a)))$, …
+   * $q_0 = Q(a)$, $q_1 = Q(f(a))$, $q_2 = Q(f(f(a)))$, …
+   Entonces el esqueleto proposicional de $EH(Σ)$ sería:
+   *   $p_0$, $p_1$, $p_2$, …
+   *   $¬q_1$, $¬q_2$, …
+   *   $p_1 → q_0$, $p_2 → q_1$, …
+   Se puede comprobar fácilmente que el conjunto de fórmulas proposicionales anterior es inconsistente, basta tener en cuenta que contiene $\{p_2,\ ¬q_1,\ p_2 → q_1\}$ (puedes usar cualquiera de los métodos vistos en LP para verificarlo).
+
+Gracias a este resultado:
+
+!!!att: ... de LPO a LP
+   Se reduce la consistencia de un conjunto de fórmulas LPO (o de una Forma de Skolem de dicho conjunto) a la consistencia de un conjunto de fórmulas proposicionales.
+
+Como hemos comentado, $EH(Σ)$ puede ser infinito, y parece que este hecho podría dar lugar a inconsistencias en las que podrían intervenir infinitas fórmulas, pero el siguiente resultado indica que, de hecho, no puede ser así:
+
+!!!side:#
+   De hecho, es un *si y solo si*...
+!!!teorema:# Compacidad
+   Si $EH(Σ)$ es inconsistente, entonces $^#$ existe un subconjunto finito de $EH(Σ)$ que es inconsistente.
+
+!!!ejemplo:#
+   En el ejemplo anterior, $EH(Σ)$ es inconsistente e infinito, pero no nos ha hecho falta usar una cantidad infinita de fórmulas para encontrar una inconsistencia, ha bastado considerar 3 de ellas:$\{p_2,\ ¬q_1,\ p_2 → q_1\}$.
+
+De esta forma, el uso conjunto de la **Forma de Skolem** (y, previamente, de la **Forma Prenex**) y la **Extensión de Herbrand** permite alcanzar el objetivo marcado al inicio del tema.
+
+!!!ejemplo:#
+   Veamos que el siguiente conjunto de fórmulas es inconsistente haciendo uso del Teorema de Herbrand: $$Σ ≡ \{F_1(x) = P(x) → P(f(f(x))),\ F_2(x) = ¬P(f(f(f(x)))),\ F_3 = P(f(a))\}$$
+   
+   Teniendo en cuenta que si $Σ$ es inconsistente entonces existe un subconjunto finito de $EH(Σ)$ también inconsistente, basta ir comprobando, de manera incremental, si las distintas sustituciones de términos cerrados en $Σ$ van generando conjuntos de fórmulas abiertas y cerradas inconsistentes.
+   
+   La extensión de Herbrand, $EH(Σ)$, contiene, entre otras, las fórmulas (ni siquiera es necesario pasarlo a Forma Clausal, se puede usar cualquier método de consistencia proposicional):
+
+   | Índice| Término cerrado | Fórmula cerrada                                |
+   |:-----:|:---------------:|------------------------------------------------|
+   |1      |                 | $F_3 = P(f(a))$                                |
+   |2      | $a$             | $F_1(a) = P(a) → P(f(f(a)))$                   |
+   |3      |                 | $F_2(a) = ¬P(f(f(f(a))))$                      |
+   |4      | $f(a)$          | $F_1(f(a)) = P(f(a)) → P(f(f(f(a))))$          |
+   |5      |                 | $F_2(f(a)) = ¬P(f(f(f(f(a)))))$                |
+   |6      | $f(f(a))$       | $F_1(f(f(a))) = P(f(f(a))) → P(f(f(f(f(a)))))$ |
+   |7      |                 | $F_2(f(f(a))) = ¬P(f(f(f(f(f(a))))))$          |
+   |$⋮$    | $⋮$              | $\qquad \qquad\qquad \qquad ⋮$                 |
+   |$2i+2$ | $f^i(a)$        | $F_1(f^i(a)) = P(f^i(a)) → P(f^{i+2}(a))$      |
+   |$2i+3$ |                 | $F_2(f^i(a)) = ¬P(f^{i+3}(a))$                 |
+   |$⋮$    | $⋮$              | $\qquad \qquad\qquad \qquad ⋮$                 |
+   
+
+   El subconjunto de $EH(Σ)$ formado por las fórmulas 1, 3 y 4 es claramente inconsistente.
+
+   Observa que podríamos haber usado un esqueleto proposicional parecido al del ejemplo anterior, con las siguientes variables proposicionales:
+   $$p_0 = P(a),\ p_1 = P(f(a)),\ p_2 = P(f(f(a))),\ …\ p_i = P(f^i(a)),\ …$$
+   y reescribir $EH(Σ)$ proposicionalmente de forma más sencilla: 
+   $$\{p_1,\ p_0 → p_2,\ ¬p_3,\ p_1 → p_3,\ ¬p_4,\ p_2 → p_4,\ ¬p_5,\ …\}$$
+   donde una inconsistencia se obtiene fácilmente al considerar el subconjunto $\{p_1,\ ¬p_3, p_1 → p_3\}$.
+
+   JuLIus hace este proceso de forma incremental (el *procedimiento de Gilmore*): genera las instancias de Herbrand por profundidades y comprueba en cada una si su esqueleto proposicional ya es inconsistente (las variables libres se escriben con su cuantificador universal, que es lo mismo, por el cierre universal):
+
+   ~~~~ none julius
+   logic: FOL
+   tools: herbrand
+   formula: ∀x (P(x) → P(f(f(x)))); ∀x ¬P(f(f(f(x)))); P(f(a))
+   ~~~~
+
+### El procedimiento de Gilmore
+
+El proceso que acabamos de seguir a mano se puede convertir en un algoritmo, que es, históricamente, el primer demostrador automático de LPO basado en el Teorema de Herbrand: el **procedimiento de Gilmore** [@gilmore1960]. La idea es generar la extensión de Herbrand por capas, según la profundidad de los términos, y comprobar en cada capa la consistencia de su esqueleto proposicional con un algoritmo de LP:
+
+!!!alg:# Procedimiento de Gilmore
+   Entrada: un conjunto de fórmulas $Γ$.
+   1.  Calcular una forma de Skolem $Σ$ de $Γ$ (fórmulas abiertas).
+   2.  Para $n = 0, 1, 2, …$:
+       *   $G_n$: las instancias de las fórmulas de $Σ$ con términos cerrados de profundidad (anidamiento de funciones) como mucho $n$. Es un conjunto **finito**.
+       *   Si el esqueleto proposicional de $G_n$ es **insatisfactible** (con DPLL, o con cualquier método de LP), parar: $Γ$ es **inconsistente**.
+       *   Si el lenguaje de $Σ$ no tiene símbolos de función, $G_n$ ya es toda la extensión de Herbrand: si es satisfactible, parar: $Γ$ es **consistente**.
+
+¿Qué garantiza este algoritmo?
+
+*   Si $Γ$ es **inconsistente**, el procedimiento **termina** y lo detecta. Por el Teorema de Herbrand, $EH(Σ)$ es inconsistente y, por el Teorema de Compacidad, lo es algún subconjunto finito suyo, cuyas fórmulas solo usan términos hasta cierta profundidad $n$: ese subconjunto está dentro de $G_n$, así que $G_n$ es inconsistente. Es decir, el método es **completo para la refutación**.
+*   Si $Γ$ es **consistente** y hay símbolos de función, los $G_n$ son todos satisfactibles y el procedimiento **no termina** nunca: no hay un $n$ a partir del cual podamos asegurar que ninguno de los siguientes será inconsistente.
+
+Por tanto, el procedimiento de Gilmore no es un algoritmo de decisión, sino de **semidecisión**: responde siempre, y correctamente, cuando el conjunto es inconsistente, pero puede no responder cuando es consistente. No es un defecto de este método en particular: la LPO es **completa** (lo que es consecuencia lógica se puede demostrar, como prueba este mismo procedimiento) pero **no es decidible**, como probaron Church y Turing en 1936, así que ningún método puede decidir la consistencia de cualquier conjunto de fórmulas en un número finito de pasos.
+
+!!!code:# Pruébalo
+   El procedimiento de Gilmore no está en la librería de LPO, sino en el puente entre las dos librerías (`aplicaciones/EsqueletoProposicional.jl`), que construye los esqueletos proposicionales y los decide con el DPLL de la librería de LP. Con `verbose = true` muestra cada profundidad: el número de términos, de instancias y de átomos (las variables proposicionales del esqueleto), y si es satisfactible:
+
+   ~~~~ Julia live
+   include("aplicaciones/EsqueletoProposicional.jl"); using .EsqueletoProposicional
+   Σ = parse_formula.(["∀x (P(x) → P(f(f(x))))", "∀x ¬P(f(f(f(x))))", "P(f(a))"])
+   gilmore(Σ; verbose = true).result
+   ~~~~
+
+   Sin símbolos de función, la extensión de Herbrand es finita y el procedimiento también termina cuando el conjunto es consistente:
+
+   ~~~~ Julia live
+   Γ = parse_formula.(["∀x (P(x) → Q(x))", "P(a)", "¬Q(b)"])
+   gilmore(Γ; verbose = true).result
+   ~~~~
+
+La historia de este procedimiento resume la de la demostración automática. Gilmore comprobaba la consistencia de cada $G_n$ pasándolo a forma normal disyuntiva, lo que era tan costoso que solo podía con problemas muy pequeños. Ese mismo año, Davis y Putnam [@davis1960] propusieron un procedimiento proposicional mucho más eficiente, sobre la forma clausal, que mejorado poco después [@davis1962] es el algoritmo DPLL del capítulo de [Formas Clausales, DPLL y Resolución](../FormasClausalesDPLLResolucion/index.html). Y el inconveniente de fondo, generar a ciegas instancias que no se van a usar, lo resolvió Robinson [@robinson1965] con la **resolución con unificación**, que solo instancia las variables lo justo para poder resolver: la veremos en el siguiente capítulo, [Resolución](../ResolucionLPO/index.html).
+
+!!!side:#
+   Esta forma de combinar un resolvedor SAT con un procedimiento que razona sobre una teoría (aquí, la de la igualdad) es la idea de los resolvedores **SMT** (*Satisfiability Modulo Theories*), muy usados hoy en verificación de software.
+!!!note: Gilmore con igualdad
+   Si las fórmulas tienen igualdad, el esqueleto proposicional trata cada átomo $s = t$ como una variable más, y DPLL puede encontrar un «modelo» imposible, como hacer verdaderos $a = b$ y $P(a)$ y falso $P(b)$. JuLIus lo resuelve sin añadir los axiomas de la igualdad: cuando el modelo encontrado contradice la igualdad, añade al esqueleto un **lema de igualdad** que lo prohíbe (en este caso, $a ≠ b ∨ ¬P(a) ∨ P(b)$) y vuelve a llamar a DPLL, hasta que encuentra un modelo compatible con la igualdad o el esqueleto se vuelve insatisfactible $^#$. Con `verbose = true`, `gilmore` dice cuántos lemas ha necesitado en cada profundidad.
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P8 · Lógica de primer orden: formas prenexa y de Skolem, Herbrand**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P8) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/PrenexSkolemLPO/P8_prenex_skolem_herbrand_FOL.jl` del paquete de prácticas.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

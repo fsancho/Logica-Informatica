@@ -1,0 +1,833 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Sintaxis y Semántica de la Lógica Proposicional
+
+## Introducción 
+
+Antes de intentar definir formalmente la Lógica Proposicional, vamos a presentar el contexto en el que nos moveremos e intentar contextualizar qué es la **Lógica** en general.
+
+!!!def:# Lógica
+   Yendo de un marco más general a uno más específico, podemos decir que:
+
+   * La **Lógica** es la rama del conocimiento que se encarga de estudiar los mecanismos en que se pueden inferir verdades de una forma válida. 
+   
+   * La **Lógica Matemática** añade el formalismo necesario por medio de un lenguaje adecuado y de los métodos precisos para dar condiciones de validez universal. 
+
+   * La **Lógica Informática/Computacional** es la rama de la Lógica Matemática que se encarga de estudiar las formas en que se pueden inferir verdades de una forma válida, pero con un enfoque práctico y computacional, explicitando los mecanismos de representación del conocimiento y la complejidad computacional de los algoritmos desarrollados, y con el objetivo de poder implementar las estructuras de datos necesarias y los algoritmos de cálculo lógico en un sistema de implementación real.
+   
+   ![](img/960px-La_scuola_di_Atene.jpg width=30% align=left)En este sentido, se pueden dar diversos formalismos para esta tarea. La **Lógica Proposicional** fue, posiblemente, el primer intento serio al que se dio forma, por allá en tiempos de la Grecia clásica (aunque, como hemos visto en el [tema de Historia](..\Historia\), no sería hasta muchos siglos después que se comienza a formalizar matemáticamente). Pese a su indudable utilidad, debido a las limitaciones que presentaba, y de las que hablaremos más adelante, los matemáticos la ampliaron para dotarla de mayor capacidad expresiva, lo que se formalizaría en la **Lógica de Primer Orden**.
+
+   Los esfuerzos no se detienen aquí, y se han desarrollado lógicas más complejas y con mayor capacidad expresiva, como la **Lógica Modal**, la **Lógica Difusa**, la **Lógica Temporal**, etc., que tienen en común el uso de un lenguaje formal para representar el conocimiento, y un conjunto de reglas para deducir nuevas afirmaciones a partir de afirmaciones previas.
+
+Podemos resumir el objetivo global de una forma (arriesgadamente) breve:
+
+!!!att:Problema Central de la Lógica
+   Los sistemas lógicos intentan, de una u otra forma, resolver el problema:
+   <center>*Dada una base de conocimientos que se suponen ciertos, cuándo podemos confirmar que una afirmación es necesariamente cierta*.</center>
+
+   De forma coloquial: 
+   <center>*Cuándo podemos decir que una afirmación se deduce de otras*.</center>
+
+Normalmente, los sistemas lógicos se enfrentan a este problema definiendo:
+
+1. De qué forma se pueden representar los hechos y afirmaciones; es decir, proporcionando un **lenguaje formal de representación**.
+2. Qué entendemos por **afirmación cierta**.
+3. Qué reglas concretas podemos utilizar para **garantizar la corrección** de las deducciones realizadas.
+
+!!!side:#
+   Podríamos decir que la Lógica fue el primer intento formal de automatizar actos considerados inteligentes de manera general.
+Si consideramos que extraer conclusiones (inferir)  a partir de hechos observados, se considera un rasgo inteligente, el papel de la Lógica se convierte en fundamental para los objetivos de la Inteligencia Artificial $^#$.
+
+Comencemos, pues, por la variante más simple (y más conocida) detallando cómo se definen concretamente cada uno de estos puntos. Siempre que podamos, y tenga sentido, daremos también una implementación en Julia de los elementos que vayamos viendo con el fin de disponer de una implementación orientada a la resolución de problemas reales.
+
+![](img/logica-proposicional.png width=760px)
+
+## Sintaxis de LP
+
+### El Alfabeto Proposicional
+
+Un _alfabeto_ hace referencia al conjunto de símbolos que forman parte de un lenguaje y que se pueden combinar para construir las distintas expresiones permitidas (como las letras y símbolos auxiliares que permiten construir palabras y frases de un lenguaje natural).
+
+!!!side:#nota2
+     Un conjunto infinito numerable es aquel que se puede poner en biyección con los números naturales, es decir, que se puede contar. Por ejemplo, el conjunto de las variables proposicionales es infinito numerable porque podemos asignar a cada variable un número natural (por ejemplo, $p_1$, $p_2$, $p_3$, ...). Hay conjuntos infinitos que no son numerables, como el conjunto de los números reales.
+!!!side:#
+     El operador **negación** se dice unario (o 1-ario) porque se aplica sobre un único operando, mientras que los demás son binarios (o 2-arios) porque se aplican sobre dos operandos.
+!!!def:# Lógica Proposicional
+   En el caso de la **Lógica Proposicional** (**LP** o **PL**, del inglés, **Propositional Logic**, a partir de ahora) las expresiones se pueden construir usando los siguientes símbolos:
+   
+   1. Un conjunto infinito (pero numerable $^{#nota2}$) de símbolos, **VP**, que llamaremos **variables proposicionales**. Normalmente: $p$, $q$, $r$, $s$, ..., $p_1$, $p_2$,...
+   2. Una serie de conectivas que permiten combinar estos símbolos de forma adecuada: $¬$, $∨$, $∧$, $→$ y $↔$, que se corresponden, respectivamente, con la **negación** (*no* ...), **disyunción** (... *o* ...), **conjunción** (... *y* ...), **implicación** (*si ... entonces ...*), y **doble implicación** (... *si y sólo si* ...) $^#$. 
+   3. Un par de **símbolos auxiliares**, $($ y $)$, para facilitar la escritura de las expresiones agrupándolas según su orden de aplicación.
+
+!!!code:# Julia
+   <details>
+   La declaración de tipos se encuentra en el fichero [`PropositionalLogic/src/syntax.jl`](../../Julia/Librerias/PropositionalLogic/src/syntax.jl) de la librería del libro. Aquí mostramos una explicación reducida y con el foco en su valor para la Lógica; en el fichero se pueden encontrar más comentarios y detalles de la implementación (en inglés, como el resto de la librería).
+
+   Hacemos uso de un **Tipo Abstracto de Datos** personalizado que contiene todos los tipos de fórmulas que admite la Lógica Proposicional. Veremos que el resto de la sintaxis se puede definir de forma natural a partir de estos tipos, y además podremos sobrecargar los operadores para que su uso sea más intuitivo ^[Como la mayoría de los operadores ya existen en Julia, lo que hacemos es *sobrecargar* su significado para añadir el uso que nos interesa en la Lógica. Hemos seleccionado símbolos que se asemejen a los de la Lógica Proposicional.].
+
+   Los diversos elementos se definen como estructuras que heredan de un tipo abstracto `FormulaPL`, y tienen los campos necesarios para poder almacenar la información que los define: el nombre en el caso de las variables (`name`), el operando que se niega en el caso de la negación (`operand`), o los dos operandos que intervienen, izquierdo (`left`) y derecho (`right`), para el resto de conectivas binarias, que comparten además un tipo abstracto intermedio, `BinaryPL` (así, el código que recorre una fórmula puede tratar a todas las conectivas binarias a la vez). También hay dos constantes, $⊤$ (verdadero) y $⊥$ (falso):
+
+   ~~~~Julia linenumbers
+   abstract type FormulaPL end
+
+   struct Var_PL <: FormulaPL
+       name::String
+   end
+
+   struct Top_PL <: FormulaPL end
+   struct Bottom_PL <: FormulaPL end
+   const ⊤ = Top_PL()
+   const ⊥ = Bottom_PL()
+
+   struct Neg_PL <: FormulaPL
+       operand::FormulaPL
+   end
+
+   abstract type BinaryPL <: FormulaPL end
+
+   struct And_PL <: BinaryPL
+       left::FormulaPL
+       right::FormulaPL
+   end
+
+   struct Or_PL <: BinaryPL
+       left::FormulaPL
+       right::FormulaPL
+   end
+
+   struct Imp_PL <: BinaryPL
+       left::FormulaPL
+       right::FormulaPL
+   end
+
+   struct Iff_PL <: BinaryPL
+       left::FormulaPL
+       right::FormulaPL
+   end
+   ~~~~
+
+   La forma más habitual de usar una función en un lenguaje de programación es de forma prefija (por ejemplo, `And_PL(p, q)`), pero no es la más cómoda. Julia permite definir algunos operadores de forma infija (como `p & q`), proporcionando una sintaxis más natural y similar a la que usamos en el lenguaje formal matemático. La librería admite dos escrituras: con los símbolos del teclado (`!`, `-`, `&`, `|`, `>`, `~`) y con los símbolos lógicos habituales (`¬`, `∧`, `∨`, `→`, `↔`, que en el editor se escriben como `\neg`, `\wedge`, `\vee`, `\to` y `\leftrightarrow` seguidos del tabulador):
+
+   ~~~~Julia linenumbers
+   Base.:!(f::FormulaPL) = Neg_PL(f)
+   Base.:-(f::FormulaPL) = Neg_PL(f)
+   Base.:&(f::FormulaPL, g::FormulaPL) = And_PL(f, g)
+   Base.:|(f::FormulaPL, g::FormulaPL) = Or_PL(f, g)
+   Base.:>(f::FormulaPL, g::FormulaPL) = Imp_PL(f, g)
+   Base.:~(f::FormulaPL, g::FormulaPL) = Iff_PL(f, g)
+
+   →(f::FormulaPL, g::FormulaPL) = Imp_PL(f, g)
+   ↔(f::FormulaPL, g::FormulaPL) = Iff_PL(f, g)
+   ¬(f::FormulaPL) = Neg_PL(f)
+   ∧(f::FormulaPL, g::FormulaPL) = And_PL(f, g)
+   ∨(f::FormulaPL, g::FormulaPL) = Or_PL(f, g)
+   ~~~~
+
+   Además de estas definiciones, la librería trae algunas otras funciones adicionales que facilitan tareas repetitivas pero necesarias. Por ejemplo:
+   1. Declarar cuáles van a ser los símbolos que usaremos como variables (`vars`). Este es siempre el primer paso antes de definir cualquier fórmula.
+   2. Extraer las variables que usa una fórmula (`vars_of`), algo que hará falta para poder aplicar algoritmos posteriores.
+   3. Hacer conjunción/disyunción de una colección de fórmulas (`⋀` y `⋁`) ^[Cuidado, que aunque son visualmente similares a los operadores normales, son símbolos más grandes.].
+   </details>
+
+!!!code:# Pruébalo
+   Un ejemplo ^[En el fichero asociado a la primera práctica veremos ejemplos extendidos de todas estas definiciones y cómo se pueden usar para resolver problemas reales.] de uso de estas funciones sería:
+
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   # Primer paso: declarar las variables
+   p, q, r, s = vars(:p, :q, :r, :s)
+
+   f1 = p & q        # f1 = And_PL(p, q)
+   f2 = p | q        # f2 = Or_PL(p, q)
+   f3 = p > q        # f3 = Imp_PL(p, q)
+   f4 = p ~ q        # f4 = Iff_PL(p, q)
+   f5 = !(p & q)     # f5 = Neg_PL(And_PL(p, q))
+   f6 = ¬(p ∧ q)     # la misma fórmula, con los símbolos lógicos
+   f1, f2, f3, f4, f5, f6
+   ~~~~
+
+   ~~~~ Julia live
+   vars_of(f3 ∨ r), ⋀([p, q, r]), ⋁([p, q, r])
+   ~~~~
+
+
+Intuitivamente, las variables proposicionales representan afirmaciones atómicas (que pueden ser verdad o mentira, y que no se pueden descomponer en afirmaciones más pequeñas), y las conectivas son operadores que permiten construir expresiones más complejas a partir de expresiones más simples. 
+
+Al igual que en cualquier otro lenguaje, no se admite como correcta cualquier combinación de símbolos, y llamaremos **fórmulas bien formadas** (o, simplemente, fórmulas) solamente a aquellas expresiones que sí sean correctas en el sistema.
+
+!!!ejemplo:#
+   Por ejemplo: $(p → q) ∨ (¬q ∧ r)$ es una fórmula correcta, mientras que $p ¬ ∧ q$ no lo es. 
+
+!!!code:# Pruébalo
+   Si intentas definir esta fórmula incorrecta en Julia, `f = p ! & q`, el parseador te dará un error de sintaxis, ya que no es una expresión válida:
+
+   ~~~~ Julia
+   f = p ! & q
+
+   ~~~~ Output
+   ParseError:
+   # Error @ bloque:1:6
+   f = p ! & q
+   #    └────┘ ── extra tokens after end of expression
+      (en la línea 1 del bloque)
+   ~~~~
+
+   Arréglalo, editando la fórmula anterior y prueba a definir la fórmula correcta: `f = (p > q) | (!q & r)`. De esta forma, Julia podrá evaluar las celdas siguientes de este mismo capítulo.
+
+Se puede dar una definición formal de qué es una fórmula (es decir, una expresión correcta) y qué no lo es. Intuitivamente, basta tener en cuenta que una expresión es una fórmula si se puede construir usando correctamente las conectivas anteriores a partir de las variables proposicionales, es decir, por medio de una definición _constructiva_, no por _extensionalidad_.
+
+!!!def:# Fórmulas Proposicionales
+   Formalmente, el **conjunto de las Fórmulas Proposicionales**, que denotaremos por $PROP$, es el menor conjunto de expresiones construidas usando el alfabeto proposicional y que verifica:
+   
+   * $VP ⊆ PROP$ (es decir, las variables proposicionales aisladas son expresiones correctas del lenguaje).
+   
+   * Es cerrado bajo las conectivas lógicas, es decir:
+      *   Si $F ∈ PROP$, entonces $¬F ∈ PROP$.
+      *   Si $F, G ∈ PROP$, entonces $(F ∧ G)$, $(F ∨ G)$, $(F → G)$, $(F ↔ G) ∈ PROP$.
+
+Aunque esta definición puede resultar, a primera vista, un poco oscura, ofrece una vía constructiva para diferenciar las expresiones bien formadas de las que no lo son (en particular, en este caso ofrece una definición recursiva): 
+
+!!!side:#
+   Observa que, si usamos conectivas binarias, entonces la expresión resultante debe estar enmarcada por paréntesis, pero no es así al usar la negación.
+!!!note
+   Partiendo de las fórmulas bien formadas más pequeñas posibles, las variables proposicionales, podemos construir nuevas fórmulas bien formadas, más grandes, aplicando conectivas sobre una o dos fórmulas bien formadas más pequeñas (serán una o dos dependiendo de la aridad de la conectiva utilizada) $^#$.
+
+### Árboles de Formación
+
+Así pues, cada fórmula proposicional se construye poco a poco a partir de formulas más simples. Siguiendo los pasos de su construcción, cada fórmula se puede asociar a un grafo de tipo árbol (único) que muestra su proceso de construcción.
+
+!!!ejemplo:#
+   Por ejemplo, la fórmula $¬( ¬(p ∨ q)  → ( ¬r ∧ s))$ tiene asociada el **árbol de formación** siguiente:
+
+   ~~~~ none julius
+   tools: tree
+   formula: ¬(¬(p ∨ q) → (¬r ∧ s))
+   ~~~~
+
+   De abajo a arriba, el árbol muestra, paso a paso, cómo obtener la fórmula que hay en su raíz partiendo de las variables proposicionales $p$, $q$, $r$ y $s$ que aparecen en sus hojas y las correspondientes conectivas lógicas. 
+   
+   De arriba a abajo, el árbol muestra cómo descomponer la fórmula en otras más simples, a partir de las cuales ha sido construida mediante las conectivas.
+
+   Con JuLIus puedes ver el árbol de formación de esta fórmula, o de cualquier otra que escribas, tanto en formato lista como en formato árbol.
+
+!!!def:# Subfórmulas
+   Las distintas fórmulas que aparecen en los nodos del árbol de formación de una fórmula $F$ se denominan **subfórmulas** de $F$.
+
+!!!code:# Pruébalo
+   En Julia, podemos definir una función que devuelva el árbol de formación de una fórmula dada, y que permita visualizarlo de forma similar a como se muestra en el ejemplo anterior. La función `formation_tree` recibe una fórmula y muestra su árbol de formación. Además, tenemos la función, `subformulas`, que devuelve las subfórmulas de una fórmula dada.
+
+   Ambas funciones se pueden encontrar en el fichero [`PropositionalLogic/src/syntax.jl`](../../Julia/Librerias/PropositionalLogic/src/syntax.jl), y se pueden usar de la siguiente forma:
+
+   ~~~~ Julia live
+   f = -(-(p | q) > (-r & s))
+   println("Árbol de formación de $f:")
+   formation_tree(f)
+   println()
+   println("Subfórmulas de f: ", subformulas(f))
+   ~~~~
+
+
+### Reducción de Paréntesis
+
+!!!side:#
+   Estos procesos de simplificación tendrán principalmente uso en la manipulación manual de las fórmulas, pero es conveniente mantener los paréntesis en la definición formal de las fórmulas proposicionales, ya que son necesarios para definir correctamente el orden de aplicación de las conectivas.
+Para facilitar la escritura y lectura de las fórmulas podemos adoptar algunos criterios adicionales que permitirán simplificar $^#$ su expresión reduciendo el número de paréntesis que se usan en su representación formal. Para ello:
+
+1.  Omitimos los paréntesis más exteriores de la fórmula. 
+
+!!!ejemplo:#
+   Por ejemplo, $F ∨ G$ es una representación simplificada de $(F ∨ G)$.
+2.  Tomaremos como orden de precedencia de las conectivas (de mayor a menor precedencia) el siguiente: $¬$, $∧$, $∨$, $→$ y $↔$. Aplicando esta precedencia podemos eliminar paréntesis interiores. Para la conectiva $↔$ se recomienda mantener los paréntesis en todos los casos.
+
+!!!ejemplo:#
+   Por ejemplo, $F ∧ G  → H$ es una representación alternativa de $((F ∧ G) → H)$. 
+3.  Cuando una conectiva se usa repetidamente, se asocia por la derecha.
+
+!!!ejemplo:#
+   Por ejemplo, $F _1 ∧ F_2 ∧ F _3$ es una representación alternativa de $(F _1 ∧ (F _2 ∧ F _3))$.
+
+Es importante tener en cuenta que estas reglas solo serán tenidas en cuenta para facilitar nuestra escritura _manual_, pero formalmente no modificamos la definición que hemos dado de las fórmulas proposicionales y, en realidad, las fórmulas bien formadas tendrán tantos paréntesis como formalmente deban llevar.
+
+
+!!!code:# Pruébalo
+   La librería de Julia admite el uso reducido de paréntesis, pero no aplica todas las reducciones de forma obligatoria, sino que intenta mantener un equilibrio entre facilidad de lectura y número de paréntesis usados. Por ejemplo:
+
+   ~~~~ Julia live
+   (((p > q) | r) > (p & -p)), (- (p & q) > (q & r)), ((p > (q & r)) > (-(-p) & q)), (p ~ (q ~ (r | s)))
+   ~~~~
+
+### Principio de Inducción sobre fórmulas
+
+Gracias a la definición recursiva de $PROP$, para probar que toda fórmula proposicional satisface una cierta propiedad ($Ψ$), podemos usar el **Principio de Inducción sobre fórmulas**.
+
+Este principio de inducción es similar al que se tiene para los números naturales y que aprovecha la estructura constructiva que éstos tienen: 
+
+!!!note:
+   Para construir $\mathbb{N}$ solo es necesario considerar un símbolo inicial, $0$, y una única operación constructiva, *sucesor* o *siguiente*, $s(⋅)$, de forma que cualquier número se puede construir a partir de $0$ aplicando tantas veces como sea necesario la operación $s$:
+
+   $$\begin{array}{ll}
+   1 &= s(0)\\
+   2 &= s(1) = s(s(0))\\
+   \vdots & \qquad\vdots \\
+   n &= s(n-1) = s(s(⋯ s(0) ⋯ )) \\
+   \end{array}
+   $$
+
+Así, el **Principio de Inducción en $ℕ$** dice:
+
+!!!def:# Principio de Inducción en $ℕ$
+   Si tenemos una propiedad, $Ψ$, verificando:
+   
+   1. _Caso Base_: $0$ verifica $Ψ$ (es decir, $Ψ(0)$).
+   2. _Paso inductivo_: Para cualquier natural, $n$, si $n$ verifica $Ψ$ entonces el siguiente de $n$ verifica $Ψ$ (que en un lenguaje matemático podríamos escribir como: $∀ n ∈ ℕ \ ( Ψ(n) →  Ψ(s(n)))$).
+
+   Entonces, podemos afirmar que para todos los números naturales se verifica $Ψ$ (que, de nuevo usando un lenguaje matemático, podríamos escribir como: $∀ n ∈ ℕ \ (Ψ(n))$).
+
+De forma análoga podemos dar un **Principio de Inducción en $PROP$**, que diría:
+
+!!!def:# Principio de Inducción en $PROP$
+   Si tenemos una propiedad, $Ψ$, verificando:
+   
+   1. _Caso base_: se verifica $Ψ$ para todos los elementos de $VP$.
+   2. _Paso inductivo_: 
+      * Si $F ∈ PROP$ verifica la propiedad $Ψ$, entonces $¬F$ verifica la propiedad $Ψ$.
+      * Si $F, G ∈ PROP$ verifican la propiedad $Ψ$, entonces $(F ∧ G)$, $(F ∨ G)$, $(F → G)$, $(F ↔ G)$ verifican la propiedad $Ψ$.
+   Entonces, podemos afirmar que todas las fórmulas proposicionales verifican $Ψ$ (que podemos escribir usando un lenguaje matemático como: $∀ F ∈ PROP \ ( Ψ(F))$).
+
+
+!!!code:# Julia
+   <details>
+   En la implementación de la Lógica Proposicional en Julia se hace un uso continuado del Principio de Inducción en $PROP$ para definir muchas de las utilidades y funciones auxiliares. Un ejemplo es la función que vimos anteriormente y devuelve las subfórmulas de una fórmula.
+
+   Otro ejemplo es la función `vars_of`, que devuelve las variables de una fórmula. Gracias al *despacho múltiple* de Julia (se elige el método según el tipo del argumento), su definición recursiva es casi literalmente la definición por inducción: un caso base para las variables (y otro para las constantes), y un caso para cada forma de construir fórmulas:
+
+   ~~~~Julia linenumbers
+   vars_of(f::Var_PL)                     = Set([f])
+   vars_of(f::Neg_PL)                     = vars_of(f.operand)
+   vars_of(f::BinaryPL)                   = vars_of(f.left) ∪ vars_of(f.right)
+   vars_of(::Union{Top_PL, Bottom_PL})    = Set{Var_PL}()
+   ~~~~
+
+   De forma similar, podríamos definir otras funciones que operan sobre las fórmulas proposicionales, como la que devuelve el número de subfórmulas de una fórmula dada, o la que devuelve el número de variables proposicionales que intervienen en una fórmula.
+   </details>
+
+## Semántica de LP
+
+### Valoraciones y Valores de Verdad
+
+Tras haber visto la sintaxis, pasamos a presentar formalmente la semántica de LP. El objetivo fundamental de la semántica es definir qué entendemos por veracidad de una fórmula. Para ello, hemos de introducir los conceptos de _valor de verdad_ y _función de verdad_:
+
+!!!side:#nota8
+   Estos valores de verdad pueden tomar los valores **verdad** o **mentira** que, habitualmente, notaremos respectivamente por $V|F$, $T|F$, $true|false$ o $1|0$ de manera indistinta.
+!!!side:#
+   Las lógicas que trabajaremos en este curso solo admiten estos dos posibles valores de verdad, pero hay otras lógicas que admiten más posibilidades (valores de incertidumbre, por ejemplo, o un tercer valor de desconocimiento).
+!!!def:# Elementos de la Semántica
+   La semántica de la Lógica Proposicional se basa en los siguientes elementos:
+   * **Valor de verdad**. Los elementos del conjunto $\{0,1 \}$ se denominan _valores de verdad_ o _valores booleanos_ $^{#nota8}$. Solo admitimos dos valores de verdad $^#$. 
+   * **Funciones de verdad**. Formalmente, una función de verdad es una función que toma valores de verdad y devuelve un valor de verdad, es decir, $H: \{0,1 \}^n ↦  \{0,1 \}$. Sirven para definir la semántica de los operadores lógicos que se utilizan en la construcción de las fórmulas. Concretamente, en los operadores que hemos definido para LP, las funciones de verdad asociadas serán:
+   
+   $$\begin{array}{l l} 
+   H_{¬}(i) =  \left \lbrace  \begin{array}{l l} 
+   1 &  \textrm{, si } i = 0 \\ 
+   0 &  \textrm{, si } i = 1 \\  
+   \end{array}  \right. & 
+   H_{∧}(i,j) =  \left \lbrace  \begin{array}{l l} 
+   1 &  \textrm{, si } i = j = 1 \\ 
+   0 &  \textrm{, e.o.c} \\  
+   \end{array}  \right. \\  \\ 
+   H_{∨}(i,j) =  \left \lbrace  \begin{array}{l l} 
+   0 &  \textrm{, si } i = j = 0 \\ 
+   1 &  \textrm{, e.o.c} \\  \end{array}  \right. & 
+   H_{→}(i,j) =  \left \lbrace  \begin{array}{l l} 
+   0 &  \textrm{, si } i = 1, j = 0 \\ 
+   1 &  \textrm{, e.o.c} \\  
+   \end{array}  \right. \\  \\ 
+   H_{↔}(i,j) =  \left \lbrace  \begin{array}{l l} 
+   1 &  \textrm{, si } i = j \\ 
+   0 &  \textrm{, e.o.c} \\  
+   \end{array}  \right. \end{array} $$
+
+En la lógica proposicional, las valoraciones constituyen el puente fundamental entre el mundo abstracto de las fórmulas lógicas y la realidad concreta que pretendemos modelar. Imaginemos una fórmula que representa una relación como *Si llueve, entonces llevo paraguas* (que representaríamos, por ejemplo, como $p → q$). Para determinar si esta afirmación es verdadera o falsa en una situación específica, necesitamos conocer los valores de verdad de sus componentes básicos — ¿está lloviendo realmente? ¿llevo paraguas o no? Una valoración es el aparato formal de esta asignación sistemática de valores de verdad a cada proposición atómica de nuestro lenguaje, lo que nos permitirá evaluar mecánicamente la veracidad de cualquier fórmula compleja. Esta herramienta no solo permite determinar cuándo una fórmula es verdadera en un escenario particular, sino que también abre la puerta a conceptos más profundos como la validez lógica, la satisfactibilidad y la equivalencia semántica, convirtiendo la lógica en un instrumento preciso para analizar la estructura del razonamiento válido.
+
+
+!!!def:# Valoración o Asignación
+   Una **valoración** o **asignación** es una función que asigna un valor de verdad a cada variable proposicional, es decir, $$v: VP ↦ \{0,1 \}$$
+
+!!!side:#
+   Como el conjunto $VP$ es infinito, no podemos dar la valoración completa, y nos limitaremos a mostrar los valores de verdad de las variables que intervienen en las fórmulas que estemos manipulando, que siempre es una cantidad finita.
+!!!code:# Julia
+   <details>
+   Una asignación la vamos a representar en Julia como un Diccionario que asigna a cada variable su valor booleano $^#$ ([`PropositionalLogic/src/semantics.jl`](../../Julia/Librerias/PropositionalLogic/src/semantics.jl)):
+
+   ~~~~Julia linenumbers
+   const Valuation = Dict{Var_PL, Bool}
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo:
+
+   ~~~~ Julia live
+   v = Valuation(p => true, q => false)
+   ~~~~
+
+Una valoración nos permite asignar valores de verdad a las variables proposicionales, pero no a las fórmulas que se construyen a partir de ellas. Para ello, necesitamos extender la valoración a todas las fórmulas proposicionales.
+
+!!!side:#
+   Es decir, que extendemos la utilidad de $v$ de evaluar elementos de $VP$ a evaluar elementos de $PROP$.
+!!!teorema:# Valor de Verdad de una Fórmula
+   Fijada una valoración, $v$, podemos extender **de forma única** estos valores para evaluar cualquier fórmula proposicional $^#$. El valor evaluado en una fórmula $F$ se le llama **valor de verdad** de $F$ respecto de la valoración $v$, y lo denotaremos por $v(F)$.
+!!!side:#
+   El ejemplo que hay a continuación aclara este proceso.
+!!!demo:Demostración
+   Para demostrar la existencia basta aplicar el Principio de Inducción para, recursivamente, obtener los valores de las fórmulas en su proceso de construcción, teniendo en cuenta que $^#$:
+
+   $$  \begin{array}{c c} 
+   v((F ∧ G))= H_{∧}(v(F), v(G)) & v((F ∨ G))= H_{∨}(v(F), v(G)) \\
+   v((F → G))= H_{→}(v(F), v(G)) & v((F ↔ G))= H_{↔}(v(F), v(G))  
+   \end{array} $$
+
+   Para demostrar la unicidad, basta suponer que existen dos posibles extensiones y hacer uso del Principio de Inducción para $PROP$ para mostrar que, obligatoriamente, coinciden para cualquier fórmula.
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+Haciendo uso del árbol de formación de una fórmula, $F$, podemos ir elevando los valores de $v$ desde las hojas (variables proposicionales que intervienen en $F$) hasta la raíz (que representa la fórmula completa, $F$) siguiendo el método descrito en la demostración anterior, obteniendo un valor final para $F$ que representa el valor de verdad de la fórmula.
+
+!!!ejemplo:#
+   Por ejemplo, el cálculo del valor de $F  = ¬( ¬(p ∨ q) ∨ ( ¬r ∨ s))$ respecto de la valoración $v = \{p=1,\ q=1,\ r=0,\ s=0 \}$ (solo indicamos el valor de las variables que intervienen en $F$) sería:
+
+   ![](img/t1img3.png)
+
+   $\quad$
+
+!!!code:# Julia
+   <details>
+   En Julia podemos implementar de forma sencilla una función que evalúe una fórmula a partir de una asignación de valores a las variables, con llamadas recursivas hasta el caso base de las variables proposicionales (**recursión estructural**). Con el despacho múltiple, cada caso de la definición de $v(F)$ es un método de la función.
+
+   Muchos de los operadores booleanos están ya definidos en Julia (negación, conjunción y disyunción), y basta tener en cuenta que $(p → q)$ es equivalente a $(¬p ∨ q)$, y que $(p ↔ q)$ es equivalente a que $p$ y $q$ tengan el mismo valor (las variables a las que la valoración no da valor se toman como falsas):
+
+   ~~~~Julia linenumbers
+   evaluate(f::Var_PL,    v::Valuation) = get(v, f, false)
+   evaluate(::Top_PL,     v::Valuation) = true
+   evaluate(::Bottom_PL,  v::Valuation) = false
+   evaluate(f::Neg_PL,    v::Valuation) = !evaluate(f.operand, v)
+   evaluate(f::And_PL,    v::Valuation) = evaluate(f.left, v) && evaluate(f.right, v)
+   evaluate(f::Or_PL,     v::Valuation) = evaluate(f.left, v) || evaluate(f.right, v)
+   evaluate(f::Imp_PL,    v::Valuation) = !evaluate(f.left, v) || evaluate(f.right, v)
+   evaluate(f::Iff_PL,    v::Valuation) = evaluate(f.left, v) == evaluate(f.right, v)
+   ~~~~
+
+   Además, gracias a que en Julia las funciones son elementos de primera clase, se pueden usar las valoraciones como funciones, de forma que su nomenclatura sea exactamente igual a la que usamos en teoría:
+
+   ~~~~Julia linenumbers
+   (v::Valuation)(f::FormulaPL) = evaluate(f, v)
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   De esta forma, en Julia podremos escribir `v(F)`, tal y como hacemos en la teoría, en vez de `evaluate(F, v)`:
+
+   ~~~~ Julia live
+   v(p → q), v(q → p), evaluate(p ∧ ¬q, v)
+   ~~~~
+
+Como las variables proposicionales no tienen un valor fijo sino que, como su nombre indica, son variables que pueden tomar cualquiera de los dos valores posibles, cualquier fórmula puede verse como una *función* de las variables proposicionales que intervienen.
+
+!!!ejemplo:#
+   Por ejemplo, si la valoración $v$ asigna $v(p)=v(q)=1,\ v(r)=v(s)=0$, entonces el valor de $F=¬(¬(p ∨ q) ∨ (¬r ∨ s))$ es $v(F)=0$.
+
+### Tablas de Verdad
+   
+Muchas veces, el conjunto de cálculos que se realizan en el árbol de formación se expresan de forma equivalente a partir de una tabla en la que se anotan en la cabecera de las columnas las diversas subfórmulas que aparecen en el árbol y, bajo ellas, los valores de verdad que toma cada subfórmula al ir aplicando las funciones de verdad de las conectivas. 
+
+!!!ejemplo:#
+   Por ejemplo:
+
+   | $p$ | $q$ | $r$ | $¬r$ | $p∨ q$ | $¬(p ∨ q)$ | $¬(p ∨ q) ∨ ¬r$ | $¬(¬(p ∨ q) ∨ ¬r)$ |
+   |:---:|:---:|:---:|:----:|:------:|:----------:|:---------------:|:------------------:|
+   | $1$ | $1$ | $0$ | $1$  | $1$    | $0$        | $1$             | $0$                |
+
+   $\quad$
+
+Una **tabla de verdad** es una estructura similar a la anterior, en la que cada fila presenta una posible valoración (nosotros sólo reflejaremos el valor de las variables proposicionales que intervienen en la fórmula) y el valor de verdad de la fórmula respecto a esa valoración.
+
+!!!ejemplo:#
+   La tabla de verdad de la fórmula $F=¬(¬(p ∨ q) ∨ (¬r ∨ s))$ del ejemplo de la sección anterior sería:
+
+   ~~~~ none julius
+   tools: table
+   formula: ¬(¬(p ∨ q) ∨ (¬r ∨ s))
+   ~~~~
+
+
+Observa que la tabla anterior contiene toda la información semántica que necesitamos de la fórmula: su interpretación bajo todas las posibles distintas valoraciones de sus variables. Si una fórmula contiene $n$ variables proposicionales distintas, entonces la tabla de verdad asociada tendrá $2^n$ filas, por lo que, a medida que las fórmulas crecen en número de variables, el tamaño necesario para describir su tabla de verdad asociada crece exponencialmente.
+
+
+!!!code:# Julia
+   <details>
+   A partir de la evaluación (y el uso de las valoraciones como funciones), la tabla de verdad de una fórmula es la lista de pares (valoración, valor) para las $2^n$ valoraciones de sus variables, que genera `all_valuations_for` en orden binario ($00…0$, $00…1$, …, $11…1$). Esta definición se encuentra en [`PropositionalLogic/src/semantics.jl`](../../Julia/Librerias/PropositionalLogic/src/semantics.jl):
+
+   ~~~~Julia linenumbers
+   truth_table(f::FormulaPL) = [(v, v(f)) for v in all_valuations_for(f)]
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Podemos usar la función `truth_table` para generar la tabla de verdad de cualquier fórmula. Por ejemplo:
+
+   ~~~~ Julia live
+   f = (p & q) | r
+   truth_table(f)
+   ~~~~
+
+   que devuelve una lista que asocia a cada valoración posible su valor de verdad, y que podemos mostrar de forma más amigable por medio de la función `print_table` (definida en el mismo fichero):
+
+   ~~~~ Julia live
+   print_table(truth_table(f))
+   ~~~~
+
+
+### Modelos, Satisfactibilidad y Validez
+
+Una valoración determina el _contexto del mundo_ (es decir, qué afirmaciones atómicas, las variables proposicionales, son ciertas y cuáles no) en una determinada configuración, y hemos visto que eso determina el valor de verdad de cualquier afirmación que se pueda hacer, sea atómica o no, por medio de la propagación de los valores de verdad a través de las conectivas.
+
+Así, fijada una fórmula, habrá valoraciones en las que sea verdad, y otras valoraciones en las que no. En este sentido, podemos dar las siguientes definiciones:
+
+!!!def:# Modelos, Satisfactibilidad y Validez
+   * **Modelo.** Se dice que una fórmula $F$ es **válida** en una valoración $v$ o, equivalentemente, que $v$ es **modelo** de $F$, si $v(F)=1$, y se denota $v \models F$. En caso contrario, se dice que $v$ es **contramodelo** de $F$ y se denota por $v  \not \models F$.
+   * **Satisfactibilidad.** Una fórmula $F$ se dice **satisfactible** (o **consistente**) si existe una valoración, $v$, que es modelo de $F$ (es decir, hay un _mundo posible_ en el que la fórmula es verdadera). En caso contrario, se dice que $F$ es **insatisfactible** (o **inconsistente**), y se denota por $\perp$.
+   * **Validez lógica o Tautología**. Una fórmula $F$ se dice **tautología** (o **lógicamente válida**) si toda valoración posible es modelo de $F$, es decir, es cierta en cualquier mundo posible, y se denota $\models F$ (no se indica la valoración, ya que no depende de la valoración). A las tautologías las notaremos por $\top$.
+
+!!!ejemplo:#
+   Por ejemplo:
+   1. La fórmula $p ∨ ¬p$ es una tautología: sea cual sea el valor de $p$, la fórmula es cierta.
+   2. La fórmula $p → q$ es satisfactible porque existen valoraciones que la hacen válida (por ejemplo, $v_1=\{p=0,\ q=1\}$ hace que $v_1(p → q)=1$), pero no es tautología porque no lo hacen todas (por ejemplo, $v_2=\{p=1,\ q=0\}$ hace que $v_2(p → q)=0$).
+
+   JuLIus clasifica la fórmula y da sus modelos y contramodelos (cámbiala por $p ∨ ¬p$, o por $p ∧ ¬p$):
+
+   ~~~~ none julius
+   tools: models, table
+   formula: p → q
+   ~~~~
+
+!!!code:# Julia
+   <details>
+   Y de forma similar a como hemos definido la función `truth_table`, podemos definir funciones que calculen todos los modelos y contramodelos de una fórmula, devolviendo la colección de valoraciones que hacen válida (o falsa) la fórmula. En la librería, los modelos se calculan para una fórmula o para un conjunto de fórmulas (como veremos más adelante), y se puede indicar sobre qué variables (`over`):
+
+   ~~~~Julia linenumbers
+   models(x::Union{FormulaPL, AbstractVector}; over = vars_of(x)) =
+       [v for v in all_valuations_for(_over(over)) if _holds(v, x)]
+
+   countermodels(f::FormulaPL; over = vars_of(f)) =
+       [v for v in all_valuations_for(_over(over)) if !v(f)]
+   ~~~~
+
+   (`_holds(v, x)` comprueba si `v` hace cierta la fórmula `x`, o todas las fórmulas de `x` si es un conjunto). 
+   </details>
+   
+!!!code:# Pruébalo
+   En el ejemplo anterior:
+
+   ~~~~ Julia live
+   models(f)
+   ~~~~
+
+   ... y:
+
+   ~~~~ Julia live
+   countermodels(f)
+   ~~~~
+
+   Debe tenerse presente que el método usado en estas funciones es el de recorrer todas las posibles valoraciones, por lo que, si la fórmula tiene muchas variables, el tiempo de cálculo puede ser muy alto. Por tanto, el cálculo de modelos y contramodelos depende fundamentalmente del algoritmo usado.
+
+Observa que decidir si una fórmula $F$ es satisfactible, insatisfactible o tautología es muy fácil usando tablas de verdad:
+
+* **Satisfactible**: en la tabla de verdad hay alguna fila con valoración $1$ para $F$.
+* **Insatisfactible**: en la tabla de verdad todas las filas tienen valoración $0$ para $F$.
+* **Tautología**: en la tabla de verdad todas las filas tienen valoración $1$ para $F$.
+
+Además, existe una relación clara entre las posibles clasificaciones, como muestra el siguiente resultado:
+
+!!!note: Lema
+   Para cada $F ∈ PROP$ se verifica:
+    
+   1. Si $F$ es tautología, entonces $F$ es satisfactible.
+   2. $F$ es tautología si y sólo si $\neg F$ es insatisfactible.
+
+!!!demo:Demostración
+   1. Si $F$ es tautología, entonces $F$ es satisfactible porque, por definición, hay al menos una valoración que hace verdadera a $F$ (de hecho, todas las valoraciones lo hacen).
+   2. Basta tener en cuenta que, para cualquier valoración, $v$: $$v(F)=1 ⇔ v(¬F)=0$$
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+!!!side:#
+   Gracias al cortocircuito en la evaluación de las fórmulas, podemos optimizar estas funciones para que se detengan tan pronto como encuentren una valoración que cumpla con la condición requerida (por ejemplo, al encontrar una valoración que haga verdadera a la fórmula en el caso de la función `SAT`, o al encontrar una valoración que haga falsa a la fórmula en el caso de la función `TAUT`).
+!!!code:# Julia
+   <details>
+   Es fácil crear una función que verifique si una fórmula es satisfactible, tautología o insatisfactible a partir de su tabla de verdad (mirando cómo se comporta en todas las posibles valoraciones). Así lo hace la librería, haciendo uso de la relación que existe entre estos conceptos $^#$:
+
+   ~~~~Julia linenumbers
+   SAT(x::Union{FormulaPL, AbstractVector}) = any(_holds(v, x) for v in all_valuations_for(x))
+   UNSAT(x::Union{FormulaPL, AbstractVector}) = !SAT(x)
+   TAUT(f::FormulaPL) = all(v(f) for v in all_valuations_for(f))
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Lo que permite hacer comprobaciones directas:
+
+   ~~~~ Julia live
+   f_taut = p | -p
+   f_cont = p & -p
+   f_sat  = p & q
+   TAUT(f_taut), UNSAT(f_cont), SAT(f_sat), TAUT(f_sat)
+   ~~~~
+
+
+Pero si la fórmula tiene muchas variables (y, en consecuencia, la tabla de verdad es muy grande), necesitamos mucha memoria y tiempo para almacenar y recorrer toda la tabla para dar una respuesta a esa clasificación.
+
+!!!side:#
+   Solo crear las filas de la tabla requiere una cantidad exponencial de pasos.
+El problema evidente es que es un proceso muy laborioso hacer la tabla de verdad de la fórmula cuando el número de variables que intervienen es alto (algo que suele ocurrir en los problemas del mundo real que son interesantes), ya que si tenemos $n$ variables en la fórmula, nos encontraremos con una tabla de verdad con $2^n$ casos distintos $^#$.
+
+Aunque no profundizaremos mucho en este análisis sobre la complejidad del problema, sí que daremos algunas pinceladas para resaltar la importancia de este hecho: el problema de saber si una fórmula es satisfactible (conocido como el **Problema SAT**) cae dentro de los que se denominan problemas **NP**: aquellos cuyas soluciones se pueden **comprobar** con rapidez (en tiempo polinómico: dada una valoración, basta evaluar la fórmula), aunque no se conozca ninguna forma rápida de **encontrarlas**. Los algoritmos conocidos para SAT necesitan, en el peor caso, un tiempo que crece exponencialmente con el número de variables, y resultan **intratables** desde un punto de vista práctico cuando el tamaño del problema es grande. Pero hay más... este, aparentemente, sencillo problema no solo es NP, sino que es **NP-completo**, lo que significa que está entre los más complejos de los más complejos, ya que si tuviéramos un algoritmo eficiente (de tiempo polinómico) para él, automáticamente lo tendríamos para todos los problemas NP. 
+
+!!!note:P $\stackrel{?}{=}$ NP: una de las preguntas del milenio
+   No estamos diciendo que los problemas como **SAT** no tengan una solución eficiente, sino que, ahora mismo, no se conoce una solución eficiente para él, solo soluciones ineficientes, y es un problema abierto saber si realmente es así o no. La disyuntiva de saber si existe o no una solución buena (suele considerarse buena si el tiempo que tarda es polinomial en el tamaño de la entrada, y los problemas que son así se dice que forman la clase **P**) se conoce como el (famoso) **Problema P $\stackrel{?}{=}$ NP**.
+   
+   Aunque la impresión general en la mayoría de los expertos en complejidad es que no existen buenas soluciones para este tipo de problemas (es decir, la suposición general es que **P $\subsetneq$ NP**), todavía nadie ha sido capaz de probarlo y, de hecho, está considerado como uno de los problemas abiertos fundamentales del conocimiento humano. Por ejemplo, si se tuviera la igualdad, **P $=$ NP**, como consecuencia se obtendrían profundas implicaciones en Ciberseguridad (debilitaría el cifrado actual que se usa en todos los sistemas de codificación), Inteligencia Artificial (permitiría avances en aprendizaje automático y planificación), Logística y Optimización (mejoraría la planificación de rutas y distribución) y Biología y Medicina (facilitaría el análisis de genomas y el descubrimiento de fármacos), entre otros campos de las Matemáticas, la Computación y la Ciencia en general.
+   
+   Por ello, las soluciones que veremos más adelante relacionadas con **SAT** conseguirán facilitar la solución en algunos casos, pero nunca serán suficientemente buenas en todos los casos.
+
+
+### Conjuntos de Fórmulas
+
+Las definiciones anteriores se han dado para fórmulas individuales, pero podemos extenderlas a conjuntos de fórmulas teniendo en cuenta simplemente que, cuando trabajamos con un conjunto de fórmulas, buscamos que todas las fórmulas del conjunto sean satisfactibles a la vez (es decir, para las mismas valoraciones). La extensión a conjuntos quedaría pues:
+
+!!!side:#nota14
+   Observa que esta condición es equivalente a decir que la valoración es modelo de $⋀ U$ (la conjunción de todas las fórmulas de $U$).
+!!!side:#
+   Observa que la consistencia de un conjunto de fórmulas indica que existe un _mundo posible_ (es decir, una valoración) que hace que todas las fórmulas del conjunto sean simultáneamente verdad.
+!!!def:# Modelos y Consistencia
+   * **Modelo** $^{#nota14}$: Se dice que una valoración $v$ es **modelo** de un conjunto de fórmulas $U$ si para toda fórmula $F ∈ U$ se tiene que $v(F)=1$, y se denota por $v \models U$. En caso contrario, se dice **contramodelo**.
+   * **Consistencia** $^#$: Un conjunto de fórmulas $U$ se dice **consistente** si existe una valoración $v$ que es modelo de $U$. En caso contrario, se dice que $U$ es **inconsistente**.
+
+!!!code:# Pruébalo
+   La función `models` de la librería admite también un conjunto de fórmulas: sus modelos son las valoraciones que hacen ciertas todas las fórmulas del conjunto (lo que equivale a calcular los modelos de la conjunción de todas ellas, `⋀(Γ)`):
+
+   ~~~~ Julia live
+   models([p & q, p | q, p > q])
+   ~~~~
+
+   Los operadores `⋀` y `⋁` para colecciones de fórmulas están definidos en `syntax.jl`.
+
+### Consecuencia Lógica
+
+Gracias a haber extendido la idea de consistencia y modelo a conjuntos de fórmulas podemos dar una definición de _consecuencia lógica_ que se corresponde con la idea intuitiva que teníamos en el planteamiento original del problema central de la lógica:
+
+!!!side:#
+   Observa que esta condición es equivalente a decir que $modelos(U) ⊆ modelos(F)$.
+!!!def:# Consecuencia Lógica
+   Una fórmula $F$ es **consecuencia lógica** (o se sigue lógicamente) de un conjunto de fórmulas $U$, y se denota por $U \models F$, si todo modelo de $U$ (de todas las fórmulas de $U$) es también modelo de $F$ $^#$.
+
+Es decir, intuitivamente, lo que dice esta definición es que $F$ es consecuencia lógica de $U$ si, en todo mundo posible en el que las fórmulas de $U$ sean ciertas, es obligatorio que $F$ también es cierto. Es así como nosotros podemos extraer una condición de consecuencia entre afirmaciones: si $U$ es cierto, entonces $F$ debe ser también cierto.
+
+!!!Ejemplo:#
+   Por ejemplo, $\{p → q,\ q → r\} \models p → r$: en la tabla de verdad, todas las filas en las que las premisas son ciertas hacen cierta la conclusión. JuLIus lo comprueba (cambia las premisas o la conclusión para ver un caso en que no se cumple, con su contraejemplo):
+
+   ~~~~ none julius
+   premises: p → q; q → r
+   conclusion: p → r
+   ~~~~
+
+!!!side:#
+   Al menos, para el caso en que $U$ viene dado por un conjunto finito de fórmulas.
+El siguiente resultado explicita varias formas de establecer esta relación de consecuencia. Además, unifica la definición formal de consecuencia con otras intuiciones que proporcionan formas alternativas de reconocer cuándo se produce dicha consecuencia. El resultado confirma que hay una correspondencia entre nuestras intuiciones y la definición anterior $^#$:
+
+!!!teorema:# Consecuencia
+   Sea $U= \{F_1, F_2,  …, F_n  \} ⊆ PROP$ y $F ∈ PROP$ son equivalentes:
+   1. $\{F_1, F_2,  …, F_n  \} \models F$ (es decir, $F$ es consecuencia lógica de $U$).
+   2. $(F_1  ∧ F_2 ∧ … ∧ F_n) → F  ∈ TAUT$ (es decir, la intuición de que la veracidad de $U$ obliga a la veracidad de $F$ siempre).
+   3. $\{F_1 , F_2 ,  … , F_n , ¬F \}$ es inconsistente (es decir, no es posible que sea cierto $U$ y no sea cierto $F$).
+
+!!!demo:Demostración
+   $\fbox{1 ⇒ 2}$. Por definición de consecuencia lógica, si $U \models F$, entonces todo modelo de $U$ es también modelo de $F$, lo que implica que, para cualquier valoración $v\models U$, se tiene que $v(F)=1$. 
+
+      Si $v\models (F_1 ∧ F_2 ∧ … ∧ F_n)$, entonces $v \models F_1,…, v \models F_n$, por lo que $v \models U$. En consecuencia, por $(1)$, $v \models F$, lo que implica que $(F_1 ∧ F_2 ∧ … ∧ F_n) → F$ es una tautología (como es una implicación, basta comprobar las valoraciones que verifican el antecedente).
+
+   $\fbox{2 ⇒ 3}$. Si $(F_1 ∧ F_2 ∧ … ∧ F_n) → F ∈ TAUT$, entonces no hay ninguna valoración que haga verdadera la implicación y falsa la conclusión, es decir, no hay ninguna valoración que haga verdadera $F_1 ∧ F_2 ∧ … ∧ F_n$ y falsa $F$. Supongamos que $\{F_1 , F_2 ,  … , F_n ,  ¬F \}$ fuese consistente, entonces habría una valoración $v$ que es modelo del conjunto completo y, por tanto, $v$ sería modelo de todas las $F_i$ y de $¬F$, lo que implica $v(F_1 ∧ F_2 ∧ …  ∧ F_n)=1$ y $v(F)=0$. En consecuencia, $v((F_1 ∧ F_2 ∧ … ∧ F_n)  → F)=0$, lo que contradice que sea una tautología. Como resultado, $\{F_1 , F_2 , … , F_n , ¬F \}$ no puede ser consistente.
+
+   $\fbox{3 ⇒ 1}$. Supongamos que $\{F_1 , F_2 , … , F_n ,  ¬F \}$ es inconsistente. Sea $v \models U$, si $v(F)=0$ entonces $v \models ¬F$, y por tanto $v \models \{F_1 , F_2 , … , F_n , ¬F \}$, lo que es imposible porque es un conjunto inconsistente. En consecuencia, $v(F)=1$, por lo que $v\models F$. Por lo tanto, $U \models F$.
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+
+Es importante destacar algunos detalles del resultado anterior:
+
+1.  El resultado tiene nombre propio: **Teorema de la Consecuencia**, y esto ocurre porque es un resultado fundamental que usaremos a lo largo del curso continuamente, ya que proporciona métodos prácticos para poder probar si una afirmación es consecuencia de otras. Además, será un resultado de peso **no sólo en LP**, sino **también en LPO**.
+    
+2.  El resultado anterior convierte el problema de la consecuencia lógica en dos posibles problemas de decisión: 
+   1. Decidir si cierta fórmula es tautología o no.
+   2. Decidir si cierto conjunto es consistente o no.
+
+3.  Hay infinitas fórmulas proposicionales distintas, así que $U$ podría ser un conjunto infinito. Sin embargo, el resultado anterior se tiene solo para el caso en que $U$ sea un **conjunto finito de fórmulas**. Observa que, si $U$ fuese infinito, la conjunción de todas sus fórmulas que aparece en el segundo apartado no sería una fórmula (las fórmulas son expresiones finitas).
+    
+4.  La segunda equivalencia es la que se corresponde con la intuición de que la consecuencia lógica es lo mismo que la implicación lógica siempre es cierta: $B$ es consecuencia de $A$ si $(A → B)$ es siempre cierto.
+    
+5.  Observa que la implicación ($A  → B$) solo _obliga_ a la veracidad de $B$ **cuando $A$ es cierta**, pero si $A$ es falsa, entonces $B$ puede tomar cualquier valor de verdad y la implicación seguirá siendo cierta. Así que, realmente, esta segunda equivalencia se puede leer como: "_cuando $A$ sea cierta, entonces $B$ es cierta_"... que es exactamente lo que dice la definición de consecuencia lógica.
+    
+!!!side:#
+   Es este concepto de consecuencia el que permitirá formalizar el problema básico inicial en el marco de la lógica proposicional (y el que se convierte en central en todas las lógicas, no sólo en LP, como veremos posteriormente en LPO), y que planteamos como objetivo de nuestro estudio.
+6.  La tercera equivalencia expresa un mecanismo muy habitual para realizar una demostración: la **reducción al absurdo** $^#$:
+    
+    Si queremos saber si bajo las hipótesis $F_1, …, F_n$ es cierta la afirmación $F$ (es decir, si $\{F_1, …, F_n  \} \models F$), el método de reducción al absurdo nos dice: Supongamos lo contrario a lo que queremos probar, es decir, $¬F$, y veamos si es posible esta opción conviviendo simultáneamente con las hipótesis (es decir, si $\{F_1, …, F_n, ¬F \}$ es consistente o no). Si no es posible (si ese conjunto de fórmulas es inconsistente), entonces $F$ es necesariamente cierta en estas condiciones, ya que no hay una tercera opción.
+
+
+!!!code:# Julia
+   <details>
+   La librería implementa las tres caracterizaciones de la consecuencia lógica que hemos visto: por definición (todo modelo de $Γ$ es modelo de $φ$, con las valoraciones sobre las variables de $Γ$ y de $φ$ juntas), por tautología y por reducción al absurdo:
+
+   ~~~~Julia linenumbers
+   LC_Def(Γ::AbstractVector, φ::FormulaPL) =
+       all(v(φ) for v in models(Γ; over = vars_of(Γ) ∪ vars_of(φ)))
+
+   LC_TAUT(Γ::AbstractVector, φ::FormulaPL) = TAUT(⋀(Γ) → φ)
+
+   LC_RA(Γ::AbstractVector, φ::FormulaPL) = UNSAT(FormulaPL[Γ..., !φ])
+   ~~~~
+
+   Que se puede usar directamente teniendo en cuenta que el conjunto de premisas es una lista de fórmulas y la conclusión es una fórmula única. 
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo:
+
+   ~~~~ Julia live
+   Γ = [p > q, p]
+   φ = q
+   println("Modelos de Γ: ", join(models(Γ), ", "))
+   println("Modelos de φ: ", join(models(φ), ", "))
+   println("¿Se sigue '$φ' de las premisas $Γ por Definición? $(LC_Def(Γ, φ))")
+   println("¿Se sigue '$φ' de las premisas $Γ por Tautología? $(LC_TAUT(Γ, φ))")
+   println("¿Se sigue '$φ' de las premisas $Γ por Reducción al Absurdo? $(LC_RA(Γ, φ))")
+   ~~~~
+
+Al reducir la consecuencia lógica a comprobar una tautología o una satisfactibilidad, los métodos que tengamos para resolver estos otros problemas podrán ser aplicados directamente para resolver el problema de la inferencia. 
+
+!!!side:#
+   Recuerda que, de todas formas, estos problemas son NP-completos, por lo que no podemos tener la esperanza de conseguir métodos eficientes para resolverlos en todos los casos, pero sí quizás conseguir métodos que sean eficientes en muchos casos prácticos.
+!!!note:
+   Por tanto, **ya tenemos un método para resolver el problema de la inferencia: tablas de verdad**, pero es un método demasiado primitivo e ineficiente para dar respuesta a muchos problemas interesantes, así que en lo que sigue nos centraremos en buscar otros métodos más elegantes y, sobre todo, que proporcionen un mayor control para adaptarnos a las características particulares de la fórmula $^#$.
+
+
+## Algoritmos de decisión en LP
+
+Vamos a presentar de forma muy superficial algo sobre algoritmos de decisión en LP. Será solo algo introductorio porque iremos desarrollando algunos de los algoritmos más importantes a lo largo de los distintos capítulos que componen este curso.
+
+Un _algoritmo de decisión_ para un conjunto de fórmulas es simplemente un algoritmo que permite decidir si una fórmula está en el conjunto o no:
+
+!!!def:# Algoritmos de Decisión
+   Dado un conjunto de fórmulas, $U$, un **algoritmo de decisión** para $U$ es un algoritmo que, dada una fórmula $F  \in PROP$, devuelve:
+   
+   $$
+   \begin{cases}
+   \text{SI} & \text{, si } F ∈ U \\
+   \text{NO} & \text{, si } F ∉ U
+   \end{cases}
+   $$
+
+Esto da pie a la definición de algunos problemas especialmente interesantes cuando se toma como $U$ algunos conjuntos de fórmulas específicos, por ejemplo:
+
+!!!def:# Conjuntos Notables
+   * $SAT =  \{F ∈ PROP:  \, F  \textit{ es satisfactible} \}$, el conjunto de fórmulas satisfactibles.
+   * $TAUT =  \{F ∈ PROP:  \, F  \textit{ es tautología} \}$, el conjunto de tautologías.
+   * Fijado $U ⊆ PROP$, la **Teoría de $U$** corresponde a: $\mathcal{T}(U) =  \{F ∈ PROP:  \, U \models F \}$, las fórmulas que son consecuencia de $U$.
+
+Los dos primeros ejemplos, que se llaman, respectivamente, **Problema SAT** y **Problema de la Validez**, tienen fijado el conjunto sobre el que se quiere decidir, pero el tercero depende de $U$, y se llama **Problema de la Consecuencia de $U$**. Cuando en este último caso usamos $U$ finito, un algoritmo de decisión para $\mathcal{T}(U)$ proporciona una respuesta al Problema Básico que planteamos al comienzo del capítulo. Por tanto, podemos reducir dicho problema a uno nuevo:
+
+!!!note: Problema de la Consecuencia
+   Obtener un algoritmo que, dado un conjunto finito de fórmulas proposicionales, $U$, y una fórmula, $F$, decida si $U \models F$.
+
+Y éste, a su vez, aplicando el **Teorema de la Consecuencia**, se reduce a comprobar la validez de una cierta fórmula ($F_1 ∧ … ∧ F_n → F$) o bien la satisfactibilidad de un conjunto ($\{F_1, \dots,F_n, ¬F \}$), lo que reduce el tercer problema a uno de los dos primeros problemas (dependiendo de si se usa en el teorema la equivalencia con el apartado $2$, o con el apartado $3$).
+
+El objetivo de los siguientes capítulos será proporcionar métodos alternativos para generar otros algoritmos de decisión para estos problemas. Sin embargo, hemos de aclarar una situación especialmente delicada: algunos de los algoritmos que veremos parecerán más eficientes que otros, pero es importante recordar que no se ha encontrado ninguno capaz de resolver el problema **SAT** de manera eficiente (con complejidad polinomial) para todos sus casos y, de hecho, se duda (con fundamento) de la existencia de un tal algoritmo.
+
+En consecuencia, en el resto del curso no podemos esperar milagros, pero sí podemos esforzarnos en encontrar algoritmos que funcionen suficientemente bien para muchísimas fórmulas, aunque no todas. La diferencia principal con el método de las tablas de verdad es que éste es malo siempre porque, sea como sea la fórmula, siempre ha de construir una cantidad exponencial de casos. Veremos métodos que, aunque las fórmulas tengan muchas variables, pueden encontrar atajos para decidir sobre ellas en pocos pasos (aunque siempre haya algunas fórmulas, esperemos que no muy habituales, en las que estos métodos también necesitarán muchos recursos).
+
+
+## Representación en LP
+
+El objetivo de disponer de los elementos anteriores es poder representar formalmente información de un contexto y, de esta forma, facilitar la verificación de las deducciones que se puedan hacer con ella. Veamos algunos ejemplos:
+
+!!!ejemplo:#
+   Supongamos que queremos formalizar la siguiente información (de Platón):
+
+   _Si los verdaderos amigos tienen todo en común, entonces tú no puedes ser más rico que tu compañero si dices que sois verdaderos amigos._
+
+   El primer paso es decidir cuáles son las afirmaciones atómicas, que podremos representar por medio de variables proposicionales. Recordemos que una afirmación atómica es una unidad que no se puede descomponer y que puede tener asignado un valor booleano. Así, unidades como _amigos_ es atómico, pero no tiene un valor de verdad posible, mientras que _tú no puedes ser más rico que tu compañero si dices que sois verdaderos amigos_ sí puede tener un valor de verdad pero no es atómico. 
+   
+   Aunque la elección puede estar sometida a cierta subjetividad, hay situaciones en las que queda claro cómo asignar unidades informativas con las variables proposicionales. Por ejemplo: 
+
+   $p$: _Los verdaderos amigos tienen todo en común_
+   
+   $q$: _Puedes ser más rico que tu compañero_
+   
+   $r$: _Dices que tú y tu compañero sois verdaderos amigos_
+   
+   serían asignaciones racionales que son atómicas y valorables, y con las que la afirmación de Platón quedaría reflejada por la fórmula compuesta: 
+   $$p → (r → ¬q)$$
+
+Podemos intentar formalizar razonamientos completos, formados por varias afirmaciones (que se convertirán en fórmulas) y una conclusión.
+
+!!!ejemplo:#
+   Por ejemplo, supongamos el siguiente razonamiento: 
+
+   _Si continúa la investigación, surgirán nuevas evidencias. Si surgen nuevas evidencias, entonces varios dirigentes se verán implicados. Si varios dirigentes están implicados, los periódicos dejarán de hablar del caso. Si la continuación de la investigación implica que los periódicos dejen de hablar del caso, entonces, el surgimiento de nuevas evidencias implica que la investigación continúa. La investigación no continúa. Por tanto, no surgirán nuevas evidencias._
+
+   Siguiendo una elección similar a la del ejemplo anterior, podríamos llegar a la conclusión tomando como variables proposicionales:
+
+   $p$: Continúa la investigación
+
+   $q$: Surgen nuevas evidencias
+
+   $r$: Varios dirigentes se verán implicados
+
+   $s$: Los periódicos dejarán de hablar del caso.
+
+   De donde podríamos sacar las hipótesis siguientes:
+
+   $$\{p → q,\ q → r,\ r → s,\ (p → s) → (q → p),\ ¬p\}$$
+   
+   y la conclusión: $¬q$.
+
+!!!code:# Pruébalo
+   La formalización de este razonamiento en Julia sería:
+
+   ~~~~ Julia live
+   premisas = [
+      p → q,
+      q → r,
+      r → s,
+      (p → s) → (q → p),
+      ¬p
+   ]
+   conclusion = ¬q
+   ~~~~
+
+   Donde podemos usar los métodos vistos a lo largo del tema teniendo en cuenta que el conjunto de premisas es una lista de fórmulas y la conclusión es una fórmula única. Por ejemplo:
+
+   ~~~~ Julia live
+   println("¿Se sigue '$conclusion' de las premisas $premisas? $(LC_Def(premisas, conclusion))")
+   ~~~~
+
+!!!side:#
+   A pesar de la aparición de modelos especializados en la manipulación del lenguaje (los LLM), no tenemos la certeza de que esta tarea la hagan de forma completamente correcta en todos los casos (y si la representación no es la correcta, las deducciones obtenidas no son confiables).
+En estos casos, la distinción entre **hipótesis/premisas** y **conclusión**, entre **atómico** o **compuesto**, se deja clara gracias al uso en lenguaje natural de expresiones como _Por tanto..._, _entonces ..._, etc. pero la riqueza del lenguaje natural humano hace que tengamos multitud de formas de reordenar la información y no se sigue siempre un patrón fijo, ni en las conclusiones, ni en las expresiones que se traducirán en fórmulas por medio de las conectivas lógicas. Esta es una de las dificultades que tenemos para automatizar la representación en problemas de IA $^#$.
+
+
+!!!warn
+     Puedes encontrar más ejemplos de formalización en LP en [otro notebook](./FormalizacionLP.ipynb).
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P1 · Lógica proposicional: sintaxis y semántica**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P1) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/SintaxisSemanticaLP/P1_sintaxis_semantica_PL.jl` del paquete de prácticas.

@@ -1,0 +1,404 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Equivalencias y Formas Normales
+
+En este tema vamos a abordar los métodos más comunes de preprocesamiento de fórmulas LP, que también serán aplicables a fórmulas LPO, y mostraremos las dos Formas Normales más comunes y que nos permitirán presentar más adelante algunos de los algoritmos centrales para $SAT$, y , en los que se basan la gran mayoría de métodos actuales que abordan ese problema: $DPLL$ y Resolución.
+
+## Equivalencias
+
+En el capítulo de [Sintaxis y Semántica](../SintaxisSemanticaLP/index.html) se introdujo el concepto de **equivalencia**, pero no se dieron mecanismos de transformación que permitieran pasar entre fórmulas equivalentes, que veremos ahora:
+
+!!!def:# Equivalencia
+   Dos fórmulas $F, G ∈ PROP$ son equivalentes, y se denota por $F ≡ G$, si y sólo si para toda valoración $v$ se tiene que $v(F) = v(G)$.
+
+!!!teorema:Lema de Equivalencia
+   Las siguientes condiciones son equivalentes:
+   1. $F ≡ G$.
+   2. $modelos(F)= modelos(G)$.
+   3. $F \models G$ y $G \models F$.
+   4. $F ↔ G ∈ TAUT$.
+
+Hay infinidad de equivalencias entre fórmulas, y a las más importantes (y a partir de las cuales se pueden deducir las demás) se les conoce como **reglas del álgebra proposicional**. Entre ellas, podemos destacar:
+
+| Regla                    | Equivalencia                                                            |
+|--------------------------|-------------------------------------------------------------------------|
+| Conmutativa              | $A ∨ B ≡ B ∨ A$<br />$A ∧ B ≡ B ∧ A$                                    |
+| Asociativa               | $A ∨ (B ∨ C) ≡ (A∨ B)∨ C$<br />$A∧ (B∧ C)≡ (A∧ B)∧ C$                   |
+| Distributiva             | $A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)$<br />$A ∨ (B ∧ C) ≡ (A ∨ B) ∧(A ∨ C)$ |
+| Doble Negación           | $¬ ¬ A ≡ A$                                                             |
+| De Morgan                | $¬(A ∨ B) ≡ ¬A ∧ ¬B$<br />$¬(A ∧ B) ≡ ¬A ∨ ¬B$                          |
+| Idempotencia             | $A ∧ A ≡ A$<br />$A ∨ A ≡ A$                                            |
+| Absorción                | $A ∨ (A ∧ B) ≡ A$<br />$A ∧ (A ∨ B) ≡ A$                                |
+| de Tautología            | $A ∈ TAUT ⇒ \left\{\begin{array}{ll} (A ∨ B) ≡ A\\ (A ∧ B) ≡ B\end{array}\right.$                   |
+| de Inconsistencia        | $A ∈ INSAT ⇒ \left\{\begin{array}{ll} (A ∨ B) ≡ B\\ (A ∧ B) ≡ A\end{array}\right.$                 |
+| Implicación              | $A → B ≡ ¬A ∨ B$                                                        |
+| Doble Implicación        | $A ↔ B ≡ (A → B) ∧ (B → A)$                                             |
+
+
+La aplicación de estas leyes, que son fácilmente verificables por cualquiera de los métodos señalados en el lema anterior, proporciona un método de **transformación por equivalencias** de fórmulas proposicionales gracias al concepto de **sustitución**:
+
+!!!def:# Sustitución
+   Dadas $A, A', B ∈ PROP$, la **sustitución** de $A$ por $A'$ en $B$, denotada por $B_{\{A/A'\} }$, es la fórmula que resulta de intercambiar toda aparición de $A$ en $B$ por $A'$.
+
+!!!ejemplo:#
+   Por ejemplo:
+
+   Si $A = (q ∧ r)$, $A' = (t → ¬r)$, y $B = p → (q ∧ r) ∨ ¬s$, entonces:
+   $$ \begin{array}{ccc} B & \qquad & B_{\{A/A'\} } \\ \overbrace{p → \underbrace{\color{red}{(q ∧ r)} }_A ∨ ¬s}& & \overbrace{p → \underbrace{\color{blue}{(t → ¬r)} }_{A'} ∨ ¬s}\\ \end{array} $$
+
+Y obtenemos fácilmente el conocido:
+
+!!!teorema:# Sustitución
+   Si $A, A', B ∈ PROP$, y $A ≡ A'$, entonces $B_{\{A/A'\} } ≡ B$.
+
+Que permite diseñar procedimientos para obtener fórmulas equivalentes, como veremos en la sección siguiente. Por ejemplo:
+
+!!!ejemplo:#
+   $$ \begin{array}{lcl} B ∨ (A ∧ (A → B)) & ≡ & B ∨ (A ∧ (¬A ∨ B)) \\ & ≡ & B ∨ (A ∧ ¬A) ∨ (A ∧ B) \\ &≡ & B ∨ (A ∧ B) ≡ B \\ \end{array} $$
+
+   Por el Lema de Equivalencia, también se puede comprobar viendo que el bicondicional es una tautología (aquí, con $A=p$ y $B=q$):
+
+   ~~~~ none julius
+   tools: models, table
+   formula: (q ∨ (p ∧ (p → q))) ↔ q
+   ~~~~
+
+Aunque las transformaciones por equivalencias tienen valor en sí mismo, su verdadero valor radica en que permiten transformar una fórmula en otra equivalente que, por ejemplo, sea más sencilla de analizar y, así, resolver problemas de satisfactibilidad y validez más eficientemente. 
+
+
+## Formas Normales Conjuntiva y Disyuntiva
+
+Una **Forma Normal** es un concepto que aparece en diferentes áreas de las matemáticas y computación, y en general se refiere a una representación estándar o canónica de un objeto matemático que cumple ciertas propiedades deseables, como usar un patrón de representación común, lo que puede facilitar su almacenamiento, análisis y manipulación.
+
+En el curso nos centraremos en dos de las Formas Normales más comunes: la **Forma Normal Conjuntiva** (**FNC**) y la **Forma Normal Disyuntiva** (**FND**).
+
+Ambas expresiones hacen uso de conectivas simples (conjunción y disyunción) y literales (que en el capítulo de Tableros Semánticos llamamos *fórmulas atómicas*), que son las fórmulas más simples que podemos encontrar en el lenguaje proposicional. 
+
+Como hemos visto entre las reglas del álgebra proposicional, las conectivas de implicación y bicondicional se pueden expresar en términos de disyunción y conjunción, así que no es raro que con un proceso iterado de transformaciones equivalentes podamos expresar cualquier fórmula en términos de estas dos conectivas.
+
+### Literales proposicionales
+
+!!!def:# Literales
+   Una fórmula $F ∈ PROP$ es un **literal** si corresponde a una variable proposicional o la negación de una variable proposicional. Es decir, 
+   $$Lit=VP∪ \{¬p:\ p ∈ VP\}$$
+   
+   Además se dice que dos literales son **complementarios** si uno corresponde a la negación del otro. Denotaremos por $L^{c}$ al literal complementario de $L$.
+   
+!!!ejemplo:#
+   Por ejemplo, $p$ y $¬p$ son literales, donde $p^c = ¬p$, y $(¬p)^c =p$.
+
+!!!code:# Julia
+   <details>
+   En la librería del libro ([`PropositionalLogic/src/normalforms.jl`](../../Julia/Librerias/PropositionalLogic/src/normalforms.jl)), un literal es una variable con su signo, y se puede construir también a partir de la fórmula $p$ o $¬p$ (los comentarios y mensajes de la librería están en inglés):
+
+   ~~~~Julia linenumbers
+   struct Literal
+       variable::Var_PL
+       positive::Bool
+   end
+   Literal(f::Var_PL) = Literal(f, true)
+   Literal(f::Neg_PL) = f.operand isa Var_PL ? Literal(f.operand, false) :
+                        throw(ArgumentError("$f is not a literal"))
+   Literal(f::FormulaPL) = throw(ArgumentError("$f is not a literal"))
+   ~~~~
+
+   El complementario, la complementariedad y la vuelta a fórmula son inmediatos:
+
+   ~~~~Julia linenumbers
+   complement(L::Literal) = Literal(L.variable, !L.positive)
+   are_complementary(L1::Literal, L2::Literal) = L1 == complement(L2)
+   formula_from_literal(L::Literal) = L.positive ? L.variable : !L.variable
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   p, q, r, s = vars(:p, :q, :r, :s)
+   L = Literal(¬p)
+   L, complement(L), are_complementary(L, Literal(p)), formula_from_literal(L)
+   ~~~~
+
+El principal resultado que obtenemos al trabajar con literales es que, cuando tenemos fórmulas *sencillas* construidas a partir de literales, resulta directo deducir su satisfactibilidad y validez:
+
+!!!def:# Cláusulas y Cubos
+   Un conjunto de literales se denomina **cláusula** si es una disyunción de literales, y se denomina **cubo** si es una conjunción de literales. Es decir, si $\{L_1, …, L_n\}$ es un conjunto de literales:
+   *   Una **cláusula** es una fórmula de la forma: $⋁ \limits_{i=1}^{n} L_i$.
+   *   Un **cubo** es una fórmula de la forma: $⋀ \limits_{i=1}^{n} L_i$.
+
+!!!teorema:Lema
+   Sea $\Sigma = \{L_1, …, L_n\}$ un conjunto de literales. Entonces:
+   1.  $⋁ Σ ∈ TAUT ⇔ Σ$ contiene un par de literales complementarios.
+   2.  $⋀ Σ ∉ SAT ⇔ Σ$ contiene un par de literales complementarios.
+!!!demo:Demostración
+   1. Vamos a probar las dos direcciones de la equivalencia:
+      * $⇒$: Supongamos que $⋁ Σ ∈ TAUT$. Vamos a razonar por reducción al absurdo: Supongamos que no hay un par de literales complementarios en $Σ$, entonces podemos considerar la valoración $v$ que asigna $0$ a todos los literales de $Σ$ (si $p ∈ Σ$, entonces $v(p)=0$, si $¬p ∈ Σ$, entonces $v(p)=1$; como no puede aparecer simultáneamente una variable y su contraria, esto define una valoración correcta). Por tanto, $v(⋁ Σ)=0$, lo que es imposible porque $⋁ Σ$ es tautología. En consecuencia, $Σ$ debe contener un par de literales complementarios.
+
+      * $⇐$: Supongamos que $Σ$ contiene un par de literales complementarios, entonces cualquier valoración hace verdadero uno de esos literales, por lo que $v(⋁ Σ)=1$ para cualquier valoración. Lo que implica que $⋁ Σ ∈ TAUT$.
+   2. Una técnica similar permite probar la segunda afirmación del Lema.
+
+   <div style="text-align: right; font-size: 26;" >■</div>   
+
+!!!code:# Julia
+   <details>
+   Cláusulas y cubos son lo mismo (un conjunto de literales) leído de dos formas, como disyunción o como conjunción. La librería los define con un único tipo, `LitSet`, con un parámetro que indica la conectiva, y dos nombres para sus dos versiones:
+
+   ~~~~Julia linenumbers
+   struct LitSet{op}
+       literals::Set{Literal}
+       LitSet{op}(ls) where {op} = new{op}(Set{Literal}(ls))
+       LitSet{op}() where {op}   = new{op}(Set{Literal}())
+   end
+   const Clause = LitSet{:∨}
+   const Cube   = LitSet{:∧}
+   ~~~~
+
+   Así, la comprobación de pares complementarios se escribe una sola vez, y de ella salen las dos propiedades:
+
+   ~~~~Julia linenumbers
+   has_complementary_literals(c::LitSet) = any(complement(L) in c for L in c)
+   is_tautological(C::Clause) = has_complementary_literals(C)
+   is_contradictory(K::Cube) = has_complementary_literals(K)
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   C = Clause([Literal(p), Literal(¬q), Literal(¬p)])
+   K = Cube([Literal(p), Literal(¬q)])
+   C, is_tautological(C), K, is_contradictory(K)
+   ~~~~
+
+
+### Formas normales
+
+El lema anterior da lugar a poder expresar una fórmula de dos formas alternativas, que permiten resolver su satisfactibilidad de forma más sencilla:
+
+!!!def:#
+   Una fórmula está en **Forma Normal Conjuntiva (FNC, CNF)** si está expresada como una conjunción de disyunciones de literales (conjunción de cláusulas), es decir: $$F = ⋀ \limits_{i=1}^{n}\left(⋁ \limits_{j=1}^{m_i} L_{i,j}\right)$$
+
+   Una fórmula está en **Forma Normal Disyuntiva (FND, DNF)** si está expresada como una disyunción de conjunciones de literales (disyunción de cubos), es decir: $$F = ⋁ \limits_{i=1}^{n}\left(⋀ \limits_{j=1}^{m_i} L_{i,j}\right)$$
+
+
+Como muestra el resultado siguiente, es fácil determinar la satisfactibilidad y tautología de fórmulas que vienen expresadas en estas formas:
+
+!!!teorema:Corolario
+   Se verifica que:     
+   1.  $⋀ \limits_{i=1}^{n} F_i\in TAUT ⇔ \forall i: F_i\in TAUT$
+   2.  $⋁ \limits_{i=1}^{n}F_i ∉ SAT ⇔ \forall i: F_i ∉ SAT$
+
+!!!demo:Demostración
+   1.  Sea $F = ⋀ \limits_{i=1}^{n} F_i$ una fórmula formada como conjunción de fórmulas. Entonces, debido a que es una conjunción, $v \models F$ si y sólo si $v \models F_i$ para todo $i$. De donde se deduce el resultado buscado.
+   2.  Sea $F = ⋁ \limits_{i=1}^{n}F_i$ una fórmula formada como disyunción de fórmulas. Entonces, $v(F)=0$ si y sólo si $v(F_i)=0$ para todo $i$. De donde se deduce el resultado buscado.
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+Este resultado no es muy útil si no tenemos la fórmula expresada en uno de esos dos formatos, pero el siguiente resultado nos confirma que, realmente, el resultado es generalizable a todas las fórmulas proposicionales gracias a las transformaciones por equivalencia:
+
+!!!teorema:#
+   Para toda fórmula $F ∈ PROP$:
+   
+   1.  Existe $F_1 ∈ PROP$ expresada en $FNC$ tal que $F ≡ F_1$.
+   2.  Existe $F_2 ∈ PROP$ expresada en $FND$ tal que $F ≡ F_2$.
+
+De esta forma, transformar las fórmulas a FNC y FND se convierte en una tarea valiosa para la determinación de su satisfactibilidad/validez, por lo que se convierte en un preprocesamiento necesario para muchos algoritmos de decisión. Además el proceso de transformación es totalmente sistemático sin más que seguir los siguientes pasos:
+
+!!!demo:Demostración
+   Sea $F ∈ PROP$ una fórmula proposicional, entonces para obtener una FNC o una FND de $F$ se siguen los siguientes pasos:
+   1.  Eliminación de las equivalencias, siguiendo la regla: $$ A ↔ B ≡ (A → B) ∧ (B → A)$$
+   2.  Eliminación de las implicaciones, siguiendo la regla: $$ A → B ≡ ¬ A ∨ B $$
+   3.  Interiorizar las negaciones, aplicando las leyes de De Morgan: $$ \begin{array}{c} ¬ (A ∨ B) ≡ ¬ A ∧ ¬ B \\ ¬ (A ∧ B) ≡ ¬ A ∨ ¬ B \end{array}$$
+   4.  Eliminación de las dobles negaciones, siguiendo la ley de la Doble Negación: $$¬ ¬ A ≡ A$$
+
+   Los pasos anteriores dan lugar a lo que se conoce como **Forma Normal Negativa** (NNF), que es el germen de la que se puede obtener una FNC o una FND según se aplique una u otra ley distributiva:
+
+   *   **Pasar a FND**: aplicando la primera ley distributiva: $$A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)$$
+   *   **Pasar a FNC**: aplicando la segunda ley distributiva: $$A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)$$
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+Por ejemplo:
+!!!ejemplo:#
+   Obtener una FNC de $(¬p ∧ q) → (q ∨ r) → p$:
+   
+   $$ \begin{array}{lcl} 
+   (¬p ∧ q) → (q ∨ r) → p & ⇒ &\\ 
+   & ⇒& ¬(¬ p ∧ q) ∨ ((q ∨ r) → p)\\ 
+   & ⇒& ¬(¬ p ∧ q) ∨ ¬ (q ∨ r) ∨ p \\ 
+   & ⇒& ¬¬ p ∨ ¬ q ∨ (¬ q ∧ ¬ r) ∨ p\\ 
+   & ⇒& p ∨ ¬ q ∨ ((¬ q ∨ p) ∧ (¬ r ∨ p))\\ 
+   & ⇒& ( p ∨ ¬ q ∨ ¬ q ∨ p) ∧ ( p ∨ ¬ q ∨ ¬ r ∨ p)\\ 
+   & ⇒& (¬ q ∨ p) ∧ (¬ q ∨ ¬ r ∨ p) \\
+   \end{array} $$
+
+   JuLIus calcula sus formas normales (negativa, conjuntiva, disyuntiva y clausal); cambia la fórmula para practicar:
+
+   ~~~~ none julius
+   tools: normalforms
+   formula: (¬p ∧ q) → ((q ∨ r) → p)
+   ~~~~
+
+!!!code:# Julia
+   <details>
+   Teniendo en cuenta la definición recursiva de las fórmulas, cada transformación es una función recursiva con un método para cada tipo de fórmula (*despacho múltiple*): cada línea es, prácticamente, una de las leyes de equivalencia del procedimiento.
+
+   La eliminación de implicaciones y bicondicionales:
+
+   ~~~~Julia linenumbers
+   remove_imp(f::FormulaPL) = f                    # variables and constants
+   remove_imp(f::Neg_PL)    = !remove_imp(f.operand)
+   remove_imp(f::And_PL)    = remove_imp(f.left) & remove_imp(f.right)
+   remove_imp(f::Or_PL)     = remove_imp(f.left) | remove_imp(f.right)
+   remove_imp(f::Imp_PL)    = !remove_imp(f.left) | remove_imp(f.right)
+   function remove_imp(f::Iff_PL)
+       l, r = remove_imp(f.left), remove_imp(f.right)
+       return (!l | r) & (!r | l)
+   end
+   ~~~~
+
+   La interiorización de las negaciones (Forma Normal Negativa): `move_negation_in` recorre la fórmula y, al encontrar una negación, llama a `_negate`, que calcula la forma normal negativa de la negación de lo que hay debajo; ahí están la doble negación y las leyes de De Morgan:
+
+   ~~~~Julia linenumbers
+   move_negation_in(f::FormulaPL) = f              # variables and constants
+   move_negation_in(f::And_PL)    = move_negation_in(f.left) & move_negation_in(f.right)
+   move_negation_in(f::Or_PL)     = move_negation_in(f.left) | move_negation_in(f.right)
+   move_negation_in(f::Union{Imp_PL, Iff_PL}) = move_negation_in(remove_imp(f))
+   move_negation_in(f::Neg_PL)    = _negate(f.operand)
+
+   # NNF of ¬f
+   _negate(f::Var_PL)    = !f
+   _negate(::Top_PL)     = ⊥
+   _negate(::Bottom_PL)  = ⊤
+   _negate(f::Neg_PL)    = move_negation_in(f.operand)                  # ¬¬φ ≡ φ
+   _negate(f::And_PL)    = _negate(f.left) | _negate(f.right)           # De Morgan
+   _negate(f::Or_PL)     = _negate(f.left) & _negate(f.right)           # De Morgan
+   _negate(f::Union{Imp_PL, Iff_PL}) = _negate(remove_imp(f))
+   ~~~~
+
+   Las dos leyes distributivas son la misma operación con los papeles de $∧$ y $∨$ intercambiados, así que la librería las escribe una vez: `Outer` es la conectiva que debe quedar fuera ($∧$ para la $FNC$) e `Inner` la que se empuja hacia dentro:
+
+   ~~~~Julia linenumbers
+   dist_and_or(f::FormulaPL) = _distribute(f, And_PL, Or_PL)
+   dist_or_and(f::FormulaPL) = _distribute(f, Or_PL, And_PL)
+
+   function _distribute(f::FormulaPL, Outer, Inner)
+       f isa Union{Imp_PL, Iff_PL} && return _distribute(remove_imp(f), Outer, Inner)
+       f isa Outer && return Outer(_distribute(f.left, Outer, Inner), _distribute(f.right, Outer, Inner))
+       f isa Inner || return f
+       l, r = _distribute(f.left, Outer, Inner), _distribute(f.right, Outer, Inner)
+       l isa Outer && return Outer(_distribute(Inner(l.left, r), Outer, Inner),
+                                   _distribute(Inner(l.right, r), Outer, Inner))
+       r isa Outer && return Outer(_distribute(Inner(l, r.left), Outer, Inner),
+                                   _distribute(Inner(l, r.right), Outer, Inner))
+       return Inner(l, r)
+   end
+   ~~~~
+
+   Y la $FNC$ y la $FND$ encadenan los pasos. Antes de empezar se simplifican las constantes $⊤$ y $⊥$ (con leyes como $x ∧ ⊤ ≡ x$ o $x ∨ ⊤ ≡ ⊤$), y al final se extraen las cláusulas (o los cubos), lo que quita las repeticiones y las cláusulas tautológicas (o los cubos contradictorios), y se vuelve a construir la fórmula:
+
+   ~~~~Julia linenumbers
+   to_CNF(f::FormulaPL) = build_CNF_from_clauses(extract_clauses_from_CNF(dist_and_or(to_NNF(simplify_constants(f)))))
+   to_DNF(f::FormulaPL) = build_DNF_from_cubes(extract_cubes_from_DNF(dist_or_and(to_NNF(simplify_constants(f)))))
+   ~~~~
+
+   donde `to_NNF(f)` es `move_negation_in(remove_imp(f))`.
+   </details>
+
+El ejemplo anterior se puede resolver con el siguiente código:
+!!!code:# Pruébalo
+   Paso a paso, con las funciones de la librería, se obtienen las mismas fórmulas intermedias que en el ejemplo; la última limpieza (quitar literales repetidos) la hace `to_CNF`:
+
+   ~~~~ Julia live
+   f = (¬p ∧ q) → ((q ∨ r) → p)
+   g1 = remove_imp(f)
+   g2 = move_negation_in(g1)
+   g3 = dist_and_or(g2)
+   println("sin → ni ↔ : ", g1)
+   println("FNN         : ", g2)
+   println("distribuida : ", g3)
+   println("FNC         : ", to_CNF(f))
+   println("FND         : ", to_DNF(f))
+   ~~~~
+
+Gracias a estas transformaciones, y usando los resultados anteriores, es directo responder los problemas básicos usando la Forma Normal adecuada:
+
+:::tabs
+   :::tab:SAT+FND
+      !!!alg:# Satisfactibilidad usando FND
+            <div style="margin: 0 100px;">
+            **Entrada**: $F ∈ PROP$<br>
+            **Salida**: ¿$F ∈ SAT$?<br>
+            **Procedimiento**:<br>
+            $\quad$ Obtener una FND de $F ≡ D_1\ ∨ ...∨\ D_n$ (cada $D_i$ es un cubo)<br>
+            $\quad$ Si existe $i: D_i$ no tiene pares complementarios ($D_i ∈ SAT$)<br>
+            $\quad$ $\quad$ **Devolver** $F∈ SAT$<br>
+            $\quad$ Si no:<br>
+            $\quad$ $\quad$ **Devolver** $F∉ SAT$<br>
+            </div>
+
+   :::tab:TAUT+FNC
+      !!!alg:# Validez (Tautología) usando FNC
+            <div style="margin: 0 100px;">
+            **Entrada**: $F ∈ PROP$<br>
+            **Salida**: ¿$F ∈ TAUT$?<br>
+            **Procedimiento**:<br>
+            $\quad$ Obtener una FNC de $F ≡ C_1\ ∧ ...∧\ C_n$ (cada $C_i$ es una cláusula)<br>
+            $\quad$ Si existe $i: C_i$ no tiene pares complementarios ($C_i ∉ TAUT$)<br>
+            $\quad$ $\quad$ **Devolver** $F ∉ TAUT$<br>
+            $\quad$ Si no:<br>
+            $\quad$ $\quad$ **Devolver** $F ∈ TAUT$<br>
+            </div>
+
+
+## Tableros Completos y Formas Normales
+
+En el capítulo de [Tableros Semánticos](../TablerosSemanticosLP/index.html) vimos el uso de los Tableros Semánticos como algoritmo de decisión y como algoritmo de búsqueda de modelos. A partir de los modelos de una fórmula se puede reconstruir una fórmula equivalente que está en $FND$:
+
+!!!alg:# Obtención de una FND a partir de un tablero semántico completo
+   *   De cada hoja abierta se toma la conjunción de literales que aparecen en ella (porque en el modelo que aporta, todos los literales deben ser ciertos).
+   *   Se hace la disyunción de todas las conjunciones anteriores (porque la fórmula debe verificar alguno de ellos, y solo ellos).
+
+!!!ejemplo:#
+   Por ejemplo, si $F$ es la fórmula $q ∧ s ∧ (q → (r → ¬p))$, entonces un tablero completo para $F$ sería, construido por JuLIus, y en la otra pestaña las formas normales que calcula por transformaciones, para compararlas (cambia la fórmula por $¬(s ∧ ((r → p) → q))$ para el ejemplo siguiente):
+
+   ~~~~ none julius
+   tools: tableau, normalforms
+   formula: q ∧ s ∧ (q → (r → ¬p))
+   ~~~~
+
+   Por lo que una $FND$ de $F$ sería: $(q ∧ s ∧ ¬r) ∨ (q ∧ s ∧ ¬p)$.
+
+
+
+Además, mediante la aplicación de las Leyes de De Morgan y la Ley de la Doble Negación, es fácil comprobar que la negación de una $FND$ resulta ser una $FNC$ (y viceversa), por tanto, también podemos calcular la $FNC$ de una fórmula proposicional, $F ∈ PROP$, a partir de un tablero semántico adecuado:
+
+!!!side:#
+   Los dos últimos pasos se pueden reducir en uno y obtener $FNC(F)$ directamente tomando la conjunción de las hojas abiertas del tablero construido para $\neg F$, pero con la precaución de tomar en cada una de ellas la disyunción de los literales complementarios que aparecen en ellas.
+!!!alg:# Obtención de una FNC a partir de un tablero semántico completo
+   1.   Se construye un Tablero Semántico completo para $\neg F$.
+   2.   Se construye la $FND$ de $¬F$ a partir de este tablero (usando el algoritmo anterior).
+   3.   Se obtiene la $FNC$ de $F$ negando la $FND$ de $¬F$: $FNC(F) ≡ ¬ FND(¬F)$ $^#$.
+
+!!!ejemplo:#
+   Por ejemplo, si $F$ es la fórmula $s ∧ ((r → p) → q)$, para calcular una $FNC$ suya, calculamos un tablero completo para $¬F$:
+
+   ![](img/t3img7.png width=500px)
+
+   Y, por tanto, una $FNC$ de $F$ sería: $s∧ (r ∨ q) ∧ (¬p ∨ q)$.
+
+En Julia, `DNF_from_TS` y `CNF_from_TS` aplican estos dos algoritmos (para la $FNC$, en un solo paso, como se indica en la nota al margen). 
+
+!!!code:# Pruébalo
+   Con las fórmulas de los dos ejemplos anteriores:
+
+   ~~~~ Julia live
+   DNF_from_TS(q ∧ s ∧ (q → (r → ¬p)))
+   ~~~~
+
+   ~~~~ Julia live
+   CNF_from_TS(s ∧ ((r → p) → q))
+   ~~~~
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P3 · Lógica proposicional: equivalencias y formas normales**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P3) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/FormasNormalesLP/P3_formas_normales_PL.jl` del paquete de prácticas.

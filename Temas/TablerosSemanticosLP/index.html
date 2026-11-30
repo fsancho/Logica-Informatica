@@ -1,0 +1,432 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Tableros Semánticos en Lógica Proposicional
+
+!!!side:#
+     No solo del primer bloque (LP), sino también de la Lógica de Primer Orden, que es una extensión de éste.
+En el capítulo de [Sintaxis y Semántica](../SintaxisSemanticaLP/index.html) establecimos las bases sintácticas y semánticas que definen la Lógica Proposicional y que conforman la base de todo el curso $^#$. En este capítulo comenzaremos a ahondar en los algoritmos de decisión más relevantes, presentando el primero de los que vamos a tratar a lo largo del temario, los **Tableros Semánticos**.
+
+## Introducción
+
+![](img/TS.png align=right width=30%)El método de Tableros Semánticos proporciona un **algoritmo para la decisión de la satisfactibilidad de un conjunto de fórmulas sin necesidad de preprocesamiento**.
+
+Su forma de operar consiste en ir manipulando los conjuntos de fórmulas por medio de operaciones que mantienen la consistencia simplificando las fórmulas desde su formato original hasta llegar a expresiones **atómicas** cuya consistencia podemos decidir con facilidad. Además de proporcionar un mecanismo muy potente de decisión, veremos que si el conjunto es consistente el método informa acerca de los posibles modelos que tiene.
+
+Junto a estas ventajas, además el método se puede representar gráficamente de una forma muy sencilla y visual usando árboles binarios que recogen todo el proceso del algoritmo y, aunque nosotros vamos a estudiar su desarrollo para LP (posteriormente lo ampliaremos a LPO), la versatilidad y sencillez del método lo hace fácilmente adaptable a otras lógicas (descriptivas, modales, ...).
+
+De forma un poco más concreta, el método de tableros semánticos (en adelante tableros) en LP basa su desarrollo en dos pasos fundamentales:
+
+1.  **Clasificación** de las fórmulas en tres tipos fundamentales:
+    * Tipo $α$, que tienen un comportamiento similar a las conjunciones.
+    * Tipo $β$, que tienen un comportamiento similar a las disyunciones.
+    * Tipo $dN$, que engloba a las fórmulas que se construyen como la doble negación de otras (podrían verse como fórmulas $α$).
+    
+2.  **Reducción** de la satisfactibilidad de cada una de las fórmulas del conjunto a la satisfactibilidad de fórmulas más sencillas.
+    
+Veamos con detalle cada uno de estos pasos.
+
+## Clasificación de fórmulas
+
+:::tabs
+   :::tab:Clase $dN$
+      Distinguimos esta clase aparte ya que de este tipo de fórmulas se obtiene una única componente en vez de 2, como veremos que ocurre para las clases $α$ y $β$.
+
+      Esta categoría engloba únicamente a fórmulas de la forma $¬ ¬ F$, de las que se deriva una sola componente, $F$ (esencialmente, la componente derivada, $F$, y la fórmula original, $¬ ¬ F$, tienen la misma consistencia, algo que es trivial comprobar, pero $F$ es expresivamente más simple).
+
+      Por tanto, solo hay una construcción que podemos clasificar como fórmulas $dN$:
+
+      | $dN$      | $dN_1$  |
+      |:---------:|:-------:|
+      | $¬ ¬ F$   | $F$     |
+   :::tab:Clase $α$
+      Esta categoría engloba a todas **aquellas fórmulas que se comportan como conjunciones** ($F :  α_1  ∧  α_2$), y de las cuales se obtienen dos componentes ($α_1$ y $α_2$). En estas fórmulas la satisfactibilidad de $F$ se reduce a la **satisfactibilidad simultánea** de sus componentes. 
+
+      Las construcciones que podemos clasificar como fórmulas $α$ son:
+
+      | $α$           | $α_1$      | $α_2$      |
+      |:-------------:|:----------:|:----------:|
+      | $F_1∧ F_2$    | $F_1$      | $F_2$      |
+      | $¬(F_1∨ F_2)$ | $¬ F_1$    | $¬ F_2$    |
+      | $¬(F_1→ F_2)$ | $F_1$      | $¬ F_2$    |
+      | $F_1↔ F_2$    | $F_1→ F_2$ | $F_2→ F_1$ |
+   :::tab:Clase $β$
+      Esta categoría engloba a todas **aquellas fórmulas que se comportan como disyunciones** ($F:  β_1 ∨ β_2$), y de las cuales se obtienen dos componentes ($β_1$, $β_2$), de forma que la satisfactibilidad de la fórmula original se reduce a la **satisfactibilidad de alguna** de sus componentes. 
+
+      Las construcciones que podemos clasificar como fórmulas $β$ son:
+
+      | $β$             | $β_1$          | $β_2$         |
+      |:---------------:|:--------------:|:--------------:|
+      | $F_1 ∨ F_2$     | $F_1$          | $F_2$          |
+      | $¬(F_1 ∧ F_2)$  | $¬F_1$         | $¬F_2$         |
+      | $F_1 → F_2$     | $¬F_1$         | $F_2$          |
+      | $¬(F_1 ↔ F_2)$  | $¬(F_1 → F_2)$ | $¬(F_2 → F_1)$ |
+   :::tab:Atómicas
+      !!!side:#
+         Aunque serán estudiados con más profundidad en el capítulo de [Equivalencias y Formas Normales](../FormasNormalesLP/index.html) bajo el nombre de **literales**.
+      Obsérvese que las únicas fórmulas que no se pueden clasificar como ninguno de los tipos anteriores son, o bien las variables proposicionales, o bien las negaciones de variables proposicionales: $L= \{p, ¬p,q, ¬q,  … \}$. A los elementos de este conjunto de fórmulas los llamaremos **atómicas** $^#$.
+
+## Reglas de reducción
+
+Las **reglas de reducción** reducen la consistencia de un conjunto de fórmulas a la de otro conjunto formado por fórmulas más sencillas, y son aplicables a las clases que hemos identificado anteriormente:
+
+:::tabs
+   :::tab:Regla $dN$
+      !!!def:# Regla $dN$
+          Si $(F =  ¬ ¬ G)  ∈ U$, entonces:
+          $$U∈ SAT ⟺ (U -  \{F \})  ∪  \{G \} ∈ SAT$$    
+          Denotaremos la aplicación de esta regla sobre la fórmula $F$ de $U$ como $dN(U,F)$.   
+   :::tab:Regla $α$
+      !!!def:# Regla $α$
+          Si $F ∈ U$ es de tipo $α$ con componentes $α_1$ y $α_2$, entonces:
+          $$U∈ SAT ⟺ (U -  \{F \})  ∪  \{ α_1,  α_2 \} ∈ SAT$$
+          Denotaremos la aplicación de esta regla sobre la fórmula $F$ de $U$ como $α(U,F)$.
+   :::tab:Regla $β$
+      !!!def:# Regla $β$
+          Si $F ∈ U$ es de tipo $β$ con componentes $β_1$ y $β_2$, entonces:
+          $$U ∈ SAT ⟺ (U - \{F \})  ∪ \{ β_1 \} ∈ SAT \quad\text{ o }\quad (U -  \{F \})  ∪  \{ β_2 \} ∈ SAT$$
+          Denotaremos la aplicación de esta regla sobre la fórmula $F$ de $U$ como $β(U,F)=\big(β_1(U,F),β_2(U,F)\big)$, donde:
+          $$β_1(U,F) = (U -  \{F \})  ∪  \{ β_1 \}$$
+          $$β_2(U,F) = (U -  \{F \})  ∪  \{ β_2 \}$$
+
+A partir de esta nomenclatura y reglas, podemos definir el **algoritmo de tableros semánticos** como un proceso que aplica sucesivamente las reglas anteriores para llegar a conjuntos que ya no se pueden seguir simplificando (porque están formados únicamente por atómicas).
+
+## Construcción de Tableros
+
+Haciendo uso de las reglas de reducción anteriores, el siguiente algoritmo proporciona un método automatizable para construir tableros semánticos completos (es decir, que no se pueden seguir simplificando):
+
+!!!def:#tablero Tablero Semántico
+   Un **Tablero** para un conjunto de fórmulas $U =  \{F_1, … , F_n \}$ es un árbol, $T$, con nodos que contienen conjuntos de fórmulas, y que ha sido construido siguiendo el siguiente esquema:
+   1.  La raíz de $T$ contiene el conjunto original $U$.
+   2.  En cada paso de construcción, si quedan hojas en $T$ no marcadas, se toma una de ellas, $h$, con contenido $U_h$ y:   
+      1.  Si $U_h$ tiene una contradicción (una fórmula y su negación), entonces marcar la **hoja** como **cerrada** ("╳").
+      2.  Si no tiene contradicciones y $U_h$ está formada por atómicas, entonces marcar la **hoja** como **abierta** ("◯").
+      3.  Si $U_h$ tiene una $dN$-fórmula, $F$, entonces añadir un nodo hijo de $U_h$ con contenido $dN(U_h, F)$.
+      4.  Si $U_h$ tiene una $α$-fórmula, $F$, entonces añadir un nodo hijo de $U_h$ con contenido $α(U_h, F)$.
+      5.  Si $U_h$ tiene una $β$-fórmula, $F$, entonces añadir dos hijos a $U_h$ con contenidos, respectivamente, $β_1(U_h, F)$ y $β_2(U_h, F)$.
+   3. Repetir el paso anterior mientras queden hojas no marcadas.
+
+!!!side:#
+   Aunque en el peor de los casos podría dar una cantidad exponencial de pasos, si todos los nodos fueran de tipo $β$ y tuviera que duplicarlos en cada paso.
+Es fácil probar (por inducción) que el algoritmo siempre termina $^#$, ya que en cada paso la longitud de las fórmulas se va reduciendo hasta llegar a ser atómicas (o cerrarse previamente). 
+!!!def:# Tablero Completo
+   Un **Tablero completo** es aquel que ha sido construido siguiendo el algoritmo anterior (se ha ejecutado por completo, es decir, no quedan hojas no marcadas).
+   
+   Se dice **cerrado** si todas las hojas son cerradas y **abierto** en otro caso (es decir, que haya alguna hoja abierta).
+
+!!!ejemplo:#ejemplo-ts
+   Sea $F: p  ∧ q  ↔  ¬q  ∨ r$, veamos cómo se construye un tablero completo para $F$:
+   
+   ~~~~ none julius
+   tools: tableau, models
+   formula: (p ∧ q) ↔ (¬q ∨ r)
+   ~~~~
+
+Aunque el tablero construido no tiene por qué ser único, ya que en cada paso pueden aparecer varias opciones simultáneas y no especifica un orden de ejecución, lo que construiría árboles distintos, el siguiente teorema nos dice que todos los posibles tableros que se pueden construir a partir de un conjunto inicial de fórmulas dan la misma información:
+
+!!!teorema:# Corrección y Completitud
+   Dado un conjunto de fórmulas $U$ y un tablero $T$ (completo) para $U$:
+   
+   1.  **Corrección**. Si $T$ es cerrado, entonces $U$ es insatisfactible.
+   2.  **Completitud**. Si $U$ es insatisfactible, entonces $T$ es cerrado.
+
+A partir del teorema anterior concluimos que:
+
+!!!teorema:Corolario (Búsqueda de modelos)
+   Un conjunto de fórmulas, $U$, admite un tablero completo abierto si y sólo si $U$ es consistente.
+
+Así que, claramente, podemos usar este resultado para abordar el problema de la satisfactibilidad (y los relacionados).
+
+Pero no solo nos indica si el conjunto es consistente o no, sino que cada una de las hojas abiertas $h$ (que, recordemos, están formadas por conjuntos de fórmulas atómicas sin contradicciones porque, si no, se hubiera marcado como cerrada) proporciona, al menos, un modelo (no necesariamente distinto) de $U$, ya que:
+
+!!!side:#
+   ¡Cuidado! Las hojas abiertas proporcionan modelos, pero las cerradas no proporcionan contramodelos, de hecho son inconsistentes.
+!!!teorema:#modelos Construcción de modelos
+   Sea $U$ un conjunto de fórmulas y $h$ una hoja abierta $^#$ de un tablero completo para $U$, con $U_h$ como su contenido. Construimos la valoración:
+
+   $$v_h(p) =  \left \lbrace  \begin{array}{ll} 
+   v_h(p) = 1 & \text{, si }  \, p ∈ U_h  \\ 
+   v_h(p) = 0 & \text{, si }  \,  ¬p ∈ U_h  \\ 
+   v_h(p) = 0  \, \text{ ó } \, v_h(p) = 1 & \text{, e.o.c.}  
+   \end{array}  \right. $$
+
+   Entonces, $v_h \models U$.
+
+
+!!!code:# Julia
+   <details>
+   El algoritmo de tableros semánticos está implementado en la librería de Lógica Proposicional del libro, en el fichero [`PropositionalLogic/src/tableaux.jl`](../../Julia/Librerias/PropositionalLogic/src/tableaux.jl). Aquí vamos a ver sus piezas principales (los comentarios del código están en inglés, como el resto de la librería) y a usarlo.
+
+   **Las reglas.** Cada regla es una función que recibe una fórmula y devuelve sus componentes, o `nothing` si la regla no se le aplica. Gracias al *despacho múltiple* de Julia, cada línea es una fila de las tablas de clasificación que vimos al principio del capítulo: se escoge el método según el tipo de la fórmula (`And_PL`, `Or_PL`, `Imp_PL`…) y, para las negaciones, según el tipo de lo negado. La regla $dN$ ($¬¬F ⇒ F$) va con las $α$, porque tampoco ramifica, y las constantes $⊤$ y $⊥$ también tienen su regla:
+
+   ~~~~Julia linenumbers
+   α_rule(f::FormulaPL) = nothing
+   α_rule(f::And_PL)    = FormulaPL[f.left, f.right]
+   α_rule(::Top_PL)     = FormulaPL[]
+   α_rule(f::Neg_PL)    = _α_neg(f.operand)
+   _α_neg(f::FormulaPL) = nothing
+   _α_neg(f::Or_PL)     = FormulaPL[!f.left, !f.right]
+   _α_neg(f::Imp_PL)    = FormulaPL[f.left, !f.right]
+   _α_neg(f::Neg_PL)    = FormulaPL[f.operand]
+   _α_neg(::Bottom_PL)  = FormulaPL[]
+   ~~~~
+
+   y las reglas $β$ devuelven las dos ramas:
+
+   ~~~~Julia linenumbers
+   β_rule(f::FormulaPL) = nothing
+   β_rule(f::Or_PL)     = (FormulaPL[f.left], FormulaPL[f.right])
+   β_rule(f::Imp_PL)    = (FormulaPL[!f.left], FormulaPL[f.right])
+   β_rule(f::Iff_PL)    = (FormulaPL[f.left, f.right], FormulaPL[!f.left, !f.right])
+   β_rule(f::Neg_PL)    = _β_neg(f.operand)
+   _β_neg(f::FormulaPL) = nothing
+   _β_neg(f::And_PL)    = (FormulaPL[!f.left], FormulaPL[!f.right])
+   _β_neg(f::Iff_PL)    = (FormulaPL[f.left, !f.right], FormulaPL[!f.left, f.right])
+   ~~~~
+
+   **Ojo con el bicondicional.** En las tablas del capítulo, $F_1 ↔ F_2$ es una fórmula $α$ (componentes $F_1 → F_2$ y $F_2 → F_1$) y $¬(F_1 ↔ F_2)$ una fórmula $β$. La librería usa otra clasificación, también correcta y habitual: $F_1 ↔ F_2$ es $β$, con ramas $\{F_1, F_2\}$ y $\{¬F_1, ¬F_2\}$ (o ambas ciertas o ambas falsas), y $¬(F_1 ↔ F_2)$ es $β$, con ramas $\{F_1, ¬F_2\}$ y $\{¬F_1, F_2\}$. Las dos dan tableros con las mismas ramas abiertas (los mismos modelos); la de la librería llega antes a fórmulas atómicas.
+
+   Con ellas, `apply_α` aplica la regla $α$ a todas las fórmulas del conjunto que la admiten (una pasada), y `apply_β` busca la primera fórmula $β$ y devuelve los dos conjuntos de fórmulas de las ramas, cada uno con el resto de fórmulas del nodo:
+
+   ~~~~Julia linenumbers
+   function apply_α(Fs::AbstractVector, log = nothing)
+       out, applied = FormulaPL[], false
+       for F in Fs
+           r = α_rule(F)
+           if r === nothing
+               push!(out, F)
+           else
+               append!(out, r)
+               applied = true
+               log === nothing || push!(log, (F, rule_type(F), r))
+           end
+       end
+       return out, applied
+   end
+
+   function apply_β(Fs::AbstractVector)
+       for (i, F) in enumerate(Fs)
+           r = β_rule(F)
+           r === nothing && continue
+           rest = FormulaPL[Fs[j] for j in eachindex(Fs) if j != i]
+           return true, vcat(rest, r[1]), vcat(rest, r[2]), F
+       end
+       return false, FormulaPL[], FormulaPL[], nothing
+   end
+   ~~~~
+
+   (el argumento opcional `log` de `apply_α` sirve para ir anotando las reglas que se aplican, y así poder mostrar después el tablero paso a paso). Para decidir si una rama se cierra, basta buscar una variable y su negación (o $⊥$):
+
+   ~~~~Julia linenumbers
+   function has_contradiction(Fs::AbstractVector)
+       any(F -> F isa Bottom_PL || F == !⊤, Fs) && return true, "⊥"
+       pos = Set{Var_PL}(F for F in Fs if F isa Var_PL)
+       neg = Set{Var_PL}(F.operand for F in Fs if F isa Neg_PL && F.operand isa Var_PL)
+       both = pos ∩ neg
+       isempty(both) && return false, ""
+       x = minimum(both)
+       return true, "$x and ¬$x"
+   end
+   ~~~~
+
+   **El árbol.** Cada nodo del tablero es un `TableauNode`, que guarda sus fórmulas (ya con todas las reglas $α$ aplicadas), si está cerrado y por qué, la fórmula $β$ con la que ramifica, sus hijos, su identificador (`"1"`, `"1.1"`, `"1.2"`…), su profundidad y las reglas $α$ que se le aplicaron:
+
+   ~~~~Julia linenumbers
+   mutable struct TableauNode
+       formulas::Vector{FormulaPL}
+       is_closed::Bool
+       closure_reason::String
+       beta::Union{FormulaPL, Nothing}
+       children::Vector{TableauNode}
+       branch_id::String
+       depth::Int
+       alpha_steps::Vector{Tuple{FormulaPL, String, Vector{FormulaPL}}}
+   end
+   ~~~~
+
+   **El algoritmo.** La función que construye el tablero sigue paso a paso el esquema de la [[#tablero]]: en cada nodo, mientras no haya contradicción, aplica reglas $α$ hasta que no quede ninguna; si entonces solo quedan literales, la rama está abierta (y se anota en `open`); si no, ramifica con la primera fórmula $β$ y construye recursivamente los dos subtableros. Un nodo está cerrado si lo están todos sus hijos:
+
+   ~~~~Julia linenumbers
+   function _ts(Fs::Vector{FormulaPL}, depth::Int, id::String, open::Vector{OpenBranch}, b::_Budget)
+       _tick!(b)
+       node = TableauNode(Fs, false, "", nothing, TableauNode[], id, depth)
+       current = Fs
+       while true
+           closed, why = has_contradiction(current)
+           if closed
+               node.formulas, node.is_closed, node.closure_reason = current, true, why
+               return node
+           end
+           current, applied = apply_α(current, node.alpha_steps)
+           applied || break
+       end
+       node.formulas = current
+       found, left, right, F = apply_β(current)
+       if !found                                     # only literals: open branch
+           push!(open, OpenBranch(id, sort!(unique(current), by = _litkey)))
+           return node
+       end
+       node.beta = F
+       node.children = [_ts(left, depth + 1, id * ".1", open, b), _ts(right, depth + 1, id * ".2", open, b)]
+       node.is_closed = all(c -> c.is_closed, node.children)
+       node.is_closed && (node.closure_reason = "both branches close")
+       return node
+   end
+   ~~~~
+
+   (`_tick!(b)` cuenta los nodos y el tiempo, para poder poner límites a tableros muy grandes). La función que se usa, `TS`, recibe una fórmula o un conjunto de fórmulas y devuelve la raíz del tablero y la lista de ramas abiertas.
+   </details>
+
+!!!code:# Pruébalo
+   Construyamos el tablero de la fórmula del [[#ejemplo-ts]]. `print_TS` lo muestra nodo a nodo, con las reglas aplicadas en cada uno (`α∧`, `β∨`…) y cómo termina cada rama (`⊗ CLOSED` o `✓ OPEN`):
+
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   p, q, r = vars(:p, :q, :r)
+   F = (p ∧ q) ↔ (¬q ∨ r)
+   tablero, abiertas = TS(F)
+   print_TS(tablero)
+   ~~~~
+
+   Las ramas abiertas, y la conjunción de sus literales, describen los modelos de $F$ ([[#modelos]]):
+
+   ~~~~ Julia live
+   abiertas
+   ~~~~
+
+   `plot_TS` dibuja el mismo tablero como un árbol (hojas cerradas en rojo y abiertas en verde):
+
+   ~~~~ Julia live
+   plot_TS(tablero; figure_size = (900, 600))
+   ~~~~
+
+   Y `TS_SAT` responde directamente si la fórmula es satisfactible, junto con los modelos que dan las ramas abiertas:
+
+   ~~~~ Julia live
+   TS_SAT(F)
+   ~~~~
+
+## Tableros y Consecuencia Lógica
+
+Dada la relación (vista en [Sintaxis y Semántica](../SintaxisSemanticaLP/index.html)) entre consecuencia lógica e inconsistencia de conjuntos:
+
+   $$U \models F  ⇔ (U  ∪  \{  ¬F \}) ∉ SAT$$
+   
+es sencillo dar un método para el problema de la consecuencia traduciéndolo a la obtención de un tablero cerrado de un cierto conjunto de fórmulas, de forma que la respuesta será afirmativa (se verifica la consecuencia lógica) si y sólo si el tablero (completo) es cerrado.
+
+!!!teorema:Corolario
+   $\{F_1, ..., F_n\} \models F$ si y solo si $\{F_1, ... , F_n, ¬F\}$ admite un tablero cerrado.
+
+En Julia, `TS_LC(Γ, F)` construye el tablero de $Γ ∪ \{¬F\}$ y responde si se cierra. 
+
+!!!Ejemplo:#
+   Por ejemplo, el *modus ponens* ($\{p,\ p → q\} \models q$) se verifica, pero de $\{p → q,\ q → r\}$ no se deduce $r → p$:
+
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   p, q, r = vars(:p, :q, :r)
+   TS_LC([p, p → q], q), TS_LC([p → q, q → r], r → p)
+   ~~~~
+
+!!!Ejemplo:#
+   En JuLIus, el tablero del segundo caso, el de $\{p → q,\ q → r,\ ¬(r → p)\}$: queda una hoja abierta, que da un contraejemplo de la consecuencia (cambia la conclusión por $p → r$ para ver el tablero cerrado):
+
+   ~~~~ none julius
+   tools: tableau, consequence
+   premises: p → q; q → r
+   conclusion: r → p
+   ~~~~
+
+
+## Ejemplos
+
+Los conceptos que hemos desarrollado previamente permiten el uso del Método de Tableros Semánticos para determinar la satisfactibilidad de conjuntos y el problema de la consecuencia. A continuación mostramos algunos ejemplos (en forma de ejercicios resueltos) con el fin de afianzar los conceptos vistos en el tema:
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Sea $F: p ∧ q  ↔  ¬q ∨ r$:
+         1.  Construir un tablero completo para $F$ y otro para $¬F$.
+         2.  Describir todos los modelos y contramodelos de $F$.
+         
+         **_Solución_**
+         
+         Un tablero completo para $F$ ya se mostró en el ejemplo anterior.
+
+         El siguiente tablero es el Tablero para $¬F$:
+
+         ![](img/t2lp2.png width=90%)
+         
+         De forma que los modelos de $F$ corresponden al conjunto de modelos dados por cada una de las hojas abiertas del tablero construido para $F$, y los contramodelos corresponderán al de los modelos dados para $¬F$.
+         
+         **¡Cuidado! Las hojas abiertas proporcionan modelos, pero las cerradas no proporcionan contramodelos, de hecho son inconsistentes.**
+         
+         Los 2 modelos que obtenemos de las hojas del tablero de $F$ corresponden a:
+         
+         $$\{ ¬r,q, ¬p \}, \  \{p,q,r \}$$
+         
+         | $p$ | $q$ | $r$ |
+         |-----|-----|-----|
+         | 0   | 1   | 0   |
+         | 1   | 1   | 1   |
+
+         De igual modo, los contramodelos de $F$ corresponden a los modelos de $¬F$. Extrayendo directamente los modelos de las hojas abiertas del árbol obtenemos:
+
+         $$\{p,q, ¬r \}, \  \{ ¬q, ¬p \}, \  \{ ¬q \}, \  \{r, ¬p \},  \{r, ¬q \}$$
+
+         Obsérvese que en los conjuntos de atómicas el número de modelos que describen para una fórmula es $2^i$ (donde $i$ es el número de variables proposicionales que no aparecen en el conjunto y sí aparecen en la fórmula), ya que, por cada variable que no aparece en el conjunto tenemos 2 opciones.
+
+         En el caso de $F$ es fácil contar 2 modelos porque los conjuntos de atómicas son completos y distintos (así que cada conjunto da un solo modelo y son distintos entre sí).
+
+         Sin embargo, en el caso de $¬F$ es fácil observar que hay conjuntos de atómicas que proporcionan los mismos modelos (por ejemplo, $\{ ¬q \}$ proporciona varios modelos que ya están expresados en otros conjuntos de atómicas, por ejemplo, en $\{r, ¬q \}$), por lo que dar los modelos de esta forma no es lo más adecuado.
+
+         Como $F$ usa 3 variables proposicionales, el número total de valoraciones es $2^3=8$, como $F$ tiene 2 modelos, debería haber 6 contramodelos, pero las hojas de su árbol parecen indicar $1+2+4+2+2 = 11$ modelos, por lo que estamos contando los mismos contramodelos varias veces.
+
+         Tampoco basta con quedarse con los conjuntos de atómicas más generales (por ejemplo, quitando $\{ ¬q, ¬p \}$ y $\{r, ¬q \}$ porque ya está $\{ ¬q \}$) y quedarnos con:
+
+         $$\{r, ¬p \}, \  \{ ¬q \}, \  \{p,q, ¬r \}$$
+
+         ya que ahora siguen saliendo 2+4+1=7 modelos, porque la intersección entre los modelos que proporcionan los conjuntos de atómicas sigue siendo no vacía, en concreto, el modelo $\{ ¬p, ¬q, r \}$ pertenece al primer y al segundo conjunto de modelos, por tanto al hacer la suma, éste lo hemos contado 2 veces.
+
+         En conclusión, la forma más correcta y segura de dar los modelos y contramodelos es explicitándolos. En este caso, los contramodelos de $F$ (modelos de $¬F$) serían:
+
+         | $p$ | $q$ | $r$ |
+         |-----|-----|-----|
+         | 0   | 0   | 0   |
+         | 1   | 0   | 0   |
+         | 0   | 0   | 1   |
+         | 1   | 0   | 1   |
+         | 0   | 1   | 1   |
+         | 1   | 1   | 0   |
+         
+         Con lo que se acaba el problema propuesto.
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Responde, de forma razonada, a las siguientes cuestiones usando tableros semánticos:
+         
+         1.  ¿Es $(p ∨ q → r) ∧ (t →  ¬r) ∧ ¬( ¬t → q)$ satisfactible?
+         2.  ¿Es $(p ∨ q → r) → ( ¬r → ¬p)$ una tautología?
+         3.  ¿$\{p → q, q → r \} \models p → r$?
+         
+         **_Solución_**
+         
+         1.  Según el Teorema de Corrección y Completitud, un conjunto de fórmulas es consistente si y sólo si posee un tablero abierto. De manera que el problema se reduce a calcular un tablero completo del conjunto $\{(p ∨ q → r) , (t → ¬r) , ¬(¬t → q)  \}$, (si este conjunto es consistente entonces las tres fórmulas lo son simultáneamente, luego $F$ lo es también):  
+            
+         ![](img/t2lp3.png width=600px)
+
+            Como el tablero es abierto (tiene alguna hoja abierta), este conjunto tiene modelos, y $F$ también, luego $F\in SAT$.
+         
+         2.  Teniendo en cuenta que: $F ∈ TAUT ⟺ ¬F ∉ SAT$, entonces para probar que $F = (p  ∨ q  → r)  → ( ¬r  →  ¬p)$ es tautología, basta comprobar que el tablero para $\neg F$ es cerrado (no tiene ninguna hoja abierta):
+         
+         ![](img/t2lp4.png width=400px)
+         
+         De forma que, en efecto, $¬F∉ SAT$, luego $F ∈ TAUT$.
+         
+         3.  Como se tiene que: $U \models F ⇔ U ∪ { ¬F}$ es insatisfactible, entonces para comprobar si se da la consecuencia lógica basta comprobar que el tablero correspondiente a $\{p → q, q → r,  ¬(p  → r) \}$ es cerrado (observa que hemos añadido la negación de lo que queremos probar). De forma que:
+         
+         ![](img/t2lp5.png width=400px)
+         
+         O, equivalentemente, $U ∪ {¬F} ∉ SAT$ y, por tanto, $U \models F$.
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P2 · Lógica proposicional: tableros semánticos**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P2) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/TablerosSemanticosLP/P2_tableros_PL.jl` del paquete de prácticas.

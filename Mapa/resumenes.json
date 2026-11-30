@@ -1,0 +1,611 @@
+{
+ "aplpo.base_conocimiento": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "1388e0cea9979db96617e0f38617bb50e5fa",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Hechos concretos, átomos cerrados como $Padre(juan, pedro)$, y reglas generales, fórmulas universales de la forma «si se cumplen unas condiciones, se cumple una conclusión», como $∀x∀y\\, (Padre(x,y) → Progenitor(x,y))$, forman una base de conocimiento $KB$ que describe un dominio. Consultarla es preguntar si $KB \\models φ$, lo que se decide por refutación: comprobando que $KB ∪ \\{¬φ\\}$ es insatisfactible. También admite preguntas con respuesta: para saber quién es el abuelo de Luis se refuta $KB ∪ \\{¬Abuelo(x, luis)\\}$, y el término con el que la resolución unifica $x$ para llegar a $\\square$, aquí $juan$, es la respuesta. Responder preguntas extrayendo las sustituciones de una refutación es la base de la programación lógica, como en Prolog, cuyos programas son bases de conocimiento de cláusulas de Horn."
+ },
+ "aplpo.datalog": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "8617bb50e5fa",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una regla es recursiva cuando usa el predicado que define, como $∀x∀y∀z\\, (Progenitor(x,y) ∧ Ancestro(y,z) → Ancestro(x,z))$, que define $Ancestro$ a partir de sí mismo. Con reglas así, la resolución sin restricciones puede generar resolventes sin fin, y una consulta cuya respuesta es «no» no termina. Pero si las cláusulas de la base de conocimiento son de Horn (con un literal positivo como mucho) y no tienen símbolos de función, se está en la lógica predicativa: es el lenguaje Datalog de las bases de datos deductivas, cuya extensión de Herbrand es finita y cuya satisfactibilidad es decidible. Con la estrategia positiva, en la que una de las dos cláusulas es siempre un hecho, la resolución deriva hechos nuevos a partir de los conocidos, como un encadenamiento hacia delante, y la saturación termina cuando no se pueden derivar más."
+ },
+ "aplpo.grafo_estructura": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "7b220fe741de",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Basta un predicado binario, $Arista$, para ver un grafo como una $L$-estructura: el universo son los nodos y $Arista$ se interpreta como el conjunto de aristas. Muchas propiedades de grafos se escriben en LPO y se comprueban evaluando fórmulas en la estructura, sin necesidad de demostrar nada: no tener lazos es $∀x\\, ¬Arista(x, x)$; ser no dirigido, $∀x∀y\\, (Arista(x, y) → Arista(y, x))$; no tener nodos aislados, $∀x∃y\\, Arista(x, y)$, y tener un triángulo, $∃x∃y∃z\\, (Arista(x, y) ∧ Arista(y, z) ∧ Arista(z, x))$. Por ejemplo, en el grafo de nodos $\\{1, 2, 3, 4, 5\\}$ con aristas en los dos sentidos $1-2$, $2-3$ y $4-5$, al añadir la arista $1-3$ aparece un triángulo."
+ },
+ "app.exactamente_uno": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "262001f3f52024989250f044e1b985da6444046c0a8fe979d5f5f5bea17f",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Sobre un conjunto de variables $vars ⊆ VP$ se definen tres operadores auxiliares de cardinalidad. «Al menos uno» es la disyunción, $∃(vars) = ⋁(vars)$. «A lo sumo uno» prohíbe que dos sean verdaderas a la vez, $∃_{≤1}(vars) = ⋀_{v_1 ≠ v_2,\\ v_1, v_2 ∈ vars} ¬(v_1 ∧ v_2)$; escrito con índices, cada par aparece una vez: $n(n-1)/2$ cláusulas. «Exactamente uno» combina ambos, $∃_{=1}(vars) = ∃(vars) ∧ ∃_{≤1}(vars)$. En problemas grandes, la codificación secuencial de «a lo sumo uno» introduce variables auxiliares $s_1, …, s_{n-1}$, donde $s_i$ indica que alguna de $v_1, …, v_i$ es verdadera, y usa solo $3n - 4$ cláusulas; el resultado no es equivalente sino equisatisfactible, útil para buscar modelos pero no para comprobar tautologías."
+ },
+ "app.modelado": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "735c9029dccc",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Representar un problema en una lógica exige un proceso cuidadoso de abstracción: identificar los elementos esenciales del dominio y establecer correspondencias precisas entre los conceptos del mundo real y los elementos del lenguaje, como las variables proposicionales. No es un proceso meramente técnico, porque obliga a comprender a la vez la estructura del problema y el mecanismo formal que se usa para representarlo. Al modelar un sistema de control de semáforos, por ejemplo, no basta asignar una variable a cada luz: hay que capturar las relaciones temporales, las restricciones de seguridad y las condiciones de flujo del tráfico. La calidad de la solución depende de identificar las proposiciones correctas y formular las restricciones que preserven la semántica del problema original."
+ },
+ "app.parametrizacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "2b65b6a5395a",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los problemas con estructura se expresan de forma compacta con variables y fórmulas parametrizadas: un esquema genera automáticamente las variables proposicionales de cada instancia según sus parámetros. Las estructuras base son el vector, p = [Var_PL(\"p_$i\") for i in 1:N], al que se accede con p[1] y cuyas variables se muestran como p_1; la matriz, con acceso p[i, j] y nombres p(i,j); y el diccionario indexado por tuplas, con acceso p[(a,b)] y nombres p(a,b). Para crearlas se usan par_vars(base, :vector, N), par_vars(base, :matriz, N1, …, Nm) y par_vars(base, :dict, A1, …, An), donde los límites pueden ser enteros, interpretados como 1:N, o cualquier colección. Sobre esas familias se construyen las fórmulas del problema con $⋀$ y $⋁$ recorriendo los índices."
+ },
+ "hist.diagonal_cantor": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "faba4fb59a59",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Cantor probó por reducción al absurdo que no hay un solo infinito. Si el conjunto $2^{\\mathbb{N}}$ de todos los subconjuntos de $\\mathbb{N}$ tuviera el mismo tamaño que $\\mathbb{N}$, podría enumerarse como una secuencia $A_0, A_1, A_2, \\dots$. Sea $B$ el conjunto de los $n$ tales que $n \\notin A_n$; como $B \\subseteq \\mathbb{N}$, sería $B = A_j$ para algún $j$, y entonces $j \\in B \\Leftrightarrow j \\notin A_j \\Leftrightarrow j \\notin B$, una contradicción. Luego $2^{\\mathbb{N}}$ es estrictamente mayor que $\\mathbb{N}$; del mismo modo, $2^{2^{\\mathbb{N}}}$ es mayor que $2^{\\mathbb{N}}$, y así se forma una jerarquía infinita de infinitos. Cantor comparó tamaños con $|A| \\le |B|$ si existe una función inyectiva de $A$ en $B$; los tamaños infinitos se notan $\\aleph_0, \\aleph_1, \\dots$, con $\\aleph_0$ el tamaño de $\\mathbb{N}$. El argumento se parece a la paradoja del mentiroso."
+ },
+ "hist.indecidibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "faba4fb59a59",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Alonzo Church y Alan Turing mostraron que hay problemas que ningún algoritmo puede resolver. La consecuencia para los fundamentos de las Matemáticas fue que no cabía esperar un único algoritmo capaz de producir, ni siquiera de reconocer, toda la verdad matemática. Junto con los teoremas de incompletitud de Gödel (un sistema formal suficientemente potente tiene afirmaciones verdaderas que no puede probar y no puede probar su propia consistencia), este resultado fue devastador para el programa de Hilbert, que aspiraba a un procedimiento formal único, casi computacional, del que derivar toda la verdad matemática. Aun así, la Lógica siguió desarrollándose, ya no como base última de todas las Matemáticas, sino como una rama más de ellas."
+ },
+ "hist.logica_algebraica": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "27cf06353f70",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "A mediados del siglo XIX la lógica empezó a formularse como un lenguaje matemático. George Boole, en *The Mathematical Analysis of Logic* (1847), modeló las reglas de inferencia a partir de las leyes de manipulación de expresiones algebraicas, apoyándose en la similitud entre la suma y el producto de números y la unión y la intersección de conjuntos: $a(b + c) = (ab) + (ac)$ se corresponde con $x \\cap (y \\cup z) = (x \\cap y) \\cup (x \\cap z)$. A veces llevó la analogía demasiado lejos e intentó definir una operación de conjuntos análoga a la división, que no existe en la lógica. Lewis Carroll usó diagramas para razonar sobre conjuntos, y Ernst Schröder, en *The Algebra of Logic*, anticipó la importancia de algoritmos rápidos para decidir problemas lógicos."
+ },
+ "hist.paradoja_russell": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "faba4fb59a59",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Bertrand Russell descubrió que la Teoría de Conjuntos, tal como estaba definida a principios del siglo XX, conducía a paradojas, igual que las lógicas del lenguaje natural. Basta considerar la colección $T = \\{S \\text{ conjunto} : S \\notin S\\}$ de los conjuntos que no se pertenecen a sí mismos. Si $T$ es un conjunto, o está en $T$ o no lo está, pero $T \\in T \\Leftrightarrow T \\notin T$, una contradicción. El argumento se parece a la paradoja del mentiroso y a la construcción diagonal de Cantor. Russell lo sorteó reformulando las Matemáticas con una jerarquía de conjuntos, en la que cada conjunto solo puede contener conjuntos de jerarquías inferiores, trabajo que culminó en los *Principia Mathematica*, escritos con Whitehead."
+ },
+ "hist.programa_hilbert": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "faba4fb59a59",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "A principios del siglo XX, David Hilbert propuso idear un procedimiento formal único del que derivar toda la verdad matemática: una vez establecido un formalismo lógico, cabría un tratamiento sistemático, casi computacional, de las fórmulas, como la teoría de ecuaciones en Álgebra. La Lógica Simbólica, como sistema formal, pasó a ser objeto de estudio matemático, y ese estudio dio resultados devastadores para el programa. Según el primer teorema de incompletitud de Gödel, un sistema formal capaz de hablar de lo que él mismo puede probar siempre tiene afirmaciones verdaderas que expresa pero no prueba; según el segundo, un sistema capaz de hablar de aritmética no puede probar su propia consistencia. Además, Church y Turing mostraron que hay problemas que ningún algoritmo resuelve."
+ },
+ "hist.silogismo": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "296c98f3b08d",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "La lógica se ocupaba originalmente de argumentos expresados en lenguaje natural, como el clásico «Todos los hombres son mortales. Sócrates es un hombre. Por tanto, Sócrates es mortal», en el que la conclusión se sigue de las dos afirmaciones anteriores. Si se cambia *todos* por *algunos*, el argumento deja de ser válido; para demostrarlo, habría que definir palabras como «todos» y «algunos» por las inferencias que permiten. El obstáculo es que el lenguaje natural es muy ambiguo (en «Eric no cree que Mary pueda pasar una prueba», «una» puede significar «ninguna» o «una en particular») y conduce a paradojas, como la del mentiroso o la del examen sorpresa. Eso llevó a formular la lógica en un lenguaje simbólico que evitara esas ambigüedades."
+ },
+ "jl.tipos": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "74a2b7414e81",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Además de los tipos concretos, que se pueden construir, Julia tiene tipos abstractos: supertipos de otros tipos que no se instancian directamente pero organizan las relaciones entre ellos. Por ejemplo, `Number` es abstracto, e `Int64` y `Float64` son subtipos concretos suyos. La librería de lógica proposicional declara `abstract type FormulaPL end` y, como subtipos, estructuras (`struct`) como `Var_PL <: FormulaPL`, con un campo `name::String`. Esta jerarquía aporta polimorfismo (una función definida sobre un tipo actúa sobre sus subtipos), extensibilidad (añadir nuevos tipos de fórmulas sin tocar el código existente) y optimizaciones por tipo. Una estructura puede llevar un constructor interno que valide sus datos. Julia admite también tipos paramétricos, con parámetros entre llaves, como `Dict{String, Int64}`, y uniones de tipos con `Union`."
+ },
+ "julius.aplicacion_web": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "17d91aae8830",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El Analizador, herramienta principal de la aplicación web de JuLIus, tiene una versión para cada lógica: http://127.0.0.1:8000/ para la proposicional y http://127.0.0.1:8000/fol para la de primer orden. Se escriben unas premisas, una por línea, y opcionalmente una conclusión; arriba aparece siempre un resumen que indica si el conjunto es satisfactible y si la conclusión es consecuencia lógica. Debajo, dos paneles permiten elegir sendas herramientas y comparar métodos: en LP, árbol de formación, tabla de verdad, modelos, consecuencia, formas normales, DPLL, CDCL, tablero y resolución con estrategias; en LPO, además, Herbrand, un editor de estructuras y un recuadro de unificación. Los árboles se dibujan y reproducen paso a paso, y cada problema es un enlace que lleva dentro premisas, conclusión y herramientas."
+ },
+ "julius.julius": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "a97897504259a9f861bdb5d5",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "JuLIus, cuyo nombre combina *Julia*, Lógica Informática y US (Universidad de Sevilla), sirve para escribir fórmulas, evaluarlas, transformarlas y, sobre todo, decidir si un conjunto es satisfactible o si una conclusión es consecuencia lógica de unas premisas, viendo paso a paso cómo lo hace cada algoritmo. Tiene tres piezas que comparten el mismo código: dos librerías de Julia, PropositionalLogic y FirstOrderLogic, con las estructuras de datos y los algoritmos; una aplicación web que se ejecuta en el ordenador del lector, con el Analizador, las herramientas guiadas y el Cuaderno, y que no requiere programar; y los widgets, cajas interactivas en las páginas de teoría. Los widgets sirven para explorar, la aplicación web para analizar y practicar, y las librerías para programar."
+ },
+ "lp.algoritmo_decision": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e48db1097ddf",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dado un conjunto de fórmulas $U$, un algoritmo de decisión para $U$ recibe cualquier fórmula $F \\in PROP$ y devuelve SI cuando $F \\in U$ y NO cuando $F \\notin U$. Con conjuntos concretos surgen problemas centrales: $SAT$, el conjunto de fórmulas satisfactibles (Problema SAT); $TAUT$, el de las tautologías (Problema de la Validez); y la teoría de $U$, $\\mathcal{T}(U) = \\{F \\in PROP : U \\models F\\}$ (Problema de la Consecuencia de $U$). Para $U$ finito, el Teorema de la Consecuencia reduce este último a decidir la validez de $F_1 \\wedge \\dots \\wedge F_n \\to F$ o la satisfactibilidad de $\\{F_1, \\dots, F_n, \\neg F\\}$. Las tablas de verdad deciden siempre, pero construyen siempre una cantidad exponencial de casos; no se conoce ningún algoritmo eficiente para SAT en todos los casos, aunque sí métodos que encuentran atajos en muchas fórmulas."
+ },
+ "lp.arbol_formacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "1c5c80a4a7f4",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Cada fórmula proposicional se construye paso a paso a partir de fórmulas más simples, y ese proceso se recoge en un árbol, único para cada fórmula: su árbol de formación. La raíz contiene la fórmula completa, las hojas son las variables proposicionales que aparecen en ella y cada nodo interno corresponde a la aplicación de una conectiva. Leído de abajo arriba, el árbol muestra cómo se obtiene la fórmula partiendo de sus variables; leído de arriba abajo, cómo se descompone en fórmulas más simples. Por ejemplo, el árbol de $\\neg(\\neg(p \\vee q) \\to (\\neg r \\wedge s))$ tiene las hojas $p$, $q$, $r$ y $s$."
+ },
+ "lp.clasificacion_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "5c1080922fa9",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para construir tableros, las fórmulas se clasifican por cómo se descomponen. Las $dN$ son las de la forma $\\neg\\neg F$, con una sola componente, $F$, de la misma consistencia. Las $\\alpha$ se comportan como conjunciones, $\\alpha_1 \\wedge \\alpha_2$: su satisfactibilidad equivale a la satisfactibilidad simultánea de sus componentes; son $F_1 \\wedge F_2$, $\\neg(F_1 \\vee F_2)$ (componentes $\\neg F_1$, $\\neg F_2$), $\\neg(F_1 \\to F_2)$ ($F_1$, $\\neg F_2$) y $F_1 \\leftrightarrow F_2$ ($F_1 \\to F_2$, $F_2 \\to F_1$). Las $\\beta$ se comportan como disyunciones, $\\beta_1 \\vee \\beta_2$: basta que sea satisfactible alguna componente; son $F_1 \\vee F_2$, $\\neg(F_1 \\wedge F_2)$ ($\\neg F_1$, $\\neg F_2$), $F_1 \\to F_2$ ($\\neg F_1$, $F_2$) y $\\neg(F_1 \\leftrightarrow F_2)$ ($\\neg(F_1 \\to F_2)$, $\\neg(F_2 \\to F_1)$). Las restantes, variables y negaciones de variables, $\\{p, \\neg p, q, \\neg q, \\dots\\}$, son las atómicas."
+ },
+ "lp.clausula": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e5e6de547479",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dado un conjunto de literales $\\{L_1, …, L_n\\}$, su disyunción $⋁_{i=1}^{n} L_i$ es una cláusula y su conjunción $⋀_{i=1}^{n} L_i$ es un cubo. Su satisfactibilidad y su validez se leen directamente: si $Σ$ es un conjunto de literales, $⋁ Σ ∈ TAUT$ si y solo si $Σ$ contiene un par de literales complementarios, y $⋀ Σ ∉ SAT$ si y solo si $Σ$ contiene un par de literales complementarios. Por ejemplo, la cláusula $p ∨ ¬q ∨ ¬p$ es una tautología y el cubo $p ∧ ¬p$ es una contradicción. Cláusulas y cubos son el mismo conjunto de literales leído como disyunción o como conjunción, y son los componentes de la FNC y de la FND."
+ },
+ "lp.clausula_vacia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "aa45108d8e1b08fea584d343bc6044143203",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Vista una cláusula como conjunto de literales, el caso extremo es el conjunto vacío: la cláusula vacía, que no contiene literales y se representa por $\\square$. Una valoración $v$ satisface una cláusula $\\{L_1, …, L_n\\}$ si y solo si $v(L_i) = 1$ para algún literal $L_i$; como la cláusula vacía no tiene literales, ninguna valoración la satisface, y por convenio representa una fórmula insatisfactible (una contradicción). Por eso su aparición señala la inconsistencia: en resolución, obtener $\\square$ a partir de un conjunto de cláusulas es una refutación, y en DPLL, si $\\square ∈ S$, el conjunto $S$ es insatisfactible."
+ },
+ "lp.clausulas_horn": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "b5414f6ab7c3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una cláusula de Horn contiene como máximo un literal positivo. Con ellas, la resolución unidad y la resolución por entradas, que en general no son refutacionalmente completas, sí lo son. Tienen aplicaciones en programación lógica y sistemas de inferencia, donde representan hechos y reglas y permiten una inferencia eficiente: un hecho es una cláusula como $\\{p\\}$, que se interpreta como que $p$ es cierto; una regla tiene un único literal positivo y varios negativos, como $\\{¬p, ¬q, r\\}$, equivalente a $p ∧ q → r$. De hechos y reglas se deducen nuevos hechos, como con Modus Ponens (de $p$ y $p → q$, $q$), y de reglas encadenadas, nuevas reglas (de $p → q$ y $q → r$, $p → r$)."
+ },
+ "lp.consecuencia_logica": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "9bf3b2a08c15",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula $F$ es consecuencia lógica de un conjunto de fórmulas $U$ (o se sigue lógicamente de él), y se escribe $U \\models F$, si todo modelo de $U$, es decir, toda valoración que hace verdaderas todas las fórmulas de $U$, es también modelo de $F$; equivalentemente, $modelos(U) \\subseteq modelos(F)$. Intuitivamente, en todo mundo posible en que las fórmulas de $U$ son ciertas, $F$ también lo es obligatoriamente. Por ejemplo, $\\{p \\to q,\\ q \\to r\\} \\models p \\to r$: en la tabla de verdad, todas las filas que hacen ciertas las premisas hacen cierta la conclusión. Cuando no se cumple, una valoración que hace ciertas las premisas y falsa la conclusión sirve de contraejemplo."
+ },
+ "lp.consecuencia_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "92c2d2ca6651",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los tableros semánticos resuelven el problema de la consecuencia lógica gracias a su relación con la inconsistencia: $U \\models F \\Leftrightarrow (U \\cup \\{\\neg F\\}) \\notin SAT$. La consecuencia se verifica si y solo si el tablero completo de ese conjunto es cerrado, de donde el corolario: $\\{F_1, \\dots, F_n\\} \\models F$ si y solo si $\\{F_1, \\dots, F_n, \\neg F\\}$ admite un tablero cerrado. Basta, pues, construir el tablero de las premisas junto con la negación de la conclusión. Por ejemplo, el *modus ponens*, $\\{p,\\ p \\to q\\} \\models q$, se verifica; en cambio, de $\\{p \\to q,\\ q \\to r\\}$ no se deduce $r \\to p$: el tablero de $\\{p \\to q,\\ q \\to r,\\ \\neg(r \\to p)\\}$ deja una hoja abierta, que proporciona un contraejemplo de la consecuencia."
+ },
+ "lp.consistencia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "bd1d401e2f07",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las nociones semánticas se extienden de fórmulas sueltas a conjuntos de fórmulas exigiendo que todas sean verdaderas a la vez, con la misma valoración. Una valoración $v$ es modelo de un conjunto $U$, y se escribe $v \\models U$, si $v(F)=1$ para toda $F \\in U$; esto equivale a que $v$ sea modelo de la conjunción $\\bigwedge U$ de todas sus fórmulas. En caso contrario, $v$ es contramodelo de $U$. El conjunto $U$ es consistente si tiene algún modelo, es decir, si existe un *mundo posible* en el que todas sus fórmulas son simultáneamente verdaderas, e inconsistente si no lo tiene. Por ejemplo, los modelos de $\\{p \\wedge q,\\ p \\vee q,\\ p \\to q\\}$ son las valoraciones que hacen ciertas las tres fórmulas."
+ },
+ "lp.correccion_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "fb0db59c11c4",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El tablero completo de un conjunto de fórmulas $U$ no es único, porque en cada paso puede haber varias reglas aplicables y el algoritmo no fija el orden, pero todos dan la misma información. Corrección: si un tablero completo $T$ de $U$ es cerrado, entonces $U$ es insatisfactible. Completitud: si $U$ es insatisfactible, entonces $T$ es cerrado. De ahí se sigue que $U$ admite un tablero completo abierto si y solo si es consistente, de modo que los tableros resuelven el problema de la satisfactibilidad y los relacionados. Además, cada hoja abierta $h$ proporciona un modelo $v_h$ de $U$, con $v_h(p)=1$ si $p \\in U_h$ y $v_h(p)=0$ si $\\neg p \\in U_h$; las hojas cerradas, en cambio, no proporcionan contramodelos."
+ },
+ "lp.dpll": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "efe8f6b6a5e44968ffc8c0b9eed192ae0f0ececdcd416918da7ad9f58255b4a141a776b5",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El algoritmo DPLL (Davis, Putnam, Logemann y Loveland) decide la satisfactibilidad de un conjunto de cláusulas $S$ y, además, extrae modelos. Recursivamente: si $S = ∅$, $S ∈ SAT$; si $\\square ∈ S$, $S ∉ SAT$; si hay cláusulas unitarias, se aplica la propagación de unidades, que para una unidad $L$ elimina las cláusulas que contienen $L$ (subsunción unitaria) y quita $L^c$ de las demás (resolución unidad); si no, se aplica la división, que elige un literal $L$ y devuelve $DPLL(S ∪ \\{L\\}) ∨ DPLL(S ∪ \\{L^c\\})$. En el peor caso su complejidad es exponencial, como cabe esperar al ser $SAT$ NP-completo. Frente a los tableros, requiere preprocesamiento a forma clausal, es mucho más eficiente y se limita a LP; es la base de los resolvedores SAT actuales."
+ },
+ "lp.equisatisfactibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "bc6044143203",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dos fórmulas, o conjuntos de fórmulas, $F$ y $G$ son equisatisfactibles si $F$ es satisfactible si y solo si $G$ es satisfactible. Dos fórmulas equivalentes son equisatisfactibles, pero no al revés: $p$ y $q$ son equisatisfactibles y no equivalentes. Para decidir la satisfactibilidad con DPLL o resolución basta una forma clausal equisatisfactible, lo que evita el crecimiento exponencial de la forma clausal equivalente. La transformación de Tseitin lo aprovecha: introduce una variable nueva $x_G$ por cada subfórmula $G$ que no es un literal, con las cláusulas de $x_G ↔ G$, y añade la cláusula unitaria $x_F$. El resultado tiene tamaño lineal en el de $F$, y sus modelos se corresponden uno a uno con los de $F$."
+ },
+ "lp.equivalencia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "d4221f569ca8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dos fórmulas $F, G ∈ PROP$ son equivalentes, $F ≡ G$, si y solo si $v(F) = v(G)$ para toda valoración $v$. El Lema de Equivalencia da tres caracterizaciones más de la misma relación: $modelos(F) = modelos(G)$; $F \\models G$ y $G \\models F$; y $F ↔ G ∈ TAUT$. Esta última permite comprobar una equivalencia viendo que el bicondicional es una tautología, por ejemplo con una tabla de verdad. Las equivalencias son la base de la transformación de fórmulas: permiten pasar de una fórmula a otra equivalente que sea más sencilla de analizar y resolver así de forma más eficiente los problemas de satisfactibilidad y validez."
+ },
+ "lp.estrategias_resolucion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "b5414f6ab7c3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para reducir la explosión combinatoria de la resolución se restringe qué cláusulas se resuelven. Son refutacionalmente completas (si el conjunto es insatisfactible, obtienen $\\square$) la resolución positiva, en la que una de las dos cláusulas tiene solo literales positivos; la negativa, en la que una tiene solo literales negativos; y la lineal, en la que cada cláusula de la deducción $C_1, …, C_n$ cumple $C_{i+1} ∈ Res(C_i, S ∪ \\{C_1, …, C_{i-1}\\})$. La lineal no es un filtro de la saturación sino una búsqueda con vuelta atrás, costosa en la práctica. No son completas la resolución unidad, en la que una cláusula es unitaria, ni la resolución por entradas, en la que una cláusula pertenece al conjunto original, salvo que se usen solo cláusulas de Horn."
+ },
+ "lp.fnc_fnd": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e24478862baf",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula está en Forma Normal Conjuntiva (FNC) si es una conjunción de cláusulas, $F = ⋀_{i=1}^{n}(⋁_{j=1}^{m_i} L_{i,j})$, y en Forma Normal Disyuntiva (FND) si es una disyunción de cubos, $F = ⋁_{i=1}^{n}(⋀_{j=1}^{m_i} L_{i,j})$. Toda $F ∈ PROP$ tiene una FNC y una FND equivalentes: se calcula su forma normal negativa y se aplica $A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)$ para la FNC o $A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)$ para la FND. Con ellas se deciden los problemas básicos: $F ∈ SAT$ si algún cubo de su FND no tiene pares complementarios, y $F ∈ TAUT$ si todas las cláusulas de su FNC tienen alguno. Por ejemplo, una FNC de $(¬p ∧ q) → (q ∨ r) → p$ es $(¬q ∨ p) ∧ (¬q ∨ ¬r ∨ p)$."
+ },
+ "lp.fnn": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e24478862baf",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los cuatro primeros pasos para normalizar una fórmula $F ∈ PROP$ conducen a su Forma Normal Negativa (FNN o NNF): eliminar las equivalencias con $A ↔ B ≡ (A → B) ∧ (B → A)$, eliminar las implicaciones con $A → B ≡ ¬A ∨ B$, interiorizar las negaciones con las leyes de De Morgan, $¬(A ∨ B) ≡ ¬A ∧ ¬B$ y $¬(A ∧ B) ≡ ¬A ∨ ¬B$, y quitar las dobles negaciones con $¬¬A ≡ A$. Cada paso aplica una equivalencia, así que el resultado es equivalente a $F$, ya sin $→$ ni $↔$. La FNN es el germen de las otras formas normales: de ella se obtiene una FNC o una FND según la ley distributiva que se aplique a continuación."
+ },
+ "lp.forma_clausal": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "aa45108d8e1b08fea584d343bc6044143203",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una cláusula $L_1 ∨ … ∨ L_n$ se representa como el conjunto $\\{L_1, …, L_n\\}$, y una forma clausal de $F ∈ PROP$, $FC(F)$ o $CF(F)$, es un conjunto de cláusulas $\\{C_1, …, C_n\\}$ equivalente a $F$: $v \\models F ⇔ v \\models \\{C_1, …, C_n\\}$. Existe siempre, pues basta tomar las cláusulas de una FNC de $F$; como el orden no importa, se representa como conjunto y no como conjunción. Para un conjunto de fórmulas, $FC(Σ) = ⋃_{F ∈ Σ} FC(F)$, de modo que el cálculo de modelos de $Σ$ se reduce al de un conjunto de cláusulas. Por ejemplo, para $U = \\{p → q,\\ (p ∨ ¬q) ∧ (r → ¬p),\\ p ∧ ¬r\\}$ una forma clausal es $\\{¬p ∨ q,\\ p ∨ ¬q,\\ ¬r ∨ ¬p,\\ p,\\ ¬r\\}$."
+ },
+ "lp.formalizacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "fbd2803d38a3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Formalizar en lógica proposicional es traducir información en lenguaje natural a fórmulas para poder verificar las deducciones que se hacen con ella. El primer paso es elegir las afirmaciones atómicas (unidades que no se pueden descomponer y que tienen un valor de verdad) y asignarles variables proposicionales; después se combinan con las conectivas. Así, con $p$: «los verdaderos amigos tienen todo en común», $q$: «puedes ser más rico que tu compañero» y $r$: «dices que sois verdaderos amigos», una afirmación de Platón queda como $p \\to (r \\to \\neg q)$. Un razonamiento completo se traduce en un conjunto de premisas y una conclusión, que el lenguaje natural suele señalar con expresiones como «por tanto». La elección tiene cierta subjetividad y el lenguaje natural no sigue un patrón fijo, lo que dificulta automatizar esta tarea."
+ },
+ "lp.formula": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "2f76cec4bd4d",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El conjunto de las fórmulas proposicionales, $PROP$, es el menor conjunto de expresiones sobre el alfabeto proposicional que contiene las variables ($VP \\subseteq PROP$) y es cerrado bajo las conectivas: si $F \\in PROP$, entonces $\\neg F \\in PROP$, y si $F, G \\in PROP$, entonces $(F \\wedge G)$, $(F \\vee G)$, $(F \\to G)$ y $(F \\leftrightarrow G)$ pertenecen a $PROP$. Es una definición constructiva y recursiva: partiendo de las fórmulas más pequeñas, las variables, se obtienen fórmulas mayores aplicando una conectiva a una o dos fórmulas ya construidas, según su aridad. Las conectivas binarias encierran el resultado entre paréntesis; la negación, no. Así, $(p \\to q) \\vee (\\neg q \\wedge r)$ es una fórmula bien formada, mientras que $p \\neg \\wedge q$ no lo es."
+ },
+ "lp.induccion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "290ec0bd0752",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para probar que toda fórmula proposicional cumple una propiedad $\\Psi$ basta comprobar dos cosas. Caso base: $\\Psi$ se verifica para todas las variables de $VP$. Paso inductivo: si $F$ verifica $\\Psi$, también la verifica $\\neg F$, y si $F$ y $G$ la verifican, también $(F \\wedge G)$, $(F \\vee G)$, $(F \\to G)$ y $(F \\leftrightarrow G)$. Entonces $\\forall F \\in PROP\\ (\\Psi(F))$. El principio aprovecha la definición recursiva de $PROP$, igual que la inducción en $\\mathbb{N}$ aprovecha que todo natural se obtiene de $0$ aplicando la operación sucesor $s(\\cdot)$: allí, si $\\Psi(0)$ y $\\forall n\\ (\\Psi(n) \\to \\Psi(s(n)))$, entonces $\\forall n\\ (\\Psi(n))$. El mismo esquema sirve para definir funciones recursivas sobre fórmulas, como la que obtiene sus variables."
+ },
+ "lp.leyes_algebra": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "d4221f569ca8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las reglas del álgebra proposicional son las equivalencias de las que se deducen las demás: conmutativa, asociativa, distributivas, $A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)$ y $A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C)$; doble negación, $¬¬A ≡ A$; De Morgan, $¬(A ∨ B) ≡ ¬A ∧ ¬B$ y $¬(A ∧ B) ≡ ¬A ∨ ¬B$; idempotencia, $A ∧ A ≡ A$; absorción, $A ∨ (A ∧ B) ≡ A$; de tautología (si $A ∈ TAUT$, $A ∨ B ≡ A$ y $A ∧ B ≡ B$) y de inconsistencia (si $A ∈ INSAT$, $A ∨ B ≡ B$ y $A ∧ B ≡ A$); implicación, $A → B ≡ ¬A ∨ B$, y doble implicación, $A ↔ B ≡ (A → B) ∧ (B → A)$. Con la sustitución, dan un método de transformación por equivalencias."
+ },
+ "lp.literal": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e5e6de547479",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula $F ∈ PROP$ es un literal si es una variable proposicional o la negación de una variable proposicional; el conjunto de literales es $Lit = VP ∪ \\{¬p :\\ p ∈ VP\\}$. Dos literales son complementarios si uno es la negación del otro, y $L^c$ denota el complementario de $L$: por ejemplo, $p^c = ¬p$ y $(¬p)^c = p$. Con literales se construyen las fórmulas *sencillas*, cláusulas y cubos, cuya satisfactibilidad y validez dependen directamente de que contengan o no un par de literales complementarios. En la librería del libro, un literal es una variable con su signo: Literal(p, true) representa $p$ y Literal(p, false) representa $¬p$."
+ },
+ "lp.logica_proposicional": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "2f76cec4bd4d",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "En la Lógica Proposicional (LP, o PL por *Propositional Logic*) las expresiones se construyen con un alfabeto de tres tipos de símbolos: un conjunto infinito numerable $VP$ de variables proposicionales ($p$, $q$, $r$, $s$, …, $p_1$, $p_2$, …), que representan afirmaciones atómicas, verdaderas o falsas y no descomponibles; las conectivas $\\neg$ (negación, unaria), $\\vee$ (disyunción), $\\wedge$ (conjunción), $\\to$ (implicación) y $\\leftrightarrow$ (doble implicación), binarias, que construyen expresiones complejas a partir de otras más simples; y los paréntesis $($ y $)$ como símbolos auxiliares para agrupar según el orden de aplicación. No toda combinación de símbolos es correcta: solo lo son las fórmulas bien formadas. Por ejemplo, $(p \\to q) \\vee (\\neg q \\wedge r)$ es una fórmula, mientras que $p \\neg \\wedge q$ no lo es."
+ },
+ "lp.modelo": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f18eae156a2e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una valoración $v$ es modelo de una fórmula $F$ (o $F$ es válida en $v$) cuando $v(F)=1$, y se escribe $v \\models F$; si $v(F)=0$, $v$ es un contramodelo de $F$, y se escribe $v \\not\\models F$. Así, cada fórmula divide las valoraciones en las que la hacen verdadera y las que la hacen falsa. Por ejemplo, para $p \\to q$, la valoración $v_1=\\{p=0,\\ q=1\\}$ es un modelo, porque $v_1(p \\to q)=1$, mientras que $v_2=\\{p=1,\\ q=0\\}$ es un contramodelo, porque $v_2(p \\to q)=0$. Calcular todos los modelos y contramodelos recorriendo todas las valoraciones posibles es sencillo, pero el tiempo de cálculo crece mucho cuando la fórmula tiene muchas variables."
+ },
+ "lp.problema_sat": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f18eae156a2e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El Problema SAT pregunta si una fórmula es satisfactible. Con tablas de verdad la respuesta es inmediata, pero una fórmula con $n$ variables genera $2^n$ casos, así que el método se vuelve impracticable cuando hay muchas variables, algo habitual en los problemas reales. SAT es un problema NP: sus soluciones se comprueban con rapidez (basta evaluar la fórmula en una valoración), pero no se conoce ninguna forma rápida de encontrarlas, y los métodos conocidos son intratables para tamaños grandes. Además es NP-completo, es decir, está entre los más complejos de los problemas NP: una solución eficiente para él daría una solución para todos ellos. No se sabe si existe un algoritmo de tiempo polinomial (clase P) que lo resuelva: es la pregunta abierta P $\\stackrel{?}{=}$ NP, y la impresión general de los expertos es que P $\\subsetneq$ NP. Los algoritmos para SAT pueden mejorar muchos casos, pero no todos."
+ },
+ "lp.refutacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "addca8bb2a02a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Cuando una cláusula $C$ se obtiene de un conjunto $S$ por aplicación sucesiva de la regla de resolución, se escribe $S ⊢_r C$ (deducción por resolución); el caso particular $S ⊢_r \\square$, deducir la cláusula vacía, es una refutación. La deducción por resolución es correcta ($S ⊢_r C ⇒ S \\models C$), no es completa (por ejemplo, $\\{p\\} \\models \\{p, q\\}$ pero $\\{p\\} ⊬_r \\{p, q\\}$) y es refutacionalmente completa: $S ⊢_r \\square ⇔ S \\models \\square$, es decir, $S$ es insatisfactible exactamente cuando se refuta. Como la consecuencia lógica se reduce a la satisfactibilidad, esto basta: para comprobar $S \\models s$ se refuta $S ∪ \\{¬s\\}$."
+ },
+ "lp.reglas_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "3424a137761a",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las reglas de reducción de los tableros reducen la consistencia de un conjunto de fórmulas $U$ a la de conjuntos con fórmulas más sencillas. Regla $dN$: si $F = \\neg\\neg G \\in U$, entonces $U \\in SAT \\Leftrightarrow (U - \\{F\\}) \\cup \\{G\\} \\in SAT$, y se denota $dN(U,F)$. Regla $\\alpha$: si $F \\in U$ es de tipo $\\alpha$ con componentes $\\alpha_1$ y $\\alpha_2$, $U \\in SAT \\Leftrightarrow (U - \\{F\\}) \\cup \\{\\alpha_1, \\alpha_2\\} \\in SAT$, denotada $\\alpha(U,F)$. Regla $\\beta$: si $F$ es de tipo $\\beta$, $U \\in SAT$ si y solo si $\\beta_1(U,F) = (U - \\{F\\}) \\cup \\{\\beta_1\\}$ o $\\beta_2(U,F) = (U - \\{F\\}) \\cup \\{\\beta_2\\}$ es satisfactible. Las dos primeras producen un solo conjunto; la regla $\\beta$ abre dos. Aplicándolas sucesivamente hasta llegar a conjuntos de atómicas se obtiene el algoritmo de tableros semánticos."
+ },
+ "lp.resolucion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "addca8bb2a02a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Si $C_1 = \\{L_1, …, L_n, L\\}$ y $C_2 = \\{M_1, …, M_k, L^c\\}$ contienen un par de literales complementarios, su resolvente respecto de $L$ es $res_L(C_1, C_2) = \\{L_1, …, L_n, M_1, …, M_k\\}$, y $Res(C_1, C_2)$ es el conjunto de las resolventes respecto de todos los pares complementarios. Por ejemplo, con $C_1 = \\{p, q, ¬r\\}$ y $C_2 = \\{¬p, r, s\\}$, $Res(C_1, C_2) = \\{\\{q, ¬r, r, s\\}, \\{p, ¬p, q, s\\}\\}$. La regla generaliza Modus Ponens, Modus Tollens y Encadenamiento, que en forma clausal cancelan un literal con su complementario y conservan los restantes. Es correcta: si $C ∈ Res(C_1, C_2)$, entonces $\\{C_1, C_2\\} \\models C$."
+ },
+ "lp.satisfactibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f18eae156a2e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula $F$ es satisfactible (o consistente) si existe alguna valoración que es modelo de $F$, es decir, si hay algún *mundo posible* en el que es verdadera. En caso contrario es insatisfactible (o inconsistente), y se denota por $\\perp$. En la tabla de verdad, $F$ es satisfactible si alguna fila le da el valor $1$, e insatisfactible si todas le dan $0$. Por ejemplo, $p \\to q$ es satisfactible, ya que $\\{p=0,\\ q=1\\}$ la hace verdadera, mientras que $p \\wedge \\neg p$ es insatisfactible. Toda tautología es satisfactible, y $F$ es tautología si y solo si $\\neg F$ es insatisfactible, porque para cualquier valoración $v(F)=1 \\Leftrightarrow v(\\neg F)=0$."
+ },
+ "lp.saturacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "a0cf33f5d3f3",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Decidir si un conjunto finito de cláusulas $S$ es satisfactible puede hacerse añadiendo repetidamente todas las resolventes: partiendo de $S' = S$, se calcula $S'' = S' ∪ ⋃_{C_1, C_2 ∈ S'} Res(C_1, C_2)$ mientras $\\square ∉ S''$ y $S' ≠ S''$. Si aparece la cláusula vacía, $S ∉ SAT$; si se llega a un conjunto que ya no crece, $S ∈ SAT$. La completitud refutacional de la resolución garantiza la decisión, pero en el peor caso se generan exponencialmente muchas cláusulas. Se mejora evitando las cláusulas redundantes, aquellas $C$ con $S ∈ SAT ⟺ S − \\{C\\} ∈ SAT$, como las tautologías, y las subsumidas: $C$ subsume a $C'$ si $C ⊆ C'$, y entonces $C'$ es redundante."
+ },
+ "lp.subformula": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "1c5c80a4a7f4",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las subfórmulas de una fórmula $F$ son las distintas fórmulas que aparecen en los nodos de su árbol de formación, el árbol que refleja cómo se construye $F$ paso a paso: la propia $F$ en la raíz, las variables proposicionales en las hojas y, entre ellas, las fórmulas intermedias que surgen al aplicar cada conectiva. Por ejemplo, entre las subfórmulas de $\\neg(\\neg(p \\vee q) \\to (\\neg r \\wedge s))$ están $p$, $q$, $r$, $s$, $p \\vee q$, $\\neg(p \\vee q)$, $\\neg r$, $\\neg r \\wedge s$ y $\\neg(p \\vee q) \\to (\\neg r \\wedge s)$, además de la fórmula completa."
+ },
+ "lp.sustitucion_equivalentes": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "d4221f569ca8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dadas $A, A', B ∈ PROP$, la sustitución de $A$ por $A'$ en $B$, denotada $B_{\\{A/A'\\}}$, es la fórmula que resulta de cambiar toda aparición de $A$ en $B$ por $A'$. El teorema de sustitución afirma que, si $A ≡ A'$, entonces $B_{\\{A/A'\\}} ≡ B$: reemplazar una subfórmula por otra equivalente da una fórmula equivalente. Esto permite encadenar las leyes del álgebra proposicional en un método de transformación por equivalencias, por ejemplo $B ∨ (A ∧ (A → B)) ≡ B ∨ (A ∧ (¬A ∨ B)) ≡ B ∨ (A ∧ ¬A) ∨ (A ∧ B) ≡ B ∨ (A ∧ B) ≡ B$, y diseñar procedimientos que llevan una fórmula a otra equivalente más fácil de analizar."
+ },
+ "lp.tabla_verdad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "9e7c359660de",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Cada fila de una tabla de verdad presenta una posible valoración de las variables proposicionales que intervienen en una fórmula, junto con el valor de verdad que toma la fórmula en ella; pueden añadirse columnas intermedias con las subfórmulas, calculadas con las funciones de verdad de las conectivas, que recogen los mismos cálculos que el árbol de formación. La tabla contiene toda la información semántica de la fórmula: su interpretación bajo todas las valoraciones posibles. Por eso permite decidir si es satisfactible (alguna fila con $1$), insatisfactible (todas con $0$) o tautología (todas con $1$). Su inconveniente es el tamaño: con $n$ variables distintas, la tabla tiene $2^n$ filas, de modo que crece exponencialmente con el número de variables."
+ },
+ "lp.tablero": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "fb0db59c11c4",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Un tablero para $U = \\{F_1, \\dots, F_n\\}$ es un árbol cuyos nodos contienen conjuntos de fórmulas. La raíz contiene $U$ y, mientras quedan hojas sin marcar, se toma una, con contenido $U_h$: si contiene una fórmula y su negación, se marca cerrada (╳); si solo tiene atómicas sin contradicción, abierta (◯); si no, se le añade un hijo con $dN(U_h,F)$ o $\\alpha(U_h,F)$, o dos hijos con $\\beta_1(U_h,F)$ y $\\beta_2(U_h,F)$. El proceso siempre termina, porque las fórmulas se van acortando, aunque en el peor caso los pasos pueden ser exponenciales. Un tablero completo, sin hojas por marcar, es cerrado si todas sus hojas lo son y abierto si alguna es abierta. Cada hoja abierta da un modelo de $U$: $v_h(p)=1$ si $p \\in U_h$, $v_h(p)=0$ si $\\neg p \\in U_h$, y cualquier valor en otro caso."
+ },
+ "lp.tautologia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f18eae156a2e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula $F$ es una tautología (o es lógicamente válida) cuando toda valoración posible es modelo de ella: es cierta en cualquier mundo posible. Se escribe $\\models F$, sin indicar valoración porque no depende de ella, y las tautologías se notan por $\\top$. En la tabla de verdad, todas las filas dan a $F$ el valor $1$. Por ejemplo, $p \\vee \\neg p$ es tautología, mientras que $p \\to q$ es satisfactible pero no tautología, pues $\\{p=1,\\ q=0\\}$ la hace falsa. Dos relaciones la conectan con la satisfactibilidad: toda tautología es satisfactible, y $F$ es tautología si y solo si $\\neg F$ es insatisfactible, ya que $v(F)=1 \\Leftrightarrow v(\\neg F)=0$ para cualquier valoración $v$."
+ },
+ "lp.teorema_consecuencia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "9bf3b2a08c15",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para $U = \\{F_1, \\dots, F_n\\}$ finito y $F \\in PROP$, el Teorema de la Consecuencia afirma que son equivalentes: $U \\models F$; $(F_1 \\wedge \\dots \\wedge F_n) \\to F$ es una tautología; y $\\{F_1, \\dots, F_n, \\neg F\\}$ es inconsistente. La segunda forma recoge la intuición de que la consecuencia es una implicación siempre cierta: cuando las premisas son ciertas, la conclusión también. La tercera es la *reducción al absurdo*: se supone lo contrario de lo que se quiere probar, $\\neg F$, y si no puede convivir con las hipótesis, $F$ es necesariamente cierta. Así, el problema de la consecuencia se reduce a decidir si una fórmula es tautología o si un conjunto es consistente, y cualquier método para estos problemas sirve para la inferencia. El resultado vale también en la lógica de primer orden."
+ },
+ "lp.valor_verdad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "10b4141fcb94",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Fijada una valoración $v$, sus valores se extienden de forma única a cualquier fórmula proposicional; el valor obtenido para $F$ es su valor de verdad respecto de $v$, y se denota $v(F)$. La extensión aplica recursivamente las funciones de verdad de las conectivas, $H: \\{0,1\\}^n \\to \\{0,1\\}$: por ejemplo, $v((F \\wedge G)) = H_{\\wedge}(v(F), v(G))$, donde $H_{\\wedge}$ vale $1$ solo si ambos argumentos son $1$, $H_{\\vee}$ vale $0$ solo si ambos son $0$, $H_{\\to}(i,j)$ vale $0$ solo si $i=1$ y $j=0$, $H_{\\leftrightarrow}$ vale $1$ si $i=j$, y $H_{\\neg}$ invierte el valor. En la práctica, los valores suben por el árbol de formación desde las hojas hasta la raíz. Con $v(p)=v(q)=1$ y $v(r)=v(s)=0$, la fórmula $\\neg(\\neg(p \\vee q) \\vee (\\neg r \\vee s))$ toma el valor $0$."
+ },
+ "lp.valoracion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "10b4141fcb94",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una valoración (o asignación) fija el *contexto del mundo*: decide qué afirmaciones atómicas son ciertas y cuáles no. Formalmente es una función $v: VP \\to \\{0,1\\}$ que asigna a cada variable proposicional un valor de verdad, $1$ (verdad) o $0$ (mentira); en la lógica proposicional solo se admiten esos dos valores. Como el conjunto $VP$ de variables es infinito, en la práctica solo se indican los valores de las variables que intervienen en las fórmulas que se manejan, por ejemplo $v = \\{p=1,\\ q=1,\\ r=0,\\ s=0\\}$. La valoración es el paso previo para evaluar fórmulas compuestas: para saber si $p \\to q$ («si llueve, llevo paraguas») es verdadera en una situación, hay que conocer antes los valores de $p$ y de $q$."
+ },
+ "lpo.arbol_formacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "7d5991d99373",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los términos y las fórmulas de primer orden tienen una definición recursiva, y esa construcción se plasma en un árbol, esencialmente único salvo orden, cuya raíz es el término o la fórmula completa y cuyas hojas son los constructores básicos que participan en ella. En los términos, las hojas son variables y constantes, y los nodos internos, aplicaciones de funciones; en las fórmulas, las hojas son fórmulas atómicas, y los nodos internos, aplicaciones de conectivas y cuantificadores. Toda fórmula que aparece en algún nodo del árbol, interno u hoja, es una *subfórmula* de la original. Por ejemplo, el árbol de $∀x\\, (R(x) → (L(x, \\boldsymbol{Cesar}) ∨ O(x, \\boldsymbol{Cesar})))$ tiene la fórmula completa en la raíz y los átomos $R(x)$, $L(x, \\boldsymbol{Cesar})$ y $O(x, \\boldsymbol{Cesar})$ en las hojas."
+ },
+ "lpo.clasificacion_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "7ed1806c2b0b",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las clases de LP siguen valiendo en LPO: $dN$ ($¬¬F$, con componente $F$), $α$ (fórmulas que se comportan como conjunciones) y $β$ (como disyunciones). Se añaden dos clases para los cuantificadores. Las fórmulas $δ$ se comportan como existenciales: $∃x\\, G(x)$, con componente $G(x/a)$, y $¬∀x\\, G(x)$, con componente $¬G(x/a)$, donde $a$ es un símbolo de constante nuevo que amplía el lenguaje; como solo se asegura que existe un objeto así, se aplican una sola vez. Las fórmulas $γ$ se comportan como universales: $∀x\\, G(x)$, con componentes $G(x/t)$, y $¬∃x\\, G(x)$, con $¬G(x/t)$, para cada término cerrado $t$. Una sola fórmula $γ$ puede dar lugar a una cantidad no determinada de componentes, incluso infinita, así que en la práctica se elige el término que mejor guía el tablero."
+ },
+ "lpo.compacidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "44e20bc08ed425a011c15f5e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "La extensión de Herbrand $EH(Σ)$ de un conjunto de fórmulas abiertas puede ser infinita, pero una inconsistencia nunca necesita infinitas fórmulas: si $EH(Σ)$ es inconsistente, existe un subconjunto finito de $EH(Σ)$ que es inconsistente (de hecho, es un *si y solo si*). Esto permite buscar la inconsistencia de forma incremental, generando instancias cerradas y comprobando la consistencia proposicional de cada subconjunto, idea del procedimiento de Gilmore. Por ejemplo, para $Σ = \\{P(x) → P(f(f(x))),\\ ¬P(f(f(f(x)))),\\ P(f(a))\\}$, con $p_i = P(f^i(a))$, basta el subconjunto finito $\\{p_1,\\ ¬p_3,\\ p_1 → p_3\\}$."
+ },
+ "lpo.completitud_semidecidibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "4dafdc0cf8c8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "El teorema de completitud de Gödel afirma que $Γ \\models φ$ si y solo si existe una demostración, por ejemplo una refutación por resolución de $Γ ∪ \\{¬φ\\}$: tableros y resolución son correctos y completos para la refutación. Por tanto, hay un procedimiento que termina y responde «sí» siempre que $Γ \\models φ$, aunque puede no terminar cuando $Γ \\not\\models φ$. Church y Turing demostraron que ningún algoritmo decide siempre la validez, la satisfactibilidad o la consecuencia lógica en LPO. Juntando ambos resultados, la validez, la consecuencia y la insatisfactibilidad son semidecidibles, y la satisfactibilidad no es ni siquiera semidecidible. Por eso los métodos responden «sí», «no» o «no se sabe». Hay fragmentos decidibles: la LP, la lógica predicativa y la lógica monádica."
+ },
+ "lpo.correccion_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "b038ba6a59e2",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para un conjunto $U$ de fórmulas cerradas, el teorema de corrección y completitud de los tableros de LPO tiene dos partes. Corrección: si $U$ admite un tablero completo y cerrado, entonces $U$ es inconsistente. Completitud: si $U$ es inconsistente, entonces admite un tablero completo y cerrado. Aunque un mismo conjunto puede tener varios tableros distintos, según el orden en que se apliquen las reglas y las fórmulas que se elijan, todos son igualmente informativos. Sin embargo, el algoritmo de construcción no siempre para, porque en LPO los tableros pueden ser infinitos, lo que concuerda con que el problema de la satisfactibilidad en LPO no es decidible: no existe un algoritmo que decida en tiempo finito, para cualquier fórmula, si es satisfactible o no."
+ },
+ "lpo.equivalencia": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "da39a3ee5e6bdfff6d01818eae5d2413818c2b9e3952f0f0",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "La equivalencia $F ≡ G$ entre fórmulas de primer orden solo tiene sentido si ambas son del mismo lenguaje, para poder comparar sus modelos o escribir $F ↔ G$ como fórmula de algún lenguaje. Las operaciones prenex conservan la equivalencia, de modo que toda fórmula tiene una forma prenex $H$ con $F ≡ H$; por ejemplo, $¬Qx\\,F(x) ≡ \\bar{Q}x\\,¬F(x)$. En cambio, la forma de Skolem $F'$ de $F$ no es, en general, equivalente a $F$, sino solo equiconsistente: $F$ tiene un modelo si y solo si lo tiene $F'$, que además usa un lenguaje más amplio. Así, $∃x∀y\\,(A(x) ∧ B(y))$ y $∀y\\,(A(a) ∧ B(y))$ son equiconsistentes pero no equivalentes."
+ },
+ "lpo.extension_herbrand": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "44e20bc08ed425a011c15f5e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los términos cerrados de un lenguaje representan los objetos que este puede nombrar con sus símbolos, y pueden ser infinitos en cuanto hay una constante y un símbolo de función. Dado un conjunto $Σ$ de fórmulas abiertas en un lenguaje $L$, su extensión de Herbrand es $EH(Σ) = \\{F(t_1, …, t_n) :\\ F ∈ Σ,\\ t_i \\text{ término cerrado de } L\\}$, todas las fórmulas cerradas que se obtienen sustituyendo de todas las formas posibles las variables por términos cerrados. Por ejemplo, con $Σ = \\{P(x),\\ ¬Q(f(x)),\\ P(f(x)) → Q(x)\\}$ y $L = \\{a, f, P, Q\\}$, los términos cerrados son $\\{a, f(a), f(f(a)), …\\}$ y $EH(Σ)$ contiene, entre otras, $P(a)$, $¬Q(f(a))$ y $P(f(a)) → Q(a)$."
+ },
+ "lpo.forma_clausal": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "2b9e3952f0f0",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una forma clausal de una fórmula $F$ de un lenguaje $L$ es un conjunto de cláusulas $S$ equiconsistente con $F$: $F$ tiene un modelo si y solo si lo tiene $S$, que puede usar símbolos nuevos introducidos por la forma de Skolem. Las cláusulas son disyunciones de literales (atómicas o negaciones de atómicas), fórmulas abiertas identificadas con conjuntos de literales, y $\\square$ es la cláusula vacía. Siempre existe: se calcula una forma prenex del cierre universal de $F$, después una forma de Skolem expresada como fórmula abierta, y una FNC de esta, cuyas disyunciones son las cláusulas. Por ejemplo, para $∀x\\,(∀y\\,H(x,y) → ∃z\\,∀u\\,(u ≠ z → P(z,u)))$ se obtiene $\\{\\{¬H(x, f_1(x)),\\ u = f_2(x),\\ P(f_2(x), u)\\}\\}$. La de un conjunto de fórmulas es la unión de las de cada una."
+ },
+ "lpo.forma_prenex": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "dfff6d01818e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula está en forma prenex si todos sus cuantificadores están en cabeza, $Q_1x_1\\,Q_2x_2 … Q_nx_n\\,G(x_1, …, x_n)$, con $Q_i ∈ \\{∃, ∀\\}$ y $G$ abierta; si además $F ≡ H$, $H$ es una forma normal prenexa de $F$. Toda fórmula tiene una, que se obtiene con las operaciones prenex, que conservan la equivalencia: cambiar variables ligadas (P1), interiorizar negaciones con $¬Qx\\,F(x) ≡ \\bar{Q}x\\,¬F(x)$ (P2) y extraer cuantificadores de disyunciones, conjunciones y consecuentes (P3, P4, P6) o de antecedentes cambiando el cuantificador (P5), siempre que $x ∉ VL(G)$. El método sustituye $↔$, renombra, interioriza negaciones y extrae. No es única: se prefiere la que deja los existenciales más externos, porque simplifica la forma de Skolem."
+ },
+ "lpo.forma_skolem": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "ae5d2413818c",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Partiendo de una fórmula cerrada en forma prenex, la forma de Skolem elimina los cuantificadores existenciales: cada $∃x\\,F(x)$ sin universales delante se sustituye por $F(c)$, con una constante de Skolem $c$ nueva, y cada $∀x_1 … ∀x_n\\,∃y\\,F(x_1, …, x_n, y)$ por $∀x_1 … ∀x_n\\,F(x_1, …, x_n, g(x_1, …, x_n))$, con una función de Skolem $g$ nueva de aridad $n$. El resultado solo tiene universales y se identifica con una fórmula abierta. No es, en general, equivalente a la original, pero sí equiconsistente. Conviene sacar antes los existenciales: de $∃x∀y\\,(A(x) ∧ B(y))$ sale $A(a) ∧ B(y)$, y de $∀y∃x\\,(A(x) ∧ B(y))$, $A(f(y)) ∧ B(y)$, con un universo de Herbrand infinito."
+ },
+ "lpo.formalizacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "e328a0fb40b2",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Formalizar en LPO es elegir predicados, y si hace falta constantes, que representen las propiedades, relaciones y objetos de un enunciado, y traducir cada afirmación a una fórmula con cuantificadores; un razonamiento queda entonces como un problema de consecuencia lógica. Frente a la LP se gana capacidad de representación, pero hay que decidir qué elementos del lenguaje representan mejor el problema. Por ejemplo, con $P(x)$: «$x$ es una planta», $F(x)$: «$x$ tiene flores» y $H(x)$: «$x$ es un helecho», el razonamiento «Todas las plantas tienen flores; los helechos no tienen flores; por tanto, los helechos no son plantas» queda $\\{∀x\\, (P(x) → F(x)), ∀x\\, (H(x) → ¬F(x))\\} \\models ∀x\\, (H(x) → ¬P(x))$. Las relaciones se expresan con predicados de mayor aridad, como la simetría, $∀x∀y\\, (R(x,y) → R(y,x))$, y la igualdad permite decir, por ejemplo, que por dos puntos distintos pasa una sola recta."
+ },
+ "lpo.formula": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "a6f27de80ceb",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Las fórmulas de primer orden expresan afirmaciones sobre los objetos del mundo y pueden evaluarse como verdaderas o falsas. Las más sencillas son los átomos: si $p$ es un símbolo de predicado de aridad $n$ y $t_1, …, t_n$ son términos, $p(t_1, …, t_n)$ es una fórmula atómica. Si $F$ y $G$ son fórmulas, también lo son $¬F$, $(F ∧ G)$, $(F ∨ G)$, $(F → G)$ y $(F ↔ G)$, y si $x$ es una variable, $∃x\\, F$ y $∀x\\, F$. Con los predicados binarios se usa a veces notación infija, como $x < \\boldsymbol{0}$. Para ahorrar paréntesis se omiten los más externos, las conectivas siguen la prioridad $¬, ∧, ∨, →, ↔$ y los cuantificadores tienen prioridad sobre las conectivas. Son fórmulas de $L_A$, por ejemplo, $∀x ∃y\\, (x < y)$ y $∀x\\, (Par(x) → ((0 < x) ∧ (1 < x)))$."
+ },
+ "lpo.formula_cerrada": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "07a228a0fab8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una fórmula es cerrada si no contiene variables libres, es decir, si todas las ocurrencias de todas sus variables son ligadas, como $∀x\\, (x < \\boldsymbol{1} ∨ x = \\boldsymbol{0})$ u $O(Cesar, Marco)$; no lo es $∀x\\, L(x, Cesar) ∨ O(Cesar, x)$, donde la segunda $x$ es libre. Una fórmula es abierta si no contiene cuantificadores, y entonces todas sus variables son libres, como $P(x) ↔ ¬IA(f(x), Marco)$. Los dos conceptos no son opuestos: una fórmula sin cuantificadores ni variables, como $(\\boldsymbol{0} < \\boldsymbol{1}) → (s(\\boldsymbol{0}) < s(\\boldsymbol{1}))$, es abierta y cerrada a la vez. En los términos, que no tienen cuantificadores, toda variable es libre, y un término es cerrado si no contiene ninguna variable, como $s(\\boldsymbol{1})$ o $\\boldsymbol{0} + \\boldsymbol{1}$."
+ },
+ "lpo.igualdad_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "c30082bbb572",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "En los lenguajes con igualdad, la interpretación de $=$ está prefijada, y los tableros necesitan tener en cuenta sus propiedades. Se recogen en dos axiomas: identidad, $∀x\\, (x = x)$, y sustitución, $∀x_1 … ∀x_n\\, (x_1 = t_1 ∧ … ∧ x_n = t_n → (P(x_1, …, x_n) ↔ P(t_1, …, t_n)))$; la simetría y la transitividad se deducen de ellos. Como son fórmulas $γ$, se usan con términos cerrados en forma de dos reglas: $I_1$ permite añadir a cualquier rama $t = t$ para cada término cerrado $t$, e $I_2$, si la rama contiene $P(t_1, …, t, …, t_n)$ y $t = s$ (o $s = t$), permite añadir $P(t_1, …, s, …, t_n)$. Así se cierran las ramas que llegan a $t ≠ t$. Los demostradores usan en su lugar el cierre por congruencia, que agrupa en clases los términos iguales y da el mismo resultado."
+ },
+ "lpo.indecidibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "5066ccd64b7a",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "En LP la consistencia, la validez y la consecuencia lógica son decidibles: hay algoritmos correctos y completos, aunque ineficientes, que las resuelven. En LPO estos problemas no son decidibles: no existe ningún algoritmo que decida, de forma correcta y completa, ninguno de ellos. Fijada una fórmula de LP, determinar si es satisfactible es un problema finito, porque las combinaciones de valores de verdad posibles son finitas; en LPO, en cambio, las posibles $L$-estructuras son infinitas y no siguen un patrón reconocible de forma trivial, ya que cada una puede tener un universo distinto y una interpretación distinta de los símbolos del lenguaje. La diferencia no es solo cuantitativa, sino cualitativa, y las extensiones a la LPO de los algoritmos de LP solo pueden dar soluciones parciales."
+ },
+ "lpo.interpretacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f038bd6b2c20",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una $L$-estructura $\\mathcal{M}$ da valor a los términos sin variables y a las fórmulas cerradas (si una fórmula no es cerrada, se trabaja con su cierre universal). Un término sin variables se interpreta como un elemento $t^{\\mathcal{M}}$ de $M$: $c^{\\mathcal{M}}$ si $t$ es una constante $c$, y $f^{\\mathcal{M}}(t_1^{\\mathcal{M}}, …, t_n^{\\mathcal{M}})$ si $t ≡ f(t_1, …, t_n)$. Una fórmula cerrada se interpreta por recursión sobre su estructura: $P(t_1, …, t_n)^{\\mathcal{M}} = P^{\\mathcal{M}}(t_1^{\\mathcal{M}}, …, t_n^{\\mathcal{M}})$; las conectivas aplican sus funciones de verdad $H_{\\neg}$ y $H_*$; $∃x\\, F_1$ vale $1$ si algún elemento $e ∈ M$, representado por el término $\\boldsymbol{e}$, hace verdadera $F_1\\{x/\\boldsymbol{e}\\}$, y $∀x\\, F_1$ vale $1$ si todos los elementos lo hacen. Por ejemplo, en la estructura natural $\\mathcal{M}_1$ sobre $ℕ$, el término $((\\mathbf{0} ⋅ \\mathbf{1}) + \\mathbf{1})$ vale $1$."
+ },
+ "lpo.juego_evaluacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f6f4f1a17706",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Dadas una $L$-estructura $\\mathcal{M}$ y una fórmula cerrada $F$, el juego de evaluación de Hintikka enfrenta a un *verificador*, que defiende que $F$ es verdadera en $\\mathcal{M}$, y a un falsador, que defiende que es falsa. En $F_1 ∨ F_2$ y en $∃x\\, F_1$ elige el verificador (una de las subfórmulas, o un elemento $e ∈ M$ para $x$); en $F_1 ∧ F_2$ y en $∀x\\, F_1$ elige el falsador; en $¬F_1$ intercambian los papeles, y al llegar a una fórmula atómica gana el verificador si es verdadera en $\\mathcal{M}$. Las conectivas $→$ y $↔$ se reescriben antes con $¬$, $∧$ y $∨$. Se cumple $F^{\\mathcal{M}} = 1$ si y solo si el verificador tiene una estrategia ganadora. En el ciclo $R^{\\mathcal{M}} = \\{(1,2),(2,3),(3,1)\\}$, $∀x ∃y\\, R(x,y)$ es verdadera (el verificador responde con el siguiente del ciclo) y $∃y ∀x\\, R(x,y)$ es falsa."
+ },
+ "lpo.l_estructura": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f7559aa816f9",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para un lenguaje de primer orden $L$, una $L$-estructura (o interpretación) es un par $\\mathcal{M} = (M, I)$ formado por un conjunto no vacío $M$, el universo o dominio, y una aplicación $I$ que asocia a cada constante $c$ un elemento $c^{\\mathcal{M}} ∈ M$, a cada símbolo de función $n$-ario una función $f^{\\mathcal{M}} : M^n ⟶ M$ y a cada símbolo de predicado $n$-ario un predicado $P^{\\mathcal{M}} : M^n ⟶ \\{0,1\\}$ o, equivalentemente, un subconjunto de $M^n$. La igualdad se interpreta siempre como $\\{(a,a) : a ∈ M\\}$. El lenguaje es solo un sistema formal de escritura, y la estructura asigna un significado concreto a sus símbolos en un dominio. Por ejemplo, el lenguaje $LA$ admite la estructura natural sobre $ℕ$ y otra sobre $ℚ$ con $\\boldsymbol{0}^{M_2} = \\frac{1}{2}$ y $+^{M_2}(n_1, n_2) = |n_1 - n_2|$."
+ },
+ "lpo.lenguaje": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "a865d90cccb6a072e738dca0a6f27de80ceb7d5991d9937307a228a0fab82bd278dee7d0",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "A diferencia de la LP, cada lenguaje de primer orden puede tener símbolos propios del dominio sobre el que habla. Consta de símbolos lógicos, comunes a todos (variables $x, y, x_1, …$, que identifican objetos y no tienen valor de verdad; las conectivas $\\neg, \\wedge, \\vee, \\rightarrow, \\leftrightarrow$; los cuantificadores $\\exists$ y $\\forall$, y los paréntesis), y de símbolos no lógicos: constantes $L_C$, símbolos de función $L_F$ y símbolos de predicado $L_P$, cada uno con su aridad. Los predicados de aridad $0$ actúan como símbolos proposicionales. Si se incluye el símbolo de igualdad $=$, se habla de lenguajes de primer orden con igualdad. Con estos símbolos se construyen términos, que hablan de objetos, y fórmulas, que expresan afirmaciones. Por ejemplo, $L_A = \\{\\boldsymbol{0}, \\boldsymbol{1}, Par^{1}, <^{2}, =^{2}, s^{1}, +^{2}\\}$, donde los superíndices indican la aridad."
+ },
+ "lpo.logica_predicativa": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "f5fc76ff477e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "La lógica predicativa restringe la LPO a conjuntos de fórmulas cuya forma clausal no contiene símbolos de función ni igualdad: las fórmulas no los tienen y, al skolemizar, solo aparecen constantes de Skolem, lo que ocurre cuando el prefijo de la forma prenex es $∃ … ∃ ∀ … ∀$ (la clase de Bernays–Schönfinkel). En ella la satisfactibilidad, la validez y la consecuencia lógica son decidibles, porque la extensión de Herbrand es finita y basta calcular todas las resolventes posibles. No es suficiente con que las fórmulas no tengan funciones: en $\\{∀x\\, ¬R(x,x), ∀x ∀y ∀z\\, (R(x,y) ∧ R(y,z) → R(x,z)), ∀x ∃y\\, R(x,y)\\}$ la skolemización introduce $R(x, f(x))$, y el conjunto solo tiene modelos infinitos. Un caso particular muy usado son las cláusulas de Horn sin funciones, que forman el lenguaje Datalog."
+ },
+ "lpo.modelo": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "5066ccd64b7a",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una $L$-estructura $\\mathcal{M}$ es modelo de una fórmula cerrada $F$, o $F$ se satisface en $\\mathcal{M}$, lo que se escribe $\\mathcal{M} ⊧ F$, si $F^{\\mathcal{M}} = 1$, es decir, si la interpretación de $F$ en $\\mathcal{M}$ es verdadera. Si $F(x_1, …, x_n)$ tiene variables libres $x_1, …, x_n$, se trabaja con su cierre universal: $\\mathcal{M} ⊧ F$ significa $\\mathcal{M} ⊧ ∀x_1 … ∀x_n\\, F(x_1, …, x_n)$. La verdad de una fórmula no depende solo de ella y del universo, sino de la interpretación concreta de los símbolos. Así, en la estructura natural sobre los naturales, $\\mathcal{M}_1 ⊧ ((\\mathbf{0} ⋅ \\mathbf{1}) + \\mathbf{1}) = \\mathbf{1}$, mientras que en $\\mathcal{M}_2$, donde ese término vale $\\frac{3}{2}$ y $\\mathbf{1}^{M_2} = 2$, la misma fórmula no se satisface."
+ },
+ "lpo.modelos_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "c3be104fbbce6a9ace22107d",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Por el teorema de corrección y completitud, un conjunto $U$ admite un tablero completo abierto si y solo si es consistente, y cada rama abierta y finita describe al menos un modelo de $U$: una $L$-estructura cuyo universo contiene las interpretaciones de los términos cerrados de la rama y en la que los predicados son consistentes con los átomos que aparecen en ella. Por ejemplo, de una rama abierta de $\\{∀x ∀y\\, (P(x,y) → P(y,x)), ∀x\\, P(x,x), ∃x ∃y\\, P(x,y)\\}$ sale $M = \\{c1, c2\\}$ con $P$ formado por los cuatro pares. Las ramas infinitas también proporcionan modelos, pero son más difíciles de determinar. La regla $δ$ con reutilización, que antes de introducir una constante nueva prueba como testigo cada término que ya hay en la rama, encuentra modelos finitos que la regla habitual no alcanza."
+ },
+ "lpo.reglas_ts": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "1c190f2db556",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los tableros de LPO añaden a las reglas de reducción $dN$, $α$ y $β$ de LP dos reglas para los cuantificadores. Regla $δ$: si $F ∈ U$ es de tipo $δ$, entonces $U ∈ SAT ⟺ (U - \\{F\\}) ∪ \\{δ_a\\} ∈ SAT$, donde $a$ es un símbolo de constante nuevo; su aplicación sobre $F$ se denota $δ_a(F)$. Regla $γ$: si $F ∈ U$ es de tipo $γ$, entonces $U ∈ SAT ⟺ U ∪ \\{γ_t : t \\text{ término cerrado}\\} ∈ SAT$, donde los términos cerrados son los del lenguaje ampliado con las constantes introducidas por las reglas $δ$. En la práctica no se aplica la regla completa, sino con un solo término cada vez, $γ_t(F)$, y por eso $F$ no se elimina del conjunto: puede volver a usarse más adelante con otros términos cerrados."
+ },
+ "lpo.resolucion_basica": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "77ac2d927112",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "La forma más rudimentaria de llevar la resolución a la LPO decide si un conjunto $Σ$ es consistente obteniendo su extensión de Herbrand, $EH(Σ)$, en forma clausal, y comprobando, gracias al teorema de Herbrand, si es refutable mediante resolución proposicional. Por ejemplo, para $Σ = \\{¬P(a,y) ∨ ¬P(y,a), P(a,b) ∨ P(a,x), P(b,a)\\}$ se tiene $EH(Σ) = \\{¬P(a,a), ¬P(a,b) ∨ ¬P(b,a), P(a,b) ∨ P(a,a), P(a,b), P(b,a)\\}$, de la que se obtiene $\\square$ en dos pasos. El problema es que $EH(Σ)$ es con facilidad infinita, así que no es viable generarla primero y tratarla después. El teorema de compacidad asegura que, si es refutable, basta un subconjunto finito, pero no se sabe a priori cuántas cláusulas ni cuáles, y se generan muchas que no se usan."
+ },
+ "lpo.resolucion_igualdad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "b0b0f909e34c82d908ad209f",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para aplicar resolución en un lenguaje con igualdad $L$ se añade el conjunto $EQ(L)$, la forma clausal de los axiomas de la igualdad: $x = x$, $x ≠ y ∨ y = x$, $x ≠ y ∨ y ≠ z ∨ x = z$ y, para cada símbolo de predicado y de función, una cláusula que permite sustituir iguales por iguales. Un conjunto de cláusulas $S$ es insatisfactible si y solo si $S ∪ EQ(L)$ es refutable. Como es muy ineficiente, los demostradores usan reglas propias: la paramodulación, que de $C ∨ s = t$ y una cláusula $D$ con un término $u$ unificable con $s$ (u.m.g. $θ$) obtiene $(C ∨ D[u := t])\\,θ$, y la reflexividad, que de $C ∨ s ≠ t$ con $s$ y $t$ unificables obtiene $C\\,θ$. Con ellas, junto a la resolución y la factorización, el método sigue siendo completo para la refutación."
+ },
+ "lpo.resolucion_no_restringida": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "780af4aceb50",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "En lugar de sustituir todas las variables por términos cerrados, la resolución no restringida resuelve directamente cláusulas con variables mediante sustituciones más generales, lo que permite reutilizar cálculos intermedios. Por ejemplo, $P(x)$ y $¬P(f(y))$ dan $□$ con $θ = \\{x/f(y)\\}$. Para resolver dos cláusulas se renombran antes las variables de una para que no compartan ninguna, y se busca el unificador más general de los dos literales; además se aplica la factorización, que unifica dos literales de una misma cláusula para convertirlos en uno. Así, $\\{R(x,y) ∨ R(y,z), ¬R(x,f(x))\\}$ se refuta en dos pasos: renombrando la segunda como $¬R(u,f(u))$ y con $\\{x/u, y/f(u)\\}$ se obtiene $R(f(u),z)$, que con otra copia renombrada de la segunda cláusula da $□$."
+ },
+ "lpo.resolucion_restringida": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "825b1f02bb4b",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para que el consumo de recursos sea abordable, la resolución restringida genera solo las cláusulas de la extensión de Herbrand que se usarán para llegar a la cláusula vacía: sustituye las variables de las cláusulas iniciales por términos cerrados del lenguaje y aplica resolución proposicional a las cláusulas obtenidas. En el fondo es una reordenación de la resolución proposicional sobre la extensión de Herbrand, sin una mejora apreciable, pero con la ventaja de evitar el cálculo previo de todas las fórmulas cerradas. Sin una estrategia para elegir qué cláusulas y qué términos cerrados son útiles, no asegura encontrar la refutación. Por ejemplo, $¬P(a,y) ∨ ¬P(y,z) ∨ ¬P(z,y)$ con $\\{y/a, z/a\\}$ y $P(x,f(x)) ∨ P(a,x)$ con $\\{x/a\\}$ dan la resolvente $P(a, f(a))$."
+ },
+ "lpo.satisfactibilidad": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "5066ccd64b7a",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los conceptos semánticos de la LP se trasladan a la LPO usando $L$-estructuras. Una fórmula $F$ es satisfactible si tiene al menos un modelo, es decir, una $L$-estructura $\\mathcal{M}$ con $\\mathcal{M} ⊧ F$. Un conjunto de fórmulas $Σ$ es consistente si alguna $L$-estructura es modelo de todas sus fórmulas a la vez. Una fórmula es lógicamente válida (tautología) si $\\mathcal{M} ⊧ F$ para toda $L$-estructura $\\mathcal{M}$. Y $F$ es consecuencia lógica de $Σ$, lo que se escribe $Σ ⊧ F$, si toda $L$-estructura que cumple $\\mathcal{M} ⊧ Σ$ cumple también $\\mathcal{M} ⊧ F$. Los problemas correspondientes se notan igual que en LP (SAT, TAUT…), y se mantienen resultados como $F ∈ TAUT ⟺ ¬F ∉ SAT$."
+ },
+ "lpo.sustitucion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "2bd278dee7d0",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una sustitución $θ = \\{x_1/t_1, …, x_n/t_n\\}$ asigna a un conjunto finito de variables, $dom(θ)$, términos $θ(x_i) = t_i$. En un término, $θ(t)$ (o $t\\{x_1/t_1, …, x_n/t_n\\}$) cambia cada variable $x_i$ por $t_i$ y se propaga por las funciones, de forma simultánea: con $θ = \\{x/(x+y), z/\\boldsymbol{0}, u/\\boldsymbol{1}\\}$, $θ((x+y)+z) = ((x+y)+y)+\\boldsymbol{0}$. En una fórmula solo afecta a las ocurrencias libres: en $∃x\\, G$ y $∀x\\, G$ se aplica a $G$ sin el par de la variable $x$. No toda sustitución es admisible: $x_i$ es sustituible por $t_i$ en $F$ si $θ(F)$ no produce nuevas ocurrencias ligadas; $\\{y/x\\}$ no lo es en $∃x\\, ¬(x = y)$, porque daría $∃x\\, ¬(x = x)$. Con un orden claro de las variables, $F(t_1, …, t_n)$ abrevia $F\\{x_1/t_1, …, x_n/t_n\\}$."
+ },
+ "lpo.tablero": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "b038ba6a59e2",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Un tablero para un conjunto de fórmulas $U = \\{F_1, …, F_n\\}$ es un árbol con una fórmula en cada nodo: empieza con una rama lineal con las fórmulas de $U$ y crece aplicando reglas a las fórmulas usables de cada rama, $U_{br}$. Las reglas $dN$, $α$ y $δ$ (esta, con una constante nueva) extienden la rama, la regla $β$ la ramifica en dos, y todas dejan la fórmula como no usable; una fórmula $γ$ añade $γ_t(F)$ para un término cerrado $t$ aún no usado y sigue siendo usable. Una rama se cierra si contiene una contradicción y se marca abierta si no le quedan fórmulas usables. Un tablero completo no admite extensión: es cerrado si todas sus ramas lo son, y abierto si tiene una rama abierta o infinita, porque la regla $γ$ puede aplicarse sin fin cuando hay infinitos términos cerrados, como $f(a), f(f(a)), …$"
+ },
+ "lpo.teorema_herbrand": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "44e20bc08ed425a011c15f5e",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Para un conjunto $Σ$ de fórmulas abiertas (o cláusulas), el Teorema de Herbrand afirma que son equivalentes: $Σ$ tiene un modelo; su extensión de Herbrand $EH(Σ)$ tiene un modelo; y $EH(Σ)$ es satisfactible proposicionalmente, identificando cada fórmula cerrada con su esqueleto proposicional, que asocia una variable proposicional a cada fórmula atómica cerrada. Junto con las formas prenex y de Skolem, reduce la consistencia de un conjunto de fórmulas de LPO a la de un conjunto de fórmulas proposicionales. Por ejemplo, para $Σ = \\{P(x),\\ ¬Q(f(x)),\\ P(f(x)) → Q(x)\\}$, con $p_i = P(f^i(a))$ y $q_i = Q(f^i(a))$, el esqueleto de $EH(Σ)$ contiene $\\{p_2,\\ ¬q_1,\\ p_2 → q_1\\}$, inconsistente."
+ },
+ "lpo.termino": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "a072e738dca0",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Los términos son las expresiones de un lenguaje de primer orden que designan posibles objetos del mundo. Se construyen así: las constantes son términos y sirven para hablar de objetos específicos; las variables son términos y sirven para hablar de objetos genéricos, y si $f$ es un símbolo de función de aridad $n$ y $t_1, …, t_n$ son términos, $f(t_1, …, t_n)$ también es un término. En el lenguaje $L_A$, con las constantes $\\boldsymbol{0}$ y $\\boldsymbol{1}$ y los símbolos de función $s^{1}$ y $+^{2}$, son términos $\\boldsymbol{0}$, $x$, $s(s(\\boldsymbol{1}))$ o $+(s(\\boldsymbol{0}), s(s(y)))$. Con las funciones binarias se usa a menudo la notación infija, como en $\\boldsymbol{0} + \\boldsymbol{1}$."
+ },
+ "lpo.unificacion": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "58603101decb",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Un cambio de variable *unifica* varios literales cuando los convierte en uno mismo, ya sea dentro de una cláusula o para obtener literales complementarios en dos cláusulas y poder resolverlas; si existe, los literales son unificables y el cambio es un unificador. $θ$ es más general que $σ$ si existe $α$ con $σ = α ∘ θ$: $\\{x/f(y)\\}$ es más general que $\\{x/f(g(z))\\}$, con $α = \\{y/g(z)\\}$. Un unificador de máxima generalidad (UMG) es más general que cualquier otro, y siempre existe si los literales son unificables. Se calcula descomponiendo recursivamente las igualdades entre términos, y falla con predicados o funciones distintos, términos cerrados distintos o una variable frente a un término que la contiene, como $x$ y $f(x)$. Por ejemplo, $P(x + (a · y), x · f(y))$ y $P(f(y) + (y · a), z · z)$ tienen UMG $\\{x/f(a), y/a, z/f(a)\\}$."
+ },
+ "lpo.variables_libres": {
+  "fecha": "2026-11-28 13:14",
+  "huella": "07a228a0fab8",
+  "modelo": "claude-opus-5-5",
+  "revisado": true,
+  "texto": "Una ocurrencia de una variable es *ligada* cuando pertenece al subárbol que cuelga de un cuantificador sobre esa variable en el árbol de formación, y libre en otro caso. Una variable $x$ es libre en una fórmula $F$ si tiene alguna ocurrencia libre en $F$, y ligada si tiene alguna ocurrencia ligada, así que puede ser ambas cosas a la vez. En $∀x\\, (P(x,y) → ∃y\\, R(y,x))$, $x$ es exclusivamente ligada, mientras que $y$ es libre (su ocurrencia en $P(x,y)$) y ligada (su ocurrencia en $R(y,x)$). Para evitar ambigüedades, cuando una misma variable aparece libre y ligada, o ligada por cuantificadores distintos, se renombran las variables sin cambiar el sentido de la fórmula, por ejemplo escribiendo $∃z_1$ en lugar de un segundo $∃z$."
+ }
+}

@@ -1,0 +1,354 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# JuLIus
+
+A lo largo del libro hemos ido encontrando, junto a la teoría, unas cajas en las que se puede escribir una fórmula y ver su árbol de formación, su tabla de verdad, un tablero o una refutación por resolución. Esas cajas son la parte más visible de **JuLIus**, la herramienta que acompaña a este libro (y a la asignatura de la que procede) para trabajar con la Lógica Proposicional y la Lógica de Primer Orden. En este capítulo explicamos qué es, cómo se accede a ella y cómo funciona por dentro, y mostramos con ejemplos resueltos cómo usarla para estudiar y para comprobar los ejercicios.
+
+## Introducción
+
+!!!side:#
+   *Veni, vidi, ⊨*: el logotipo de JuLIus es una corona de laurel, como la de Julio César, con el símbolo de la consecuencia lógica en su interior.
+El nombre **JuLIus** $^#$ combina *Julia*, el lenguaje en el que está escrita, con *Lógica Informática* y *US* (Universidad de Sevilla). Su propósito es el mismo que el de los capítulos del libro: escribir fórmulas, evaluarlas, transformarlas y, sobre todo, **decidir** si un conjunto de fórmulas es satisfactible o si una conclusión es consecuencia lógica de unas premisas, viendo **paso a paso** cómo lo hace cada uno de los algoritmos que hemos estudiado.
+
+JuLIus está formado por tres piezas que comparten el mismo código:
+
+1.  **Dos librerías de Julia**, `PropositionalLogic` y `FirstOrderLogic`, que contienen las estructuras de datos y los algoritmos del libro: son las que se cargan en los bloques de código de los capítulos y en las prácticas.
+2.  **Una aplicación web** que se ejecuta en el propio ordenador del lector, con tres partes: el *Analizador*, las *herramientas guiadas* y el *Cuaderno*. Para usarla no hace falta saber programar en Julia.
+3.  **Los widgets del libro**: las cajas interactivas que aparecen en las páginas de teoría, en las que se pueden cambiar las fórmulas de los ejemplos y analizarlas sin salir de la página.
+
+!!!note
+   Las tres piezas usan las **mismas librerías**: el resultado que se obtiene en un widget, en la aplicación web o en un programa de Julia es exactamente el mismo. Lo que cambia es la forma de trabajar: los widgets sirven para **explorar** los ejemplos de la teoría, la aplicación web para **analizar** problemas propios y **practicar** los algoritmos a mano, y las librerías para **programar** soluciones completas.
+
+### Qué cubre
+
+JuLIus abarca prácticamente todo el contenido del libro. En la siguiente tabla se resume qué se puede hacer con cada lógica y en qué capítulo se estudia la teoría correspondiente:
+
+| Lógica Proposicional | Lógica de Primer Orden |
+|----------------------|------------------------|
+| Fórmulas, árboles de formación ([Sintaxis y Semántica](../SintaxisSemanticaLP/index.html)) | Términos, átomos, cuantificadores e igualdad ([Sintaxis y Semántica](../SintaxisSemanticaLPO/index.html)) |
+| Valoraciones, tablas de verdad, modelos y contramodelos | Estructuras y evaluación de fórmulas paso a paso |
+| Satisfactibilidad, validez, consecuencia y equivalencia | Satisfactibilidad, validez y consecuencia (con respuesta *sí*, *no* o *no se sabe*) |
+| Formas normales: FNN, FNC, FND y forma clausal ([Formas Normales](../FormasNormalesLP/index.html)) | Formas normales: FNN, prenexa, de Skolem y clausal ([Prenex y Skolem](../PrenexSkolemLPO/index.html)) |
+| Tableros semánticos ([Tableros Semánticos](../TablerosSemanticosLP/index.html)) | Tableros semánticos, también buscando modelos finitos ([Tableros Semánticos](../TablerosSemanticosLPO/index.html)) |
+| DPLL y CDCL, resolución con estrategias ([DPLL y Resolución](../FormasClausalesDPLLResolucion/index.html)) | Unificación y resolución, con igualdad ([Resolución](../ResolucionLPO/index.html)) |
+| Fórmulas paramétricas para problemas grandes ([Aplicaciones de la LP](../Aplicaciones/index.html)) | Universo de Herbrand y procedimiento de Gilmore |
+
+## Cómo acceder a JuLIus
+
+Hay tres formas de acceder a JuLIus, según lo que necesitemos hacer:
+
+| Modo | Para qué | Qué se necesita |
+|------|----------|-----------------|
+| **En el libro** (widgets) | Probar los ejemplos de la teoría | Nada para ver los resultados de los ejemplos; JuLIus arrancado para analizar otras fórmulas |
+| **En el navegador** (aplicación web) | Analizar fórmulas propias, seguir los algoritmos paso a paso, practicar con las herramientas guiadas | Julia instalado y JuLIus arrancado |
+| **En Julia** (librerías) | Resolver problemas completos: modelar, generar fórmulas, combinar algoritmos | Julia instalado (y, recomendado, VS Code) |
+
+### Sin instalar nada: los widgets del libro
+
+Cada widget lleva **guardados** los resultados del ejemplo con el que aparece en la página, de manera que cualquier lector puede consultarlos sin instalar nada: cambiar de herramienta (árbol, tabla, tablero...), abrir los gráficos o reproducir un algoritmo paso a paso. En ese caso, la caja indica que muestra *resultados guardados* y, si se modifica la fórmula, avisa de que para analizar una entrada nueva hace falta arrancar JuLIus. Por ejemplo, el siguiente widget analiza una de las leyes de De Morgan:
+
+~~~~ none julius
+tools: tree, table, models
+formula: ¬(p ∧ q) ↔ (¬p ∨ ¬q)
+~~~~
+
+Las **herramientas guiadas**, en las que es el lector quien construye el tablero o la refutación y JuLIus comprueba cada paso, no se pueden guardar de antemano: sin JuLIus en marcha, la caja muestra solo un aviso con las instrucciones para arrancarlo.
+
+### Instalar Julia y JuLIus
+
+Para usar JuLIus por completo hay que instalar dos cosas:
+
+1.  **Julia** (versión 1.13.3 o posterior). La forma recomendada es *juliaup*, que permite actualizarlo después:
+    * En Windows, desde una terminal de PowerShell: `winget install --name Julia --id 9NJNWW8PVKMN -e -s msstore` (o instalando «Julia» desde la Microsoft Store).
+    * En macOS y Linux, desde una terminal: `curl -fsSL https://install.julialang.org | sh`.
+
+    Después, en una terminal **nueva**, `julia --version` debe indicar la versión instalada (si ya se tenía Julia, se actualiza con `juliaup update`). El apéndice [Lógica en Julia](../Julia/index.html) da más detalles sobre la instalación y el lenguaje.
+2.  **El paquete de prácticas del libro**, un fichero comprimido que se descarga desde la web del libro y se descomprime en cualquier lugar. Además de las prácticas de cada capítulo y del servidor que ejecuta los bloques de código de las páginas, lleva una carpeta `JuLIus` con todo lo necesario para usar JuLIus. (JuLIus también se puede descargar por separado, desde la página de la asignatura).
+
+!!!warn: No cambies la estructura de carpetas
+   Los ficheros de JuLIus cargan las librerías mediante **rutas relativas**: si se mueve un tutorial a otra carpeta, o se separa `PropositionalLogic` del resto, dejará de encontrarlas. Y el servidor del libro busca JuLIus en su carpeta `JuLIus`.
+
+La carpeta `JuLIus` contiene, además de las dos librerías (y el código que comparten, en `shared/`), los tutoriales, las prácticas, una colección de problemas resueltos (`aplicaciones/`), el manual (`manual/`, que se abre en el navegador) y la aplicación web (`web/`):
+
+```none
+JuLIus/
+├── PropositionalLogic/   librería de lógica proposicional
+├── FirstOrderLogic/      librería de lógica de primer orden
+├── shared/               código común a las dos librerías
+├── tutoriales/           dos recorridos guiados: el mejor punto de partida
+├── practicas/            las hojas de prácticas P1 a P10 (una por capítulo)
+├── aplicaciones/         N reinas, sudoku, sistemas expertos, grafos...
+├── manual/               instalación, JuLIus en una página y referencia
+└── web/                  la aplicación web
+```
+
+La aplicación web no muestra estos materiales: se abren directamente desde la carpeta `JuLIus` del paquete.
+
+* **El manual**, en `manual/`, se abre con el navegador (doble clic en el fichero) y tiene tres partes: `julius.html` (JuLIus en una página: qué cubre y las tres formas de usarlo), `instalacion.html` (instalación, primeros pasos y problemas frecuentes) y `referencia.html` (la sintaxis, todas las funciones de las librerías ordenadas por tareas, con su lugar en la aplicación web, y lo mínimo de Julia).
+* **Los tutoriales**, en `tutoriales/`, son dos recorridos guiados de una sesión cada uno, uno por lógica, como ficheros `.jl` (para VS Code, celda a celda) y como cuadernos de Jupyter (`.ipynb`). También se pueden abrir en el Cuaderno de la aplicación web (*Open .jl*).
+* **Las prácticas**, en `practicas/`, son las hojas de ejercicios P1 a P10, una por capítulo del libro (unos ejercicios resueltos y otros propuestos, con una celda vacía tras cada enunciado). Se abren en el Cuaderno con su menú *Practicals* (o con el enlace que hay al final de cada capítulo, en la nota «Ejercicios»), y en el libro cada una está también en la carpeta `Julia/Practicas` del capítulo al que corresponde.
+* **Los problemas resueltos**, en `aplicaciones/`: N reinas, sudoku, el puzle de la cebra, sistemas expertos, grafos, un planificador...
+
+### Arrancar la aplicación web
+
+La forma más sencilla de arrancar JuLIus es **no hacer nada especial**: al arrancar el servidor del libro (con un doble clic en `arrancar.bat` en Windows, o con `sh arrancar.sh` en macOS y Linux, desde la carpeta del paquete), que es el mismo que ejecuta los bloques de código de las páginas, este lanza también JuLIus en segundo plano, y lo cierra al pararse. En su ventana, primero se indica que JuLIus está arrancando y, cuando ya responde, aparece el mensaje **✓ JuLIus listo**. Si JuLIus ya estaba en marcha, el servidor del libro lo usa y no arranca otro.
+
+!!!side:#
+   La primera vez, los dos servidores instalan los paquetes que necesitan, para lo que hace falta conexión a internet.
+El servidor del libro está disponible en pocos segundos, mientras que JuLIus tarda alrededor de un minuto más (la **primera vez**, varios minutos $^#$), porque prepara todas sus herramientas antes de responder. Mientras tanto, las páginas funcionan con normalidad y sus widgets muestran los resultados guardados.
+
+También se puede arrancar JuLIus por sí solo, sin el servidor del libro, desde su carpeta:
+
+* En Windows, con un doble clic en `web/start.bat`.
+* En macOS y Linux, desde una terminal situada en la carpeta `JuLIus`, con `sh web/start.sh`.
+* En cualquier sistema, con `julia web/start.jl` desde la carpeta `JuLIus`.
+
+En ese caso se abre una ventana propia que muestra el avance en cuatro pasos (comprobar los paquetes, cargar las librerías, preparar las páginas y arrancar) y, al terminar, el navegador en la dirección `http://127.0.0.1:8000`.
+
+!!!att: No cierres la ventana del servidor mientras uses JuLIus
+   Esa ventana (la del servidor del libro o la de JuLIus) **es el servidor**: tanto la aplicación web como los widgets del libro le piden a él cada resultado. Para terminar, basta cerrarla (o pulsar `Ctrl+C` en ella).
+
+Con JuLIus en marcha, al recargar una página del libro sus widgets dejan de mostrar resultados guardados: ahora se pueden cambiar las fórmulas, analizarlas de nuevo y usar las herramientas guiadas dentro de la propia página. Además, cada widget tiene un enlace, **Abrir en JuLIus**, que lleva su ejemplo al Analizador de la aplicación web, en `http://127.0.0.1:8000`.
+
+!!!note
+   La primera vez, el navegador puede preguntar si se permite que la página acceda a dispositivos de la red local. Se trata de JuLIus, que se ejecuta en el propio ordenador: hay que aceptar. Si se rechazó, se puede cambiar en los permisos del sitio (el candado de la barra de direcciones).
+
+### Las librerías desde Julia
+
+La tercera forma de acceso es usar las librerías directamente desde programas de Julia. Lo más cómodo es **VS Code** con la extensión **Julia**: se abre la carpeta `JuLIus` y se ejecutan los ficheros `.jl` celda a celda (las celdas están separadas por líneas `# %%` y se ejecutan con `Mayús+Intro`). El punto de partida recomendado son los dos tutoriales, `tutoriales/1_logica_proposicional.jl` y `tutoriales/2_logica_primer_orden.jl`, y después las prácticas.
+
+En este libro, los bloques de código de los capítulos usan una copia de esas mismas librerías (en la carpeta `Julia/Librerias`), y las prácticas de cada capítulo están en `Julia/Practicas`. Cargar una librería es una sola línea:
+
+!!!code:# Pruébalo
+   El mismo problema, ¿$\{p → q, q → r\} \models p → r$?, resuelto por tres métodos distintos: tableros, DPLL y resolución.
+
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   Γ = [pl"p → q", pl"q → r"]
+   φ = pl"p → r"
+   TS_LC(Γ, φ), DPLL_LC(Γ, φ), RES_LC(Γ, φ)
+   ~~~~
+
+!!!att
+   Las dos librerías comparten muchos nombres (`vars`, `Literal`, `Clause`, `models`...), ya que implementan las mismas ideas para dos lógicas distintas. Por ello, en una misma sesión de Julia conviene cargar **solo una** de ellas: para cambiar de lógica, se reinicia la sesión (en VS Code, *Julia: Restart REPL*).
+
+## Cómo funciona
+
+Para usar JuLIus no es necesario conocer su funcionamiento interno, pero entenderlo ayuda a interpretar lo que muestra (y lo que no puede mostrar).
+
+### Un servidor en tu ordenador
+
+Al arrancar JuLIus se pone en marcha un pequeño **servidor web escrito en Julia** que carga las dos librerías y espera peticiones en la dirección `127.0.0.1:8000`, que solo es accesible desde el propio ordenador. Las páginas (las de la aplicación web y las del libro) están escritas en JavaScript y no saben nada de lógica: se limitan a enviar al servidor lo que escribe el usuario y a dibujar lo que este les devuelve.
+
+```diagram
++--------------+    petición: fórmulas     +------------------+
+| Página web   |-------------------------->| Servidor JuLIus  |
+| y widgets    |<--------------------------| y sus librerías  |
++--------------+  respuesta y su traza     +------------------+
+```
+
+Cada vez que pedimos, por ejemplo, el tablero de un conjunto de fórmulas, ocurre lo siguiente:
+
+1.  La página envía al servidor el texto de las fórmulas, la herramienta que queremos usar y sus opciones (por ejemplo, la estrategia de resolución).
+2.  El servidor **analiza el texto** y construye las fórmulas, con el mismo analizador que se usa en Julia (`pl"…"`, `fol"…"`).
+3.  Ejecuta el algoritmo de la librería, que no solo devuelve la respuesta sino también su **traza**: los pasos que ha dado (las ramas del tablero, las decisiones y propagaciones de DPLL, las resolventes...).
+4.  La página recibe la respuesta y la traza y las dibuja: como texto, como tabla o como **gráfico**, que se puede recorrer paso a paso.
+
+Toda la comunicación ocurre dentro del propio ordenador: JuLIus no envía nada a internet. Además, el servidor **no guarda ningún estado**: cada petición lleva todo lo necesario para responderla (en las herramientas guiadas, el estado completo del ejercicio), de manera que recargar la página nunca deja al servidor en una situación inconsistente.
+
+### Del texto a la fórmula
+
+En las cajas de texto de JuLIus las fórmulas se escriben con los símbolos habituales (que también se pueden introducir con los botones de la propia caja) o con sus equivalentes en ASCII, más fáciles de teclear:
+
+| Símbolo | $¬$ | $∧$ | $∨$ | $→$ | $↔$ | $∀$ | $∃$ |
+|:-------:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **ASCII** | `!` | `&` | `|` | `->` | `<->` | `forall` | `exists` |
+
+El analizador sintáctico aplica las reglas de precedencia y asociatividad vistas en el capítulo de [Sintaxis y Semántica](../SintaxisSemanticaLP/index.html#sintaxis_de_lp/reducci%C3%B3n_de_par%C3%A9ntesis); en caso de duda, la herramienta **árbol de formación** muestra cómo se ha leído realmente una fórmula.
+
+Además, para problemas con muchas variables, como los del capítulo de [Aplicaciones de la LP](../Aplicaciones/index.html), JuLIus admite **fórmulas paramétricas**, escritas con generadores al estilo de Julia: `⋀(F for i in 1:n)` para la conjunción de todas las instancias de $F$, `⋁(…)` para la disyunción, y `exactly_one(…)` o `at_most_one(…)` para expresar que exactamente una (o como mucho una) de las fórmulas es verdadera. Los valores de los parámetros (como `n = 4`) se escriben aparte.
+
+### Respuestas, trazas y límites
+
+En Lógica Proposicional todos los algoritmos **terminan siempre**, porque el problema de la satisfactibilidad es decidible. Sin embargo, algunos pueden tardar demasiado (una tabla de verdad crece como $2^n$, y un tablero o una saturación por resolución pueden generar muchísimos nodos o cláusulas), así que la aplicación web les impone **límites** de tiempo y de pasos. Si un algoritmo alcanza su límite, JuLIus lo indica en lugar de dar una respuesta.
+
+En Lógica de Primer Orden la situación es distinta, y en ella se aprecia una de las ideas fundamentales del libro: la satisfactibilidad **no es decidible**. Los métodos de tableros y de resolución son completos para la refutación (si un conjunto es insatisfactible, acaban cerrando el tablero o encontrando la cláusula vacía), pero si el conjunto es satisfactible pueden **no terminar** nunca. Por eso las respuestas de JuLIus en primer orden son **trivaluadas**:
+
+* **sí** (o **no**), cuando algún método ha conseguido decidir dentro de sus límites, indicando cuál (resolución, tableros o tableros con modelos finitos);
+* **no se sabe**, cuando ninguno lo ha logrado. No se trata de un error, sino de la manifestación práctica de la indecidibilidad: JuLIus explica qué se ha intentado.
+
+!!!note
+   Los límites se pueden cambiar en **⚙ Settings**, arriba a la derecha de la aplicación web (hasta 60 segundos por algoritmo), junto con algunas opciones de los algoritmos de primer orden (estrategia de resolución, tratamiento de la igualdad...). **Restore all defaults** devuelve todos los valores a los de partida.
+
+### Los widgets de las páginas
+
+Un widget se escribe en la página como un bloque de texto con unas pocas claves, que indican la lógica, las fórmulas y las herramientas que se quieren mostrar. Por ejemplo, el widget de De Morgan de la sección anterior procede del bloque:
+
+```none
+tools: tree, table, models
+formula: ¬(p ∧ q) ↔ (¬p ∨ ¬q)
+```
+
+Al cargar la página, un pequeño programa sustituye cada uno de estos bloques por una caja interactiva que usa las mismas piezas que la aplicación web. Si el servidor de JuLIus no responde, la caja recurre a un fichero, generado al preparar el libro, con **todas las respuestas posibles** de JuLIus para la entrada del ejemplo (cada herramienta, cada estrategia de resolución...): por eso, sin servidor, se puede explorar el ejemplo completo, pero no analizar una entrada distinta.
+
+## Las herramientas
+
+La aplicación web tiene tres partes, a las que se accede desde la barra superior: el **Analizador**, las **herramientas guiadas** (*Guided*) y el **Cuaderno** (*Notebook*). Su interfaz está en inglés, mientras que los widgets del libro aparecen en español.
+
+### El Analizador
+
+El Analizador es la herramienta principal. Hay uno para cada lógica: `http://127.0.0.1:8000/` para la proposicional y `http://127.0.0.1:8000/fol` para la de primer orden. En ambos se escriben unas **premisas** (una por línea) y, opcionalmente, una **conclusión**, y la página muestra siempre arriba un **resumen**: si el conjunto es satisfactible y, si hay conclusión, si esta es consecuencia lógica de las premisas. Debajo hay **dos paneles**, en cada uno de los cuales se elige una herramienta, de manera que se pueden comparar dos métodos a la vez:
+
+* En Lógica Proposicional: árbol de formación, tabla de verdad, modelos, consecuencia, formas normales, DPLL, CDCL, tablero y resolución (con la elección de la estrategia).
+* En Lógica de Primer Orden: árbol de formación, satisfactibilidad, consecuencia, formas normales (FNN, prenexa, de Skolem y clausal), tablero, resolución y Herbrand. Además, tiene un editor de **estructuras**, para evaluar las fórmulas en una estructura concreta, y un recuadro de **unificación**.
+
+Los resultados que tienen forma de árbol (árboles de formación, árboles de búsqueda de DPLL, tableros y refutaciones) tienen un botón **◇ Graph** que los dibuja, y el dibujo se puede reproducir **paso a paso**, en el mismo orden en que lo construyó el algoritmo.
+
+!!!side:#
+   El enlace lleva las fórmulas codificadas para que puedan viajar en una dirección web: `->` se escribe `-%3E`.
+Una propiedad muy útil del Analizador es que **cada problema es un enlace** $^#$: la dirección de la página lleva dentro las premisas, la conclusión y las herramientas elegidas. Así, con JuLIus arrancado, [este enlace](http://127.0.0.1:8000/?premises=p-%3Eq;q-%3Er&conclusion=p-%3Er&tools=tableau,resolution) abre el problema de la transitividad de la implicación con el tablero y la resolución a la vista. De la misma forma se pueden compartir ejercicios.
+
+Los widgets del libro son, en esencia, pequeños analizadores. El siguiente reúne, para el mismo problema, el resumen de la consecuencia, el tablero y la resolución:
+
+~~~~ none julius
+tools: consequence, tableau, resolution
+premises: p → q; q → r
+conclusion: p → r
+~~~~
+
+### Las herramientas guiadas
+
+En el Analizador, JuLIus hace el trabajo y nosotros lo observamos. En las **herramientas guiadas** ocurre al revés: **el trabajo lo hacemos nosotros y JuLIus comprueba cada paso**. Si un paso es incorrecto, se explica por qué (por ejemplo, mostrando el esquema de la regla que se quería aplicar) y el ejercicio no cambia. Hay cuatro:
+
+* **Tablero** (`/tableau`, para las dos lógicas): se elige una hoja y una fórmula de su rama y se aplica una regla ($α$, $β$, y en primer orden $γ$ y $δ$), se cierra una rama señalando dos fórmulas complementarias o se declara que una rama está terminada (abierta), en cuyo caso JuLIus comprueba que no se puede aplicar ninguna regla más y muestra el modelo que describe.
+* **Resolución** (`/resolution`): las premisas y la negación de la conclusión se transforman en cláusulas $C_1, C_2, \ldots$, y se van calculando resolventes (en primer orden, también factores, y JuLIus muestra el unificador usado) hasta obtener la cláusula vacía, o hasta declarar que el conjunto está **saturado**.
+* **Formas normales** (`/normalforms`, proposicional): se transforma una fórmula en FNN, FNC o FND aplicando **una ley cada vez** (eliminación de $↔$ y $→$, doble negación, De Morgan, distributivas, idempotencia...).
+* **Explorador de la semántica** (`/semantics`, primer orden): dibuja una estructura (que se puede editar con el ratón), calcula el valor de unas sentencias en ella, **explica** la evaluación de cada una paso a paso y permite jugar al **juego de evaluación**, que describimos más abajo.
+
+Cada herramienta tiene **tres niveles de ayuda**. En el tablero, por ejemplo: en el nivel 1 basta elegir la fórmula a la que se aplica una regla; en el 2 hay que nombrar también la regla; y en el 3, además, escribir las fórmulas que produce. En todos los niveles se puede pedir una **pista** (el siguiente paso que daría el algoritmo de la librería) o **deshacer** el último paso.
+
+Las herramientas guiadas también se pueden incluir en las páginas del libro. La siguiente (que necesita JuLIus arrancado) propone construir el tablero de la transitividad de la implicación:
+
+~~~~ none julius
+guided: tableau
+premises: p → q; q → r
+conclusion: p → r
+level: 1
+~~~~
+
+El explorador de la semántica permite jugar al **juego de evaluación** (o juego de Hintikka) que se explica en el capítulo de [Sintaxis y Semántica de la LPO](../SintaxisSemanticaLPO/index.html#sem%C3%A1ntica_de_lpo/la_evaluaci%C3%B3n_como_un_juego): el **verificador** defiende que una sentencia es verdadera en una estructura y el **falsador**, que es falsa; en los $∃$ y las $∨$ elige el verificador, en los $∀$ y las $∧$ elige el falsador, y la negación intercambia los papeles. La sentencia es verdadera si y solo si el verificador tiene una **estrategia ganadora**.
+
+En el explorador, el lector afirma que una sentencia es verdadera (o falsa) y juega contra el ordenador, que juega de forma perfecta; si la afirmación es correcta, siempre es posible ganar. Para defender un $∃$ hay que encontrar un **testigo**, y para atacar un $∀$, un **contraejemplo**.
+
+~~~~ none julius
+guided: semantics
+structure: universe = {1, 2, 3}; R = {(1, 2), (2, 3), (3, 1)}
+formula: ∀x ∃y R(x, y); ∃y ∀x R(x, y)
+~~~~
+
+### El Cuaderno
+
+El **Cuaderno** (`/notebook`) permite escribir pequeños programas con las funciones de las librerías, organizados en celdas de código y de texto, al estilo de los cuadernos de Jupyter, pero sin instalar nada más que JuLIus. Lo que se escribe en el Cuaderno funciona igual en Julia: el bloque de código de la sección [Las librerías desde Julia](#c%C3%B3mo_acceder_julius/las_librer%C3%ADas_desde_julia) se podría copiar en una celda tal cual (sin la primera línea, ya que la lógica se elige en el desplegable *Logic* de la página). Los resultados de los algoritmos (tableros, trazas de DPLL, resoluciones...) se muestran con los mismos paneles que el Analizador.
+
+!!!side:#
+   Este diseño es una precaución de seguridad: como el servidor no evalúa código de Julia arbitrario, una celda no puede, por ejemplo, borrar ficheros del ordenador.
+Internamente, el Cuaderno no ejecuta el código con Julia: el servidor lo analiza sintácticamente y lo ejecuta con su **propio intérprete**, que admite un **subconjunto** del lenguaje (variables, listas, condicionales, bucles, comprensiones, funciones propias...) y solo permite llamar a una **lista cerrada** de funciones: las de las librerías y algunas básicas de Julia $^#$. Los cuadernos se pueden guardar y abrir como ficheros `.jl`, en el mismo formato que los tutoriales, de manera que se pueden continuar después en VS Code. El menú **Practicals** abre las prácticas del libro (una por capítulo) con una celda de código vacía tras cada enunciado; las soluciones no están en la web. El botón **◇ Data flow** dibuja qué valores pasan por qué funciones del programa.
+
+!!!code:# Pruébalo
+   Un uso típico del Cuaderno es combinar varias funciones de la librería para estudiar un problema. Por ejemplo, para comprobar que la equivalencia del ejemplo de De Morgan es una tautología y calcular las formas normales de otra fórmula (en el Cuaderno se escribiría exactamente igual):
+
+   ~~~~ Julia live
+   F = pl"¬(p ∧ q) ↔ (¬p ∨ ¬q)"
+   println("¿Tautología? ", TAUT(F))
+   G = pl"¬((p → q) ∧ r)"
+   println("FNN: ", to_NNF(G))
+   println("FNC: ", to_CNF(G))
+   println("FND: ", to_DNF(G))
+   ~~~~
+
+## Ejemplos
+
+Mostramos a continuación algunos ejemplos, en forma de ejercicios resueltos, de cómo usar JuLIus para resolver y comprobar problemas de los distintos capítulos. Todos los widgets muestran el resultado guardado; con JuLIus arrancado, se pueden modificar sus datos para analizar variantes del problema.
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo: Razonamiento por casos
+         ¿Es cierto que $\{p ∨ q, p → r, q → r\} \models r$? Compara las respuestas que dan los tableros y la resolución, y observa el efecto de la estrategia de resolución.
+
+         **_Solución_**
+
+         Basta escribir las premisas y la conclusión en un widget (o en el Analizador) y elegir las herramientas:
+
+         ~~~~ none julius
+         tools: consequence, tableau, resolution
+         premises: p ∨ q; p → r; q → r
+         conclusion: r
+         ~~~~
+
+         La pestaña de consecuencia confirma que $r$ es consecuencia lógica de las premisas. El **tablero** de $\{p ∨ q, p → r, q → r, ¬r\}$ (al que se ha añadido la negación de la conclusión) tiene todas sus ramas cerradas, lo que, por el Teorema de Corrección y Completitud de los tableros, garantiza que el conjunto es insatisfactible. La **resolución** encuentra la cláusula vacía a partir de la forma clausal del mismo conjunto. Al cambiar la estrategia en el desplegable de la pestaña de resolución, la refutación cambia (por ejemplo, con la estrategia positiva se calculan resolventes distintas de las de la estrategia negativa), pero en todos los casos se llega a $\square$. Observa que esto ocurre incluso con las estrategias unitaria e *input*, que no son completas en general (JuLIus lo indica junto a la refutación): que una estrategia incompleta encuentre una refutación prueba la insatisfactibilidad, pero que no la encuentre no probaría nada.
+
+   :::tab:Ejemplo 2
+      !!!ejemplo: Las 4 reinas
+         Usando fórmulas paramétricas, encuentra una forma de colocar 4 reinas en un tablero de $4 × 4$ sin que se ataquen, siendo $r(i,j)$ la variable que indica que hay una reina en la fila $i$ y la columna $j$.
+
+         **_Solución_**
+
+         Las restricciones del problema, tal como se modelan en el capítulo de [Aplicaciones de la LP](../Aplicaciones/index.html), son: en cada fila hay exactamente una reina, y en cada columna y en cada diagonal hay como mucho una. Con fórmulas paramétricas:
+
+         ~~~~ none julius
+         tools: cdcl, dpll
+         formula: ⋀(exactly_one(r(i,j) for j in 1:n) for i in 1:n); ⋀(at_most_one(r(i,j) for i in 1:n) for j in 1:n); ⋀(at_most_one(r(i,j) for i in 1:n, j in 1:n if i - j == d) for d in 1-n:n-1); ⋀(at_most_one(r(i,j) for i in 1:n, j in 1:n if i + j == s) for s in 2:2*n)
+         parameters: n = 4
+         ~~~~
+
+         El conjunto es satisfactible, y el modelo que encuentra DPLL indica dónde colocar las reinas: sus variables verdaderas son $r(1,2)$, $r(2,4)$, $r(3,1)$ y $r(4,3)$, es decir, una reina en la columna 2 de la primera fila, en la columna 4 de la segunda, en la 1 de la tercera y en la 3 de la cuarta. Con JuLIus arrancado, basta cambiar el parámetro `n` para estudiar otros tamaños del tablero: por ejemplo, con `n = 3` el conjunto resulta insatisfactible, ya que no hay ninguna solución.
+
+   :::tab:Ejemplo 3
+      !!!ejemplo: El orden de los cuantificadores
+         Comprueba que $∀x ∃y\, R(x,y) \not\models ∃y ∀x\, R(x,y)$ mostrando un contramodelo.
+
+         **_Solución_**
+
+         Un contramodelo es una estructura en la que la premisa es verdadera y la conclusión falsa. Basta con un universo de dos elementos en el que cada uno está relacionado con el otro:
+
+         ~~~~ none julius
+         logic: FOL
+         tools: structure, consequence
+         premises: ∀x ∃y R(x, y)
+         conclusion: ∃y ∀x R(x, y)
+         structure: universe = {1, 2}; R = {(1, 2), (2, 1)}
+         ~~~~
+
+         En esta estructura, para cada $x$ existe un $y$ relacionado con él (para $1$, el $2$, y para $2$, el $1$), pero no hay ningún $y$ con el que estén relacionados **todos** los elementos: el $1$ no está relacionado consigo mismo, ni el $2$ tampoco. La pestaña de consecuencia llega a la misma conclusión: la consecuencia no se da. En el juego de evaluación, el verificador de $∃y ∀x\, R(x,y)$ pierde siempre: elija el $y$ que elija, el falsador responde con $x = y$.
+
+   :::tab:Ejemplo 4
+      !!!ejemplo: Una respuesta «no se sabe»
+         Estudia con JuLIus la satisfactibilidad del conjunto
+         $$\{∀x\, ¬R(x,x),\ ∀x ∀y ∀z\, (R(x,y) ∧ R(y,z) → R(x,z)),\ ∀x ∃y\, R(x,y)\}$$
+         y explica la respuesta.
+
+         **_Solución_**
+
+         ~~~~ none julius
+         logic: FOL
+         tools: satisfiability, tableau
+         formula: ∀x ¬R(x, x); ∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z)); ∀x ∃y R(x, y)
+         ~~~~
+
+         JuLIus no consigue decidir. El conjunto describe un **orden estricto sin elemento máximo**: es satisfactible (los números naturales con $<$ son un modelo), pero **no tiene modelos finitos**: en un universo finito, la cadena $a_1 R a_2 R a_3 \ldots$ que exige la tercera fórmula tendría que repetir algún elemento, y por la transitividad se tendría $R(a,a)$, en contra de la primera. Por tanto, el tablero no puede cerrarse (el conjunto es satisfactible), pero tampoco termina con una rama abierta, ya que cada aplicación de la regla $δ$ introduce un elemento nuevo; y buscar modelos finitos no sirve. Es un ejemplo concreto de por qué la satisfactibilidad en primer orden no es decidible, y de por qué la respuesta «no se sabe» es inevitable.
+
+   :::tab:Ejemplo 5
+      !!!ejemplo: Unificación y comprobación de ocurrencia
+         ¿Son unificables los átomos $P(x, f(x))$ y $P(f(y), y)$, siendo $x$ e $y$ variables?
+
+         **_Solución_**
+
+         ~~~~ none julius
+         left: P(x, f(x))
+         right: P(f(y), y)
+         variables: x, y
+         ~~~~
+
+         No son unificables. Al unificar los primeros argumentos se obtiene la sustitución $\{x/f(y)\}$, y al aplicarla a los segundos argumentos hay que unificar $f(f(y))$ con $y$, lo que es imposible: la variable $y$ aparece dentro del término $f(f(y))$ (falla la **comprobación de ocurrencia** del algoritmo de unificación del capítulo de [Resolución](../ResolucionLPO/index.html)).
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html#julius), junto con los del resto del libro.

@@ -1,0 +1,1449 @@
+{
+ "Temas/Aplicaciones/img/8reinas.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/Aplicaciones/img/figuras.jl; una solución, calculada. Revisar y marcar como revisada.",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html",
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "Calcular las formas de colocar $N$ reinas en un tablero de $N×N$ de forma que no se ataquen entre sí. ![](../../Temas/Aplicaciones/img/8reinas.png width=300px) Una reina ataca a cualquier otra pieza que se encuentre en su misma fila, columna o diagonal (principal o secundaria).",
+   "Calcular las formas de colocar $N$ reinas en un tablero de $N×N$ de forma que no se ataquen entre sí. ![](img/8reinas.png width=300px) Una reina ataca a cualquier otra pieza que se encuentre en su misma fila, columna o diagonal (principal o secundaria)."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/cebra.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/Aplicaciones/img/figuras.jl; el tablero del puzle con las dos pistas directas. Revisar y marcar como revisada.",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html",
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "En este caso, nos dan cierta información acerca de las características de un pequeño barrio formado por 5 casas en línea, y consiste en deducir qué características tiene cada una de las casas. Se sabe que cada casa tiene exactamente un ocupante de una nacionalidad distinta, está pintada de un color distinto, vive una mascota distinta, el ocupante bebe una bebida distinta y fuma una marca de cigarr",
+   "En este caso, nos dan cierta información acerca de las características de un pequeño barrio formado por 5 casas en línea, y consiste en deducir qué características tiene cada una de las casas. Se sabe que cada casa tiene exactamente un ocupante de una nacionalidad distinta, está pintada de un color distinto, vive una mascota distinta, el ocupante bebe una bebida distinta y fuma una marca de cigarr"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/climatizador.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-4 ![](../../Temas/Aplicaciones/img/climatizador.png align=right width=50%)Tenemos un sistema de climatización con los siguientes componentes: un calefactor, un compresor de aire acondicionado, un termostato, un filtro de aire, un detector de suciedad, una alarma de incendio y un ventilador. El sistema debe cumplir los siguientes estándares:"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/electrico.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-3 ![](../../Temas/Aplicaciones/img/electrico.png align=right width=50%)Hemos montado un circuito eléctrico en una vivienda con varios dispositivos iniciales: un generador que proporcionan energía, un interruptor automático que permite cortar la alimentación, un sensor de fugas de corriente, fusibles, una alarma que avisa de algún cortocircuito, un enchufe en la cocina, y"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/enfermedades.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-6 ![](../../Temas/Aplicaciones/img/enfermedades.png align=right width=50%)Se desea construir un pequeño sistema experto basado en Lógica Proposicional que ayude a un médico a inferir posibles enfermedades y tratamientos a partir de los síntomas, antecedentes y factores de riesgo de un paciente. El sistema debe ser capaz de: * Representar enfermedades, síntomas, anteceden"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/map_coloring.png": {
+  "tipo": "diagrama",
+  "origen": "desconocido",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Grafo de coloreado sobre el mapa de Andalucía: ¿propio? Si el mapa base es ajeno, comprobar su licencia."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html",
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "Dado un mapa dividido en regiones, el problema de coloreado de mapas consiste en asignar un color a cada región de manera que no haya dos regiones adyacentes (que comparten una frontera común) con el mismo color. El objetivo es utilizar el menor número posible de colores para lograr esta tarea. ![](../../Temas/Aplicaciones/img/map_coloring.png width = 40%) $\\quad$",
+   "Dado un mapa dividido en regiones, el problema de coloreado de mapas consiste en asignar un color a cada región de manera que no haya dos regiones adyacentes (que comparten una frontera común) con el mismo color. El objetivo es utilizar el menor número posible de colores para lograr esta tarea. ![](img/map_coloring.png width = 40%) $\\quad$"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/modelado.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "## Introducción ![](img/modelado.png align=left width=50%)En general, el problema del modelado se refiere a la dificultad de representar de manera precisa y efectiva los aspectos relevantes de un dominio particular. Esto implica no solo la identificación de las variables y relaciones clave de cierta área del conocimiento, sino también la formulación de supuestos y simplificaciones que permitan un "
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/rect.jpg": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html",
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-1 ![](../../Temas/Aplicaciones/img/rect.jpg align=right)Un rectángulo se divide en seis rectángulos menores tal y como se indica en la figura adyacente. Demostrar que, si cada uno de los rectángulos menores tiene un lado (base o altura) cuya medida es un número entero, entonces la medida de alguno de los lados (base o altura) del rectángulo mayor (el formado por la unión",
+   "!!!ejercicio:# ![](img/rect.jpg align=right)Un rectángulo se divide en seis rectángulos menores tal y como se indica en la figura adyacente. Demostrar que, si cada uno de los rectángulos menores tiene un lado (base o altura) cuya medida es un número entero, entonces la medida de alguno de los lados (base o altura) del rectángulo mayor (el formado por la unión de los rectángulos menores, y que los "
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/refrigerante.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-2 ![](../../Temas/Aplicaciones/img/refrigerante.png align=right width=50%)Un enfriador industrial tiene varios componentes críticos, y conectamos a él dos elementos para ayudarnos a su mantenimiento: un sistema de control de errores, y un motor de inferencia que nos ayude a detectar qué problemas pueden surgir. Nuestra experiencia en el mantenimiento de estos sistemas no"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/semantica.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "### Preservación Semántica y Corrección ![](img/semantica.png align=right width=40%)Un aspecto crítico en el diseño de representaciones parametrizadas es garantizar que la formulación lógica preserve fielmente la semántica del problema original. Esto implica no solo verificar que las soluciones válidas del problema se correspondan con modelos satisfactorios de la fórmula lógica, sino también que n"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/sistema.png": {
+  "tipo": "ilustracion",
+  "origen": "propia_notebooklm",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html"
+  ],
+  "contexto": [
+   "!!!ejercicio:#Aplicaciones-5 ![](../../Temas/Aplicaciones/img/sistema.png align=right width=50%)Un servidor cuenta con los siguientes sensores/sistemas para controlar el comportamiento de los componentes críticos: * `Power_OK`: La fuente de alimentación entrega tensión adecuada. * `RAM_OK`: El módulo de memoria pasa la prueba POST."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Aplicaciones/img/sudoku.png": {
+  "tipo": "diagrama",
+  "origen": "desconocido",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "regenerar_julia",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Cuadrícula de sudoku. Se puede dibujar desde Julia (propia y reproducible)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Compl/Ejercicios/index.html",
+   "Temas/Aplicaciones/index.html"
+  ],
+  "contexto": [
+   "El Sudoku es un popular juego de lógica que consiste en rellenar una cuadrícula de $9×9$ celdas con números del $1$ al $9$, de manera que cada fila, cada columna y cada una de las nueve subcuadrículas de $3×3$ contengan todos los números del $1$ al $9$ sin repetirse. ![](../../Temas/Aplicaciones/img/sudoku.png width = 20%) El objetivo es completar la cuadrícula siguiendo estas reglas, partiendo de",
+   "El Sudoku es un popular juego de lógica que consiste en rellenar una cuadrícula de $9×9$ celdas con números del $1$ al $9$, de manera que cada fila, cada columna y cada una de las nueve subcuadrículas de $3×3$ contengan todos los números del $1$ al $9$ sin repetirse. ![](img/sudoku.png width = 20%) El objetivo es completar la cuadrícula siguiendo estas reglas, partiendo de una configuración inicia"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/rp2.jpg": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "Este ejemplo ilustra un proceso de refutación (pero representado gráficamente, y no como lista): ![](./img/rp2.jpg width=50%) $\\quad$",
+   "!!!ejemplo:# Resolución Lineal y Positiva ![](./img/rp2.jpg width=400px) $\\quad$"
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img10.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "$S=\\{\\{a\\},\\{b,a\\},\\{b\\},\\{¬c,a\\},\\{¬c,b\\},\\{¬a,¬b,c\\},\\{¬c\\}\\}$ ![](.\\img\\t3img10.png) Por lo que $S$ es inconsistente."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img11.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "$S=\\{\\{¬a,c,¬b\\},\\{a\\},\\{a,¬b,¬c\\},\\{b,a\\},\\{¬c,a\\},\\{¬c,¬b\\}\\}$ ![](.\\img\\t3img11.png) Por lo que $S$ es consistente y sus modelos son: $\\{a=1,b=0,c=0\\}$ y $\\{a=1, b=0,c=1\\}$ ($\\{a\\}$ aparece como unitaria, $\\{¬b\\}$ añadida por división, y $c$ no se usa, por eso aparece con los dos posibles valores)."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img12.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "$S=\\{\\{¬b,¬a\\},\\{a,¬b\\},\\{b,¬a\\}\\}$ ![](.\\img\\t3img12.png) Por lo que $S$ es consistente y tiene el modelo $\\{a=0,b=0\\}$."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img13a.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "1. El primer paso es pasar todas las fórmulas a forma clausal, o lo que es lo mismo, $FNC$. Para ello, haremos uso de tableros semánticos transformando a $FND$ las negaciones de cada fórmula: ![](img/t3img13a.png) ![](img/t3img13b.png)"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img13b.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "![](img/t3img13a.png) ![](img/t3img13b.png) Por lo que la forma clausal de $U$ queda: $\\{\\{¬r, p, q\\},\\{r, ¬p\\},\\{r, ¬q\\},\\{¬s, p\\},\\{s, r, t\\}\\}$."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img14.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "Lo que significa que el árbol de DPLL debería salir con todas sus ramas cerradas (con contradicciones): ![](.\\img\\t3img14.png) Vemos que no es así, y que tiene ramas abiertas, por lo que el conjunto de cláusulas considerado es satisfactible y por tanto: $U\\not\\models p$."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img15.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "3. Por un razonamiento análogo al anterior, $U \\models ¬p → (q ∨ t) ⇔ U ∪ \\{¬(¬p → (q ∨ t))\\}$ es insatisfactible, lo que se traduce en que DPLL debe dar todas sus ramas cerradas (con contradicciones): ![](.\\img\\t3img15.png) Que en este caso es cierto, y por tanto sí se verifica la consecuencia lógica que nos preguntaba el enunciado."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img8.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "ya dada en forma clausal, entonces: ![](.\\img\\t3img8.png width=600px) Por lo que, como todas las ramas salen cerradas, con la cláusula vacía, el conjunto $S$ es insatisfactible."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasClausalesDPLLResolucion/img/t3img9.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasClausalesDPLLResolucion/index.html"
+  ],
+  "contexto": [
+   "Si $S=\\{\\{p,q,r\\}, \\{¬p,q,r\\},\\{p,¬q\\},\\{p,r\\},\\{¬p,¬q,r\\},\\{¬q,q,¬r\\},\\{¬p,¬q,¬r\\}\\}$ ![](.\\img\\t3img9.png width=550px) Por lo que $S$ es satisfactible, y un modelo suyo sería $v(p)=0$, $v(q)=0$ y $v(r)=1$ (de la aplicación de cláusulas unitarias de la rama abierta: $\\{¬p\\}$ añadida por división, y $\\{r\\}$ y $\\{¬q\\}$ como resultado de las propagaciones sucesivas)."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/FormasNormalesLP/img/t3img7.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/FormasNormalesLP/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, si $F$ es la fórmula $s ∧ ((r → p) → q)$, para calcular una $FNC$ suya, calculamos un tablero completo para $¬F$: ![](img/t3img7.png width=500px) Y, por tanto, una $FNC$ de $F$ sería: $s∧ (r ∨ q) ∧ (¬p ∨ q)$."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Historia/img/150px-impossible_cube_illusion_angle.svg.png": {
+  "tipo": "ilustracion",
+  "origen": "ajena_libre",
+  "autor": "4C",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Impossible_cube_illusion_angle.svg",
+  "licencia": "CC BY-SA 3.0",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Impossible cube illusion angle.svg); comprobado el 26-11-2026 (Claude).",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "ajena_libre",
+   "fuente_probable": "Wikimedia Commons: Impossible_cube_illusion_angle.svg",
+   "accion": "buscar_commons",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Cubo imposible: de Wikimedia Commons (el nombre del fichero lo indica); comprobar su licencia y atribuir."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "!!!alg ![](img/150px-impossible_cube_illusion_angle.svg.png align=\"left\")Un profesor de lógica anuncia a su clase que habrá un examen la semana que viene, pero no dirá qué día, sino que será una sorpresa. Los alumnos deducen que el examen no podrá ser el viernes: ya que si se hiciera el viernes, esa misma mañana ya sabrían que se tiene que hacer ese día (porque no ha sido antes) y, por lo tanto, n"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Historia/img/ANWhitehead.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:ANWhitehead.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (ANWhitehead.jpg); comprobado el 26-11-2026 (Claude).",
+  "propuesta": {
+   "tipo": "retrato",
+   "origen": "ajena_libre",
+   "fuente_probable": "Wikimedia Commons (por confirmar)",
+   "accion": "buscar_commons",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Retrato de Alfred North Whitehead: imagen antigua, probablemente de dominio público. Buscar la versión de Wikimedia Commons y atribuirla."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "![A. N. Whitehead](img/ANWhitehead.jpg align=\"right\" width=125px)Russell trabajó alrededor de este problema reformulando las Matemáticas en términos de una jerarquía de conjuntos. Los conjuntos de una jerarquía determinada sólo pueden contener conjuntos de jerarquías inferiores. Su trabajo culminó en el *Principia Mathematica* [@principia], un trabajo conjunto con **Alfred North Whitehead**, que d"
+  ],
+  "alt": "A. N. Whitehead",
+  "existe": true
+ },
+ "Temas/Historia/img/artes-liberales.jpg": {
+  "tipo": "ilustracion",
+  "origen": "ajena_libre",
+  "autor": "Herrad de Landsberg (copia coloreada de c. 1818 del original de c. 1180)",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hortus_Deliciarum,_Die_Philosophie_mit_den_sieben_freien_K%C3%BCnsten.JPG",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Hortus Deliciarum, Die Philosophie mit den sieben freien Künsten.JPG; versión de 960 px); comprobado el 28-11-2026 (Claude). Sustituye a trivium.jpg y quadrivium.jpg (origen sin confirmar, en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "## Del Trivium al Quadrivium: Orígenes de la Lógica ![La Filosofía y las siete artes liberales (_Hortus deliciarum_, Herrad de Landsberg, s. XII): en el anillo, las tres del _trivium_ (Gramática, Retórica y Dialéctica) y las cuatro del _quadrivium_ (Música, Aritmética, Geometría y Astronomía)](img/artes-liberales.jpg align=\"left\" width=300px)La palabra _Trivium_ tiene una interesante etimología: s"
+  ],
+  "alt": "La Filosofía y las siete artes liberales (_Hortus deliciarum_, Herrad de Landsberg, s. XII): en el anillo, las tres del _trivium_ (Gramática, Retórica y Dialéctica) y las cuatro del _quadrivium_ (Música, Aritmética, Geometría y Astronomía)",
+  "existe": true
+ },
+ "Temas/Historia/img/bacon.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Paul van Somer I / Formerly attributed to Frans Pourbus the Younger",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Somer_Francis_Bacon.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Somer Francis Bacon.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "![](img/rosa-democrito-protagoras.jpg align=\"left\" width=30%) El estudio de la Lógica, tal y como la entendemos actualmente, fue iniciado por los **Sofistas**, que fueron famosos por sus debates formales. En algún momento, trataron de idear un sistema objetivo de reglas para determinar más allá de toda duda quién había ganado una discusión, y la lógica fue concebida originalmente para este propósi"
+  ],
+  "alt": "Francis Bacon",
+  "existe": true
+ },
+ "Temas/Historia/img/boole.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:George_Boole_color.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (George Boole color.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "## $2$ª era de la Lógica: Lógica Algebraica (mediados y finales del siglo XIX) ![George Boole](img/boole.jpg align=\"right\" width=150px)En 1847, **George Boole**, en [_*The Mathematical Analysis of Logic*_](https://archive.org/download/mathematicalanal00booluoft/mathematicalanal00booluoft.pdf) [@boole1847] intentó formular la lógica en términos de un lenguaje matemático. Las reglas de inferencia fu"
+  ],
+  "alt": "George Boole",
+  "existe": true
+ },
+ "Temas/Historia/img/cantor.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Georg_Cantor2.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Georg Cantor2.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "Con ello, el rigor de las pruebas matemáticas aumentó dramáticamente, evitando problemas como el que había sufrido Cauchy (por ejemplo, en el campo del Análisis Matemático, la definición, ahora estándar, que hace uso de ϵ-δ para el límite resolvió el problema que había encontrado). ![George Cantor](img/cantor.jpg align=\"right\" width=125px)Con el rigor de esta nueva formalización, **Cantor** pudo a"
+  ],
+  "alt": "George Cantor",
+  "existe": true
+ },
+ "Temas/Historia/img/carroll-1863.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Oscar Gustave Rejlander",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Lewis_Carroll_1863.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Lewis Carroll 1863.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "Aunque este tipo de similitudes pueden, en efecto, mostrar propiedades interesantes y fructíferas, desafortunadamente Boole a veces llevaba la analogía demasiado lejos y, por ejemplo, intentó hacer una operación de conjuntos análoga a la división, aunque no existe tal operación en la lógica. ![Lewis Carroll](img/carroll-1863.jpg align=\"right\" width=150px)Poco después, al trabajo de Boole le seguir"
+  ],
+  "alt": "Lewis Carroll",
+  "existe": true
+ },
+ "Temas/Historia/img/cauchy-1901.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Augustin-Louis_Cauchy_1901.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Augustin-Louis Cauchy 1901.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "A medida que las pruebas matemáticas se volvieron más sofisticadas, también las paradojas comenzaron a aparecer en ellas, al igual que en el lenguaje natural. ![A. Louis Cauchy](img/cauchy-1901.jpg align=\"right\" width=150px)Por ejemplo, en 1820: **Cauchy** *demostró* que para todas las secuencias infinitas $$f_1(x),f_2(x),...$$"
+  ],
+  "alt": "A. Louis Cauchy",
+  "existe": true
+ },
+ "Temas/Historia/img/eniac-programadores.jpg": {
+  "tipo": "foto",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Glen_Beck_and_Betty_Snyder_program_the_ENIAC_in_building_328_at_the_Ballistic_Research_Laboratory.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Glen Beck and Betty Snyder program the ENIAC in building 328 at the Ballistic Research Laboratory.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "Algunas de las aplicaciones más básicas de la Lógica a la Computación son: 1. ![](img/eniac-programadores.jpg align=\"right\" width=300px)**Circuitos Booleanos**: El diseño de hardware construido a partir de puertas que implementan primitivas de Lógica Booleana. Esto constituye la base del diseño digital moderno. Aunque se diseñaron máquinas para trabajar directamente con representaciones decimales "
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Historia/img/frege.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Young_frege.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Young frege.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "también era una función continua. Pero en 1826 **Abel** encontró un contraejemplo, probando así que la *demostración* de Cauchy no podía ser correcta. ![Gottlob Frege](img/frege.jpg align=\"right\" width=150px)Para tratar temas como estos, en 1879 **Frege** propuso la lógica como lenguaje para las Matemáticas. Este desarrollo fue anticipado mucho tiempo antes por **Leibniz**, pero hasta finales del "
+  ],
+  "alt": "Gottlob Frege",
+  "existe": true
+ },
+ "Temas/Historia/img/godel.png": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:1925_kurt_g%C3%B6del_(cropped).png",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (1925 kurt gödel (cropped).png); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "!!!alg:Hipótesis del Continuo ![Kurt Gödel](img/godel.png align=\"right\" width=150px)Por ejemplo, una pregunta natural que surgió de la prueba de Cantor acerca de infinitos grandes fue: ¿cuál es la relación entre $2^{ℵ_0}$ y $ℵ_1$? Se conjeturó que $2^{ℵ_0}=ℵ_1$, que se conoció como la *Hipótesis del Continuo* (CH). A pesar de muchos intentos de probarlo y refutarlo, nadie tuvo éxito. Más tarde, en"
+  ],
+  "alt": "Kurt Gödel",
+  "existe": true
+ },
+ "Temas/Historia/img/hilbert.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Hilbert.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Hilbert.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "$$0,1,2,...ℵ_0,ℵ_1,...$$ ![David Hilbert](img/hilbert.jpg align=\"right\" width=150px)Luego, a principios del siglo XX, **David Hilbert**, el matemático más prominente de su tiempo y uno de los más grandes de la historia, propuso un gran programa para idear un procedimiento formal único del que derivar toda la verdad matemática: _*Una vez que se establece un formalismo lógico, se puede esperar que s"
+  ],
+  "alt": "David Hilbert",
+  "existe": true
+ },
+ "Temas/Historia/img/prolog.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "CC BY-NC-SA 4.0",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (28-11-2026, Claude): Temas/Historia/img/figuras.jl; un programa Prolog y su consulta. Sustituye a prolog_logo.gif (logotipo de origen desconocido, en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "1. ![](img/eniac-programadores.jpg align=\"right\" width=300px)**Circuitos Booleanos**: El diseño de hardware construido a partir de puertas que implementan primitivas de Lógica Booleana. Esto constituye la base del diseño digital moderno. Aunque se diseñaron máquinas para trabajar directamente con representaciones decimales (como ENIAC), se descubrió que trabajar en la Lógica Booleana era mucho más"
+  ],
+  "alt": "Un programa Prolog: hechos, una regla y una consulta que se responde por resolución",
+  "existe": true
+ },
+ "Temas/Historia/img/rosa-democrito-protagoras.jpg": {
+  "tipo": "ilustracion",
+  "origen": "ajena_libre",
+  "autor": "Salvator Rosa",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Salvator_Rosa_-_D%C3%A9mocrite_et_Protagoras.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Salvator Rosa - Démocrite et Protagoras.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "- **Desarrollo de habilidades de pensamiento**: La Lógica en el Trivium no solo se aplica a la resolución de problemas, sino que también desarrolla habilidades de pensamiento crítico, de análisis y de resolución de problemas, que son útiles en todas las áreas de la vida. ![](img/rosa-democrito-protagoras.jpg align=\"left\" width=30%) El estudio de la Lógica, tal y como la entendemos actualmente, fue"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Historia/img/russell.jpg": {
+  "tipo": "retrato",
+  "origen": "ajena_libre",
+  "autor": "Autor desconocido",
+  "fuente": "https://commons.wikimedia.org/wiki/File:Bertrand_Russell_in_1907.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (Bertrand Russell in 1907.jpg); comprobado el 26-11-2026 (Claude). Sustituye a una imagen de origen sin confirmar (en img/_antiguos/).",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "_*Una vez que se establece un formalismo lógico, se puede esperar que sea posible un tratamiento sistemático, por así decirlo, computacional, de las fórmulas lógicas, lo que correspondería en cierto modo a la teoría de las ecuaciones en Álgebra*._ ![Bertrand Russell](img/russell.jpg align=\"right\" width=150px)El primer gran obstáculo se produjo cuando **Bertrand Russell** descubrió que la Teoría de"
+  ],
+  "alt": "Bertrand Russell",
+  "existe": true
+ },
+ "Temas/Historia/img/sistema-experto.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/Historia/img/figuras.jl; arquitectura de un sistema experto. Revisar y marcar como revisada.",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Historia/index.html"
+  ],
+  "contexto": [
+   "4. **Semántica Formal**: Para asegurar que diferentes implementaciones de un lenguaje de programación produzcan los mismos resultados, los lenguajes de programación deben tener una semántica formal. La Lógica proporciona la herramienta para desarrollar esa semántica. 5. **Validación de Diseño y Verificación**: para verificar la corrección de un diseño con una certeza superior a la de las pruebas c"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/Julia/img/tipos.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/Julia/img/figuras.jl; árbol de tipos, comprobado con <:. Revisar y marcar como revisada.",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/Julia/index.html"
+  ],
+  "contexto": [
+   "Julia tiene una variedad de tipos básicos que pueden representar datos atómicos como números, valores de verdad, caracteres, o datos compuestos como cadenas, matrices, tuplas y diccionarios. También podemos definir nuestros propios tipos. ![](./img/tipos.png width=70%) Podemos ver el tipo de una variable o dato utilizando la función `typeof`."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/SintaxisSemanticaLP/img/960px-La_scuola_di_Atene.jpg": {
+  "tipo": "ilustracion",
+  "origen": "ajena_libre",
+  "autor": "Raphael",
+  "fuente": "https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+  "licencia": "Dominio público",
+  "accion": "atribuir",
+  "nota": "Wikimedia Commons (\"The School of Athens\" by Raffaello Sanzio da Urbino.jpg); comprobado el 26-11-2026 (Claude).",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "ajena_libre",
+   "fuente_probable": "Wikimedia Commons: La_scuola_di_Atene.jpg",
+   "accion": "atribuir",
+   "como": "",
+   "confianza": "alta",
+   "observacion": "La escuela de Atenas (Rafael): dominio público; la reproducción de Commons suele serlo también. Atribuir."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLP/index.html"
+  ],
+  "contexto": [
+   "* La **Lógica Informática/Computacional** es la rama de la Lógica Matemática que se encarga de estudiar las formas en que se pueden inferir verdades de una forma válida, pero con un enfoque práctico y computacional, explicitando los mecanismos de representación del conocimiento y la complejidad computacional de los algoritmos desarrollados, y con el objetivo de poder implementar las estructuras de"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/SintaxisSemanticaLP/img/logica-proposicional.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/SintaxisSemanticaLP/img/figuras.jl; mapa conceptual de la lógica proposicional. Revisar y marcar como revisada.",
+  "propuesta": {},
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLP/index.html"
+  ],
+  "contexto": [
+   "Comencemos, pues, por la variante más simple (y más conocida) detallando cómo se definen concretamente cada uno de estos puntos. Siempre que podamos, y tenga sentido, daremos también una implementación en Julia de los elementos que vayamos viendo con el fin de disponer de una implementación orientada a la resolución de problemas reales. ![](img/logica-proposicional.png width=760px) ## Sintaxis de "
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/SintaxisSemanticaLP/img/t1img1.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLP/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, la fórmula $¬( ¬(p ∨ q) → ( ¬r ∧ s))$ tiene asociada el **árbol de formación** siguiente: ![](img\\t1img1.png) De abajo a arriba, el árbol muestra, paso a paso, cómo obtener la fórmula que hay en su raíz partiendo de las variables proposicionales $p$, $q$, $r$ y $s$ que aparecen en sus hojas y las correspondientes conectivas lógicas."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/SintaxisSemanticaLP/img/t1img3.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLP/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, el cálculo del valor de $F = ¬( ¬(p ∨ q) ∨ ( ¬r ∨ s))$ respecto de la valoración $v = \\{p=1,\\ q=1,\\ r=0,\\ s=0 \\}$ (solo indicamos el valor de las variables que intervienen en $F$) sería: ![](img/t1img3.png) $\\quad$"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/SintaxisSemanticaLPO/img/representacion.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/SintaxisSemanticaLPO/img/figuras.jl; mapa conceptual. Revisar y marcar como revisada.",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Mapa conceptual (estilo CmapTools) del autor."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLPO/index.html"
+  ],
+  "contexto": [
+   "# Sintaxis y Semántica de la Lógica de Primer Orden ![](img/representacion.png align=\"right\" width=50%)Aunque la Lógica Proposicional posee un semántica sencilla y existen algoritmos de decisión completos y correctos (aunque no eficientes) para los problemas básicos (**SAT**, **TAUT** y **Problema de la consecuencia**), su expresividad es bastante limitada, lo que hace que muchas situaciones no se"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/SintaxisSemanticaLPO/img/t1img4.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/SintaxisSemanticaLPO/img/figuras.jl; árbol de formación. Revisar y marcar como revisada.",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "media",
+   "observacion": "Diagrama del curso (árbol/tablero/refutación con el estilo de las figuras del autor)."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/SintaxisSemanticaLPO/index.html"
+  ],
+  "contexto": [
+   "Por ejemplo, para la fórmula $∀ x\\ (R(x) → \\left( L(x, \\boldsymbol{Cesar}) ∨ O(x, \\boldsymbol{Cesar}) \\right)$, se tendría el Árbol de Formación asociado: ![](.\\img\\t1img4.png) El mismo árbol, construido por JuLIus (cambia la fórmula para ver otros; un nombre ligado por un cuantificador es una variable, y cualquier otro, una constante):"
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/TablerosSemanticosLP/img/TS.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "Fernando Sancho Caparrini",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "Figura propia y reproducible (26-11-2026, Claude): Temas/TablerosSemanticosLP/img/figuras.jl; tablero de {(p ∨ q) ∧ ¬r, p → r}. Revisar y marcar como revisada.",
+  "propuesta": {
+   "tipo": "ilustracion",
+   "origen": "desconocido",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "",
+   "confianza": "baja",
+   "observacion": "Ilustración de estilo «plano técnico», con aspecto de generada con IA (¿por el autor?). Confirmar el origen y, si es propia, marcarla así."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLP/index.html"
+  ],
+  "contexto": [
+   "## Introducción ![](img/TS.png align=right width=30%)El método de Tableros Semánticos proporciona un **algoritmo para la decisión de la satisfactibilidad de un conjunto de fórmulas sin necesidad de preprocesamiento**. Su forma de operar consiste en ir manipulando los conjuntos de fórmulas por medio de operaciones que mantienen la consistencia simplificando las fórmulas desde su formato original ha"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLP/img/t2lp2.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLP/index.html"
+  ],
+  "contexto": [
+   "El siguiente tablero es el Tablero para $¬F$: ![](img/t2lp2.png width=90%) De forma que los modelos de $F$ corresponden al conjunto de modelos dados por cada una de las hojas abiertas del tablero construido para $F$, y los contramodelos corresponderán al de los modelos dados para $¬F$."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLP/img/t2lp3.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLP/index.html"
+  ],
+  "contexto": [
+   "1. Según el Teorema de Corrección y Completitud, un conjunto de fórmulas es consistente si y sólo si posee un tablero abierto. De manera que el problema se reduce a calcular un tablero completo del conjunto $\\{(p ∨ q → r) , (t → ¬r) , ¬(¬t → q) \\}$, (si este conjunto es consistente entonces las tres fórmulas lo son simultáneamente, luego $F$ lo es también): ![](img/t2lp3.png width=600px) Como el t"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLP/img/t2lp4.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLP/index.html"
+  ],
+  "contexto": [
+   "2. Teniendo en cuenta que: $F ∈ TAUT ⟺ ¬F ∉ SAT$, entonces para probar que $F = (p ∨ q → r) → ( ¬r → ¬p)$ es tautología, basta comprobar que el tablero para $\\neg F$ es cerrado (no tiene ninguna hoja abierta): ![](img/t2lp4.png width=400px) De forma que, en efecto, $¬F∉ SAT$, luego $F ∈ TAUT$."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLP/img/t2lp5.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLP/index.html"
+  ],
+  "contexto": [
+   "3. Como se tiene que: $U \\models F ⇔ U ∪ { ¬F}$ es insatisfactible, entonces para comprobar si se da la consecuencia lógica basta comprobar que el tablero correspondiente a $\\{p → q, q → r, ¬(p → r) \\}$ es cerrado (observa que hemos añadido la negación de lo que queremos probar). De forma que: ![](img/t2lp5.png width=400px) O, equivalentemente, $U ∪ {¬F} ∉ SAT$ y, por tanto, $U \\models F$."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpo1.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "Un tablero completo (en este caso, finito) para el conjunto $\\{∃ x \\, Q(x),\\ ∀ x \\, (Q(x) → R(x)),\\ ∀ x \\, ¬R(x)\\}$ podría ser: ![](.\\img\\t2lpo1.png) El tablero que construye JuLIus para el mismo conjunto (cada fórmula lleva el número de la fórmula de la que procede y la regla aplicada; cambia el conjunto para ver otros):"
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpo2.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "**Solución** ![](.\\img\\t2lpo2.png) El tablero sale cerrado, por tanto el conjunto es inconsistente."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpo3.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "Operando del mismo modo que en los casos anteriores: ![](.\\img\\t2lpo3.png) En este caso vemos que la rama derecha es abierta, puesto que no hay más términos cerrados sobre los que aplicar las fórmulas de tipo $\\gamma$ y el resto de fórmulas son no usables. Vamos a intentar, entonces, dar un modelo a partir de la información que muestra esa rama y que pruebe que el conjunto sea satisfactible."
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpo4.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "**Solución** ![](img/t2lpo4.png) En este caso, el tablero no puede cerrar la única rama que tiene (observa que la presencia de la fórmula 1 es de tipo $\\gamma$ y genera continuamente términos cerrados con los que poder seguir añadiendo nuevos nodos)."
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpoeq1.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "La reducción del problema $TAUT$ a $SAT$ se hace por medio del siguiente resultado que vimos en temas anteriores: $F ∈ TAUT ⇔ ¬F ∉ SAT$. Por tanto, basta ver que un tablero completo para la negación de la fórmula que nos dan es cerrado: ![](img/t2lpoeq1.png width=270px) En JuLIus, el tablero se construye de forma automática:"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpoeq2.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "Siguiendo un razonamiento similar al ejemplo anterior, basta comprobar que un tablero completo para la negación de la fórmula es cerrado: ![](img/t2lpoeq2.png width=300px) En JuLIus:"
+  ],
+  "alt": "",
+  "existe": true
+ },
+ "Temas/TablerosSemanticosLPO/img/t2lpoeq3.png": {
+  "tipo": "diagrama",
+  "origen": "propia",
+  "autor": "",
+  "fuente": "",
+  "licencia": "",
+  "accion": "mantener",
+  "nota": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+  "propuesta": {
+   "tipo": "diagrama",
+   "origen": "propia",
+   "fuente_probable": "",
+   "accion": "mantener",
+   "como": "plot_TS(TS(F)) en un img/figuras.jl del capítulo",
+   "confianza": "media",
+   "observacion": "Tablero semántico del curso. Los de LP podrían regenerarse con plot_TS (librería del libro), reproducibles."
+  },
+  "revisado": true,
+  "paginas": [
+   "Temas/TablerosSemanticosLPO/index.html"
+  ],
+  "contexto": [
+   "es inconsistente, o lo que es lo mismo, si un tablero completo suyo es cerrado: ![](.\\img\\t2lpoeq3.png width=200px) El tablero de JuLIus, que cierra las ramas por congruencia de las igualdades (como se explica en el recuadro de código siguiente):"
+  ],
+  "alt": "",
+  "existe": true,
+  "sin_uso": true
+ }
+}

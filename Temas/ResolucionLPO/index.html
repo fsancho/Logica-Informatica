@@ -1,0 +1,515 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Resolución y Unificación
+
+Este capítulo se basa fuertemente en el capítulo de resolución que vimos para el caso proposicional. Aquí solo mostraremos algunas ideas de cómo podemos usar algunos de los resultados vistos en los temas anteriores para aprovechar los algoritmos que tenemos en el caso más general de Primer Orden.
+
+## Resolución LPO Básica
+
+Tras haber visto la Resolución Proposicional y el Teorema de Herbrand, tenemos una primera forma, rudimentaria y algo ineficiente, de adaptarla a un mecanismo para Lenguajes de Primer Orden: 
+
+!!!teorema:# Resolución LPO Básica
+    Si queremos saber si un conjunto de fórmulas, $\Sigma$, de un LPO es consistente, basta obtener la **extensión de Herbrand de $\Sigma$**, $EH(\Sigma)$, pasarlo a forma clausal y, aplicando el **Teorema de Herbrand**, verificar por medio de Resolución Proposicional si $EH(\Sigma)$ es refutable/consistente.
+
+!!!ejemplo:#
+     Por ejemplo, si (tras haber obtenido una forma clausal) 
+     $$Σ =\{¬P(a,y) ∨ ¬P(y,a),\ P(a,b) ∨ P(a,x),\ P(b,a)\}$$
+
+    Podemos obtener una refutación de $Σ$ aplicando el Teorema de Herbrand y Resolución Proposicional:
+    $$EH(Σ) = \{¬P(a,a),\ ¬P(a,b) ∨ ¬P(b,a),\ P(a,b) ∨ P(a,a),\ P(a,b),\ P(b,a)\}$$
+
+    $$\begin{array}{lll}
+    1. & ¬P(a,b) ∨ ¬P(b,a)  & [[\text{ Hipótesis }]] \\
+    2. & P(a,b)             & [[\text{ Hipótesis }]] \\
+    3. & ¬P(b,a)            & [[Res(1,2)]] \\
+    4. & P(b,a)             & [[\text{ Hipótesis }]] \\
+    5. & \square            & [[Res(3,4)]]
+    \end{array}$$
+
+    De donde se deduce que $Σ$ es inconsistente.
+
+Este método tiene el problema de que, como hemos visto, es fácil que $EH(\Sigma)$ sea un conjunto infinito de cláusulas, por lo que es inviable generar primero la Extensión de Herbrand y manipularla proposicionalmente después. 
+
+Aunque hemos visto que el Teorema de Compacidad asegura que, si es refutable, hace falta solo un subconjunto finito de ellas para obtener una contradicción, no sabemos a priori cuántas  ni cuáles son, y en el mejor de los casos necesitamos generar muchas cláusulas *proposicionales* que no usaremos en el proceso de alcanzar la cláusula vacía.
+
+## Resolución Restringida
+
+!!!side:#
+    Y no podemos tener la esperanza de obtener tal estrategia eficiente y general debido a la indecidibilidad de la LPO.
+Por tanto, una primera opción general, que resulta factible desde el punto de vista del consumo de recursos, pasa por generar *solo* aquellas cláusulas de la extensión de Herbrand que finalmente se usarán para alcanzar la cláusula vacía. Por supuesto, sin una estrategia de cómo elegir cuáles serán las cláusulas útiles y con qué asignación de términos cerrados se obtienen, esta opción no asegura encontrar el camino a la solución $^#$.
+
+En este caso, decimos que realizamos una **Resolución Restringida** (nos restringimos al hecho de sustituir todas las variables libres de las cláusulas iniciales por términos cerrados del lenguaje hasta obtener fórmulas cerradas y abiertas), por lo que realmente no conseguimos una mejora apreciable respecto al método de resolución proposicional aplicado a la Extensión de Herbrand.
+
+Por ello, puede considerarse que la resolución restringida no es más que una reordenación del método de resolución proposicional aunque con una gran ventaja: evita el cálculo previo de todas las fórmulas cerradas, algo que puede ser esencial para que el problema sea abordable.
+
+!!!side:#
+    Observa que sustituimos todas las variables libres de las cláusulas iniciales por términos cerrados del lenguaje hasta obtener fórmulas cerradas y abiertas, y luego aplicamos resolución proposicional a las cláusulas obtenidas.
+!!!ejemplo:#
+    Por ejemplo, si 
+    $$Σ = \{ ¬P(a, y) ∨ ¬P(y, z) ∨ ¬P(z, y),\ P(x, f (x)) ∨ P(a, x),\ P(f (x), x) ∨ P(a, x)\}$$
+    Para probar que $Σ$ es refutable:
+    $$\begin{array}{lll}
+    1. & ¬P(a, y) ∨ ¬P(y, z) ∨ ¬P(z, y) & [[ \text{ Hipótesis }]] \\
+    2. & P(x, f (x)) ∨ P(a, x) & [[ \text{ Hipótesis }]] \\
+    3. & P(a, f (a)) & [[\ Res(1, 2),\ θ_1 = \{y/a, z/a\},\ θ_2 = \{x/a\}\ ]] \\
+    4. & ¬P(f (a), a) & [[\ Res(1, 3),\ θ_1 = \{y/f (a), z/a\},\ θ_2 = ∅\ ]] \\
+    5. & P(f (x), x) ∨ P(a, x) & [[ \text{ Hipótesis }]] \\
+    6. & P(a, a) & [[\ Res(5,4),\ θ_1 = \{x/a\},\ θ_2 = ∅\ ]] \\
+    7. & □ & [[\ Res(1, 6),\ θ_1 = \{y/a, z/a\},\ θ_2 = ∅\ ]]
+    \end{array}$$
+    donde $θ_1$ y $θ_2$ son los unificadores que hemos utilizado en cada paso, respectivamente, en la primera y segunda cláusula que interviene en cada resolvente $^#$.
+
+## Resolución no Restringida
+
+Una opción más interesante consiste en utilizar un recurso similar pero sin necesidad de llegar a hacer sustituciones de todas las variables libres por términos cerrados. La idea consiste en realizar sustituciones más generales que permitan reutilizar cálculos intermedios incluso aunque aparezcan variables libres en las expresiones. 
+
+!!!ejemplo:#
+    Por ejemplo, si tenemos las cláusulas $C_1 = P(x)$ y $C_2 = ¬P(f(y))$, podemos hacer una resolución entre ellas sin necesidad de sustituir $x$ por un término cerrado, sino que podemos hacer la sustitución $θ = \{x/f(y)\}$, obteniendo la cláusula $□$.
+
+En este caso, decimos que realizamos una **Resolución no Restringida**, y permite un mejor aprovechamiento de cálculos intermedios, ahorrando sustituciones completas que pueden simplificarse y reutilizarse si se hacen sustituciones más generales.
+
+!!!side:#
+    Observa cómo, en este caso, no sustituimos todas las variables libres de las cláusulas iniciales por términos cerrados del lenguaje, sino que hacemos sustituciones más generales que permiten reutilizar cálculos intermedios.
+!!!ejemplo:#
+    Por ejemplo, si tenemos el conjunto de cláusulas:
+    $$Σ = \{R(x, y) ∨ R(y, z),\ ¬R(x, f (x))\}$$
+    Podemos ver que $Σ$ es refutable haciendo resolventes entre cláusulas que comparten variables $^#$:
+    $$\begin{array}{lll}
+    1. & R(x, y) ∨ R(y, z) & [[\text{ Hipótesis }]] \\
+    2. & ¬R(u, f (u)) & [[\text{ Hipótesis (renombramos) }]] \\
+    3. & R(f (u), z) & [[\ Res(1, 2),\ θ_1 = \{x/u, y/f (u)\}\ ]] \\
+    4. & □ & [[\ Res(2, 3),\ \text{renombramos } u/v \text{ en } 2,\ θ_1 = \{v/f (u)\},\ θ_2 = \{z/f (f (u))\}\ ]]
+    \end{array}$$
+
+    La refutación que encuentra JuLIus, con el unificador de cada paso (las variables de las cláusulas son universales, así que se escriben las fórmulas con sus cuantificadores):
+
+    ~~~~ none julius
+    logic: FOL
+    tools: resolution
+    formula: ∀x ∀y ∀z (R(x, y) ∨ R(y, z)); ∀x ¬R(x, f(x))
+    ~~~~
+
+!!!code:# Julia
+   <details>
+   La librería de Lógica de Primer Orden del libro ([`FirstOrderLogic/src/resolution.jl`](../../Julia/Librerias/FirstOrderLogic/src/resolution.jl)) hace directamente resolución no restringida: no calcula la extensión de Herbrand, sino que, para resolver dos cláusulas, renombra las variables de una para que no compartan ninguna (como hemos hecho en el ejemplo al pasar de $x$ a $u$) y busca el unificador más general de los dos literales, que veremos en la sección siguiente. Además, aplica la *factorización*: unificar dos literales de una misma cláusula para convertirlos en uno (el primer uso de la unificación que veremos en esa sección).
+   </details>
+
+!!!code:# Pruébalo
+   Las cláusulas se obtienen de las fórmulas con `to_CF` (forma prenex, Skolem y FNC; las variables de las cláusulas son universales, así que se escriben las fórmulas con sus cuantificadores). Con el conjunto del ejemplo de resolución básica:
+
+   ~~~~ Julia live
+   include("FirstOrderLogic.jl")
+   Σ = parse_formula.(["∀y (¬P(a,y) ∨ ¬P(y,a))", "∀x (P(a,b) ∨ P(a,x))", "P(b,a)"])
+   to_CF(Σ)
+   ~~~~
+
+   Con `verbose = true`, `RES_SAT` muestra las cláusulas y la refutación, con el unificador de cada paso (`Fact` es una factorización):
+
+   ~~~~ Julia live
+   RES_SAT(Σ; verbose = true)
+   ~~~~
+
+   Y con el conjunto del ejemplo anterior:
+
+   ~~~~ Julia live
+   Σ2 = parse_formula.(["∀x ∀y ∀z (R(x,y) ∨ R(y,z))", "∀x ¬R(x,f(x))"])
+   RES_SAT(Σ2; verbose = true)
+   ~~~~
+
+
+## Unificación
+
+Los cambios de variable adecuados pueden simplificar expresiones de dos formas posibles:
+
+1.  Haciendo que varios literales de una misma cláusula se conviertan en un mismo literal.
+
+!!!ejemplo:#
+    Por ejemplo, en la cláusula $C = ¬P(a, y) ∨ ¬P(y, z) ∨ ¬P(z, y)$, formada por tres literales, el cambio de variable $θ = \{y/a,\ z/a\}$ reduce la cláusula a una cláusula unitaria: $¬P(a,a)$.
+
+2.  Haciendo que literales (de distinto signo) de dos cláusulas distintas se conviertan en literales complementarios, con el fin de ser usados para aplicar una resolvente entre ambas cláusulas.
+
+!!!ejemplo:#
+    Por ejemplo, si
+    $$Σ=\big\{\ C_1=\{R(f(x),z)\},\ C_2=\{¬R(x,f(x)) \}\ \big\}$$
+
+    1. El cambio de variable $θ_1 = \{x/u,\ z/f(f(u))\}$ hace que $C_1$ se convierta en $R(f(u),f(f(u)))$.
+    2. El cambio de variable $θ = \{x/f(u)\}$ hace que $C_2$ se convierta en $¬R(f(u),f(f(u)))$.
+
+    De esta forma, conseguimos un cambio de variable que permite aplicar una resolución entre las dos cláusulas.
+
+!!!def:# Unificación
+    En cualquiera de los dos casos se dice que el cambio de variable **unifica** los literales que intervienen. Si tal cambio de variable existe, se dice que los literales son **unificables**, y al cambio de variable se le llama **unificador**.
+
+En caso de existir, puede ocurrir que el unificador no sea único, sino que haya varios cambios de variable (no esencialmente iguales) que provocan la unificación de la cláusulas en literales distintos. Entre todos estos unificadores hay algunos que son los más generales posibles, en el sentido de que cualquier otro cambio restringe aún más los valores de las variables que aparecen.
+
+!!!ejemplo:#
+    Por ejemplo, en la cláusula $C = ¬P(a, y) ∨ ¬P(y, z) ∨ ¬P(z, y)$, formada por tres literales:
+    
+    * El cambio de variable $θ = \{y/a,\ z/a\}$ reduce la cláusula a una cláusula unitaria: $¬P(a,a)$.
+    * El cambio de variable $θ = \{z/y\}$ unifica solo los dos últimos literales: $¬P(a,y) ∨ ¬P(y,y)$.
+    
+!!!def:# Unificadores más generales
+    Dados dos cambios de variable, $θ$ y $σ$, que unifican un conjunto de literales, decimos que $θ$ es **más general** que $σ$ (para este conjunto de literales) si existe un tercer cambio de variable, $α$, de forma que $σ=α ∘ θ$.
+
+!!!ejemplo:#
+    Por ejemplo, el cambio de variable $θ = \{x/f(y)\}$ es más general que $σ = \{x/f(g(z))\}$ porque este último es una particularización del primero usando otra sustitución intermedia, $α = \{y/g(z)\}$:
+    $$\{x/f(g(z))\} = \{y/g(z)\} ∘ \{x/f(y)\}$$
+
+Es decir, aplicar $\theta$ en vez de $\sigma$ tiene la ventaja de que permite seguir unificando los literales y, gracias a ello, siguen quedando opciones de hacer otros cambios de variable posteriores y reutilizar las cláusulas obtenidas.
+
+!!!def:# Unificador de máxima generalidad
+    Un unificador se dice que es de **máxima generalidad** (**UMG**) (para un conjunto de literales unificables) si es más general que cualquier otro unificador posible. 
+
+!!!teorema:# Existencia de UMG
+    Si un conjunto de literales son unificables, entonces existe un UMG para ellas.
+
+Además, no solo existe, sino que se puede dar un algoritmo bastante natural y directo para calcular este UMG. Esencialmente, el algoritmo consiste en ir identificando los términos que aparecen en las diversos literales que se quieren unificar y componer (cuando sea posible) una sustitución que haga que esas identificaciones sean posibles. Es un algoritmo recursivo y que se descompone según la casuística de los términos que aparecen en los literales. Si en algún paso no es posible encontrar un unificador, el algoritmo se detiene emitiendo un **fallo** y concluye que no es posible unificar los literales. En caso contrario, el algoritmo termina cuando se han procesado todos los términos y se ha obtenido un UMG.
+
+!!!note:Paradas por fallo en UMG
+    Los posibles fallos a los que nos podemos enfrentar en este proceso, y que indicarían que las expresiones no son unificables, serían:
+
+    *   $UMG(P(\cdot),Q(\cdot))$: donde $P$ y $Q$ son predicados distintos.
+    *   $UMG(x,f(x))$: donde $f$ es un símbolo de función.
+    *   $UMG(f(\cdot),g(\cdot))$: donde $f$ y $g$ son símbolos de función distintos.
+    *   $UMG(t_1,t_2)$: donde $t_1$ y $t_2$ son dos términos cerrados distintos.
+    *   $UMG(f(x),t)$: donde $f$ es un símbolo de función y $t$ es un término cerrado (que no comienza por $f$).
+
+
+Veamos algunos ejemplos de cómo podría funcionar el algoritmo UMG en casos concretos (y de los que podemos extraer el comportamiento general del algoritmo). 
+
+En los ejemplos describimos el conjunto de igualdades que se deben verificar entre todos los términos que aparecen en los literales (conjuntos de igualdades entre $[…]$), y vamos construyendo el UMG parcial que las va verificando (conjuntos de cambios de variable entre $\{…\}$):
+
+:::tabs
+    :::tab:Ejemplo 5
+        !!!ejemplo
+            Veamos que los siguientes literales son unificables, y demos un  UMG para ellos:
+            
+            $$Divide(x + (a · y), x ·S(y)),\  Divide(S(y)+ (y · a), z · z)$$
+
+            1. $[x + (a · y) = (S(y) + (y · a)),\ x · S(y) = z · z]$
+            2. $[x = S(y),\ a · y = y · a,\ x = z,\ S(y) = z]$
+            3. $[x = S(y),\ a = y,\ y = a,\ x = z,\ S(y) = z]$
+            4. $[x = S(y),\ y = a,\ x = z,\ z = S(y)]$
+            5. $\{x/S(y)\}\ [y = a,\ S(y) = z,\ z = S(y)]$
+            6. $\{x/S(a),\ y/a\}\ [S(a) = z,\ z = S(a)]$
+            7. $\{x/S(a),\ y/a,\ z/S(a)\}\ [\ ]$
+
+            UMG: $\{x / S(a),\ y / a,\ z / S(a)\}$
+
+            JuLIus calcula el UMG de dos literales. Aquí, los del Ejemplo 5, con `suma` y `prod` como nombres de $+$ y $·$ (cambia `S(y)` por `S(x)` en el segundo para el Ejemplo 6, que no son unificables):
+
+            ~~~~ none julius
+            logic: FOL
+            left: Divide(suma(x, prod(a, y)), prod(x, S(y)))
+            right: Divide(suma(S(y), prod(y, a)), prod(z, z))
+            variables: x, y, z
+            ~~~~
+
+    :::tab:Ejemplo 6
+        !!!ejemplo
+            Veamos que los siguientes literales no son unificables:
+            
+            $$Divide(x + (a · y), x ·S(y)),\  Divide(S(x)+ (y · a), z · z)$$
+            
+            1. $[x + (a · y) = (S(x) + (y · a)),\ x · S(y) = z · z]$
+            2. $[x = S(x),\ a · y = y · a,\ x = z,\ S(y) = z]$
+            3. FALLO, $x$ ocurre en $S(x)$ (comprobación de ocurrencia)
+    :::tab:Ejemplo 7
+        !!!ejemplo
+            Veamos que los siguientes literales son unificables, y demos un  UMG para ellos:
+            $$P(x + (a · y), x · f (y)),\ P(f (y) + (y · a), z · z)$$
+
+            1. $[x + (a · y) = (f (y) + (y · a)),\ x · f (y) = z · z]$
+            2. $[x = f (y),\ a · y = y · a,\ x = z,\ f (y) = z]$
+            3. $[x = f (y),\ a = y,\ y = a,\ x = z,\ f (y) = z]$
+            4. $[x = f (y),\ y = a,\ x = z,\ z = f (y)]$
+            5. $\{x/f (y)\}\ [y = a,\ f (y) = z,\ z = f (y)]$
+            6. $\{x/f (a), y/a\}\ [f (a) = z,\ z = f (a)]$
+            7. $\{x/f (a),\ y/a,\ z/f (a)\}\ [\ ]$
+    :::tab:Ejemplo 8
+        !!!ejemplo
+            Veamos que los siguientes literales no son unificables:
+            $$P(x + (a · y),\ x · f (y)),\ P(f (x) + (y · a), z · z)$$
+
+            1. $[x + (a · y) = f (x) + (y · a),\ x · f (y) = z · z]$
+            2. $[x = f (x),\ a · y = y · a,\ x = z,\ f (y) = z]$
+            3. FALLO, $x$ ocurre en $f (x)$ (comprobación de ocurrencia).
+
+
+
+!!!code:# Julia
+   <details>
+   El algoritmo de unificación de la librería (el de Robinson, en [`FirstOrderLogic/src/unification.jl`](../../Julia/Librerias/FirstOrderLogic/src/unification.jl)) recorre a la vez los dos términos: si ya son iguales (tras aplicar lo que se lleva calculado) no hay nada que hacer; si uno es una variable, se añade su sustitución, salvo que la variable aparezca en el otro término (el *occurs check*, el fallo de los Ejemplos 6 y 8); y si los dos son funciones, tienen que ser la misma y se unifican sus argumentos uno a uno (en otro caso, fallo):
+
+   ~~~~Julia linenumbers
+   function _unify(s::Term, t::Term, σ::Substitution)
+       s, t = apply_substitution(s, σ), apply_substitution(t, σ)
+       s == t && return σ
+       s isa Var_FOL && return occurs_check(s, t) ? nothing : compose_substitutions(σ, Substitution(s.name => t))
+       t isa Var_FOL && return occurs_check(t, s) ? nothing : compose_substitutions(σ, Substitution(t.name => s))
+       (s isa Func_FOL && t isa Func_FOL && s.name == t.name && length(s.args) == length(t.args)) || return nothing
+       return _unify_lists(s.args, t.args, σ)
+   end
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con los literales del Ejemplo 5 (escritos en Julia, con `+`, `·` y `S` como símbolos de función):
+
+   ~~~~ Julia live
+   x, y, z = vars(:x, :y, :z)
+   a = const_(:a)
+   suma, prod, S = function_("+", 2), function_("·", 2), function_("S", 1)
+   Divide = predicate("Divide", 2)
+   L1 = Divide(suma(x, prod(a, y)), prod(x, S(y)))
+   L2 = Divide(suma(S(y), prod(y, a)), prod(z, z))
+   σ = UMG(L1, L2)
+   ~~~~
+
+   El UMG hace iguales los dos literales:
+
+   ~~~~ Julia live
+   apply_substitution(L1, σ), apply_substitution(L2, σ)
+   ~~~~
+
+   Y en el Ejemplo 6 no hay unificador (`UMG` devuelve `nothing`):
+
+   ~~~~ Julia live
+   L3 = Divide(suma(S(x), prod(y, a)), prod(z, z))
+   isnothing(UMG(L1, L3))
+   ~~~~
+
+Así pues, un objetivo fundamental para la automatización de este procedimiento y mejorar la eficiencia del proceso de resolución para cláusulas de primer orden consiste en saber si dos literales presentes en las cláusulas son unificables, y de qué forma.
+
+Finalmente, consiguiendo los unificadores adecuados, el proceso de resolución no restringida permite obtener cadenas de resoluciones que, generalmente, son más cortas y eficientes que las obtenidas por resoluciones restringidas, produciendo cláusulas intermedias que son más generales y reutilizables.
+
+
+## Lógica Predicativa
+
+!!!def:# Lógica Predicativa
+    La **Lógica Predicativa** es una restricción de la LPO que se encuentra a medio camino entre LP y LPO, concretamente, **se ocupa de conjuntos de fórmulas cuya forma clausal no contiene símbolos de función ni igualdad**: las fórmulas no tienen símbolos de función ni igualdad y, al skolemizarlas, solo aparecen constantes de Skolem. Esto último ocurre cuando, en la forma prenex, ningún cuantificador existencial está en el ámbito de uno universal, es decir, cuando el prefijo es de la forma $∃ … ∃ ∀ … ∀$ (en un problema de consecuencia, el conjunto que se estudia incluye la negación de la conclusión).
+
+Por lo que la lógica predicativa tiene más capacidad expresiva que LP, pero evitando las principales complejidades de LPO.
+
+!!!teorema:#
+    Los problemas de la lógica que nos interesan  (satisfactibilidad, validez y consecuencia lógica) son decidibles en la Lógica Predicativa.
+!!!demo:Demostración
+    Basta tener en cuenta que, bajo estas condiciones, la extensión de Herbrand es finita.
+
+!!!warn: No basta con que las fórmulas no tengan símbolos de función
+   Las funciones de Skolem cuentan: si un $∃$ está en el ámbito de un $∀$, al skolemizar aparece un símbolo de función, el universo de Herbrand se vuelve infinito y el teorema anterior deja de aplicarse. Por ejemplo, el conjunto
+   $$\{∀x\, ¬R(x,x),\ ∀x ∀y ∀z\, (R(x,y) ∧ R(y,z) → R(x,z)),\ ∀x ∃y\, R(x,y)\}$$
+   no tiene símbolos de función, pero su forma clausal sí ($R(x, f(x))$). Describe un orden estricto sin elemento máximo: es satisfactible (los números naturales con $<$ son un modelo), pero **solo tiene modelos infinitos**, así que ni la resolución ni los tableros pueden decidirlo en un número finito de pasos (JuLIus responde «no se sabe»):
+
+   ~~~~ none julius
+   logic: FOL
+   tools: satisfiability
+   formula: ∀x ¬R(x, x); ∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z)); ∀x ∃y R(x, y)
+   ~~~~
+
+   La LPO sin símbolos de función, sin más restricciones, es tan indecidible como la LPO general. El fragmento decidible de la definición (prefijo $∃ … ∃ ∀ … ∀$) se conoce como **clase de Bernays–Schönfinkel**, y un caso particular muy usado son las cláusulas de Horn sin funciones, que forman el lenguaje **Datalog** de las bases de datos deductivas.
+
+Como el número de cláusulas posibles es finito, se puede aplicar saturación proposicional, pero no es necesario calcular todas las cláusulas, basta hacer todas las posibles resolventes (que es una cantidad finita).
+
+:::tabs
+    :::tab:Ejemplo 1
+        !!!ejemplo
+            Vamos a verificar si 
+            
+            $$\{∀x\, (P(x) → Q(x)),\ ∃x\, P(x)\} \models ∃x\, Q(x)$$
+            
+            que, en este caso, se reduce a ver la consistencia del conjunto de cláusulas:
+            
+            $$Σ_1 = \big\{\ ¬P(x) ∨ Q(x),\ P(a),\ ¬Q(z)\ \big\}$$ 
+            es inconsistente.
+            $$\begin{array}{lll}
+            1. & ¬P(x) ∨ Q(x) & [[\text{ Hipótesis }]] \\
+            2. & P(a) & [[\text{ Hipótesis }]] \\
+            3. & ¬Q(z) & [[\text{ Hipótesis }]] \\
+            4. & Q(a) & [[\ Res(1,2),\ θ_1 = \{x/a\}\ ]] \\
+            5. & □ & [[\ Res(3,4),\ θ_1 = \{z/a\}\ ]] \\
+            \end{array}$$
+
+            Por tanto, el conjunto $Σ_1$ es inconsistente, y se verifica la consecuencia lógica.
+    :::tab:Ejemplo 2
+        !!!ejemplo
+            Vamos a comprobar por resolución que
+
+            $$∀x\, (P(x) ∨ Q(x)) \not \models ∀x\, P(x) ∨ ∀x\, Q(x)$$
+
+            Para ello, basta comprobar que es consistente el conjunto de cláusulas:
+
+            $$Σ_2 = \{∀x\, (P(x) ∨ Q(x)),\ ¬(∀x\, P(x) ∨ ∀x\, Q(x))\},\quad L=\{P,\ Q\}$$
+
+            O lo que es lo mismo, pasando a forma clausal:
+            $$Σ'_2 = \{P(x) ∨ Q(x),\ ¬P(a),\ ¬Q(b)\},\quad L'=\{a,\ b,\ P,\ Q\}$$
+
+            donde $a$ y $b$ son nuevas constantes de Skolem.
+
+            $$\begin{array}{lll}
+            1. & P(x) ∨ Q(x) & [[\text{ Hipótesis }]] \\
+            2. & ¬P(a) & [[\text{ Hipótesis }]] \\
+            3. & ¬Q(b) & [[\text{ Hipótesis }]] \\
+            4. & Q(a) & [[\ Res(1,2)\ ]] \\
+            5. & P(b) & [[\ Res(1,3)\ ]] \\
+            \end{array}$$
+
+            El proceso está saturado, no podemos hacer más resolventes, por lo que es imposible llegar a la cláusula vacía y concluimos que $Σ'_2$ es consistente y, por tanto, $\Sigma_2$ es consistente y no se verifica la consecuencia lógica original.
+            
+            Además, podemos construir un contraejemplo de la consecuencia lógica a partir de los literales obtenidos durante el proceso de resolución (esta $L$-estructura es modelo del antecedente, pero no del consecuente):
+            $$\mathcal{M}=\big\{ M = \{a, b\},\ P^{\mathcal{M}} = \{b\},\ Q^{\mathcal{M}} = \{a\}\ \big\}$$
+
+            JuLIus lo decide (la resolución se satura sin $\square$) y, en la otra pestaña, muestra la saturación:
+
+            ~~~~ none julius
+            logic: FOL
+            tools: consequence, resolution
+            premises: ∀x (P(x) ∨ Q(x))
+            conclusion: ∀x P(x) ∨ ∀x Q(x)
+            ~~~~
+
+$\quad$
+
+!!!code:# Pruébalo
+   En Julia, `RES_LC(Γ, φ)` refuta $Γ ∪ \{¬φ\}$: devuelve `true` si obtiene $\square$, `false` si la saturación termina sin obtenerla, y `nothing` si alcanza los límites (en LPO general, la saturación puede no terminar). En lógica predicativa siempre termina. Con los dos ejemplos (las constantes de Skolem son `sk1`, `sk2`, …):
+
+   ~~~~ Julia live
+   RES_LC(parse_formula.(["∀x (P(x) → Q(x))", "∃x P(x)"]), parse_formula("∃x Q(x)"); verbose = true)
+   ~~~~
+
+   ~~~~ Julia live
+   RES_LC([parse_formula("∀x (P(x) ∨ Q(x))")], parse_formula("∀x P(x) ∨ ∀x Q(x)"); verbose = true)
+   ~~~~
+
+   (En el primero, la librería usa resolución *positiva*, una de las estrategias de la sección siguiente: en cada paso, una de las dos cláusulas tiene solo literales positivos. Es la que usa por defecto con cláusulas de Horn sin funciones, porque así la saturación siempre termina).
+
+
+## Extensiones
+
+1. Se pueden considerar las mismas estrategias de resolución que vimos para LP (lineal, positiva, negativa, unitaria, etc.). Con las mismas advertencias: la lineal es completa, pero es una búsqueda con vuelta atrás de coste exponencial y, en LPO, sin un límite que garantice que termina; en la práctica se usa en formas restringidas, como la resolución SLD de Prolog (lineal y por entradas, sobre cláusulas de Horn).
+
+2. También se puede considerar el proceso de resolución para lenguajes LPO con igualdad, en cuyo caso necesitamos añadir algunas cláusulas adicionales que contemplen los axiomas de la igualdad (son las formas clausales de los axiomas que vimos):
+
+!!!def:# Cláusulas para la igualdad
+    Fijado un LPO con igualdad, $L$, denotaremos por $EQ(L)$ al conjunto formado por:
+    1. $x = x$.
+    2. $x ≠ y ∨ y = x$.
+    3. $x ≠ y ∨ y ≠ z ∨ x = z$.
+    4. Para cada símbolo de predicado $P$ de $L$ (de aridad $n$):
+       $$x_j ≠ x_0 ∨ ¬P(x_1, …, x_j, \ldots, x_n) ∨ P(x_1, …, x_0, …, x_n)$$
+    5. Para cada símbolo de función $f$ de $L$ (de aridad $n$):
+       $$x_j ≠ x_0 ∨ f(x_1, …, x_j, …, x_n) = f(x_1, …, x_0, …, x_n)$$
+!!!teorema:#
+    Si $S$ es un conjunto de cláusulas entonces
+       $$S \text{ es insatisfactible } ⇔ S ∪ EQ(L) \text{ es refutable.}$$
+
+### Paramodulación
+
+Añadir $EQ(L)$ resuelve el problema en teoría, pero en la práctica es muy ineficiente: las cláusulas de simetría y transitividad se pueden resolver con casi cualquier igualdad, y las de sustitución (una por cada símbolo de función y de predicado) multiplican el número de resolventes, así que la búsqueda se vuelve inmanejable en cuanto hay símbolos de función. Por eso los demostradores tratan la igualdad con **reglas propias**, que hacen en un solo paso lo que los axiomas harían en muchos. La principal, propuesta por G. Robinson y L. Wos a finales de los años 60, generaliza la idea de «sustituir iguales por iguales».
+
+!!!def:# Paramodulación y reflexividad
+   *   **Paramodulación**: dadas una cláusula $C ∨ s = t$ y otra cláusula $D$ que contiene un término $u$ unificable con $s$ (con u.m.g. $θ$), se obtiene la cláusula
+       $$(C ∨ D[u := t])\,θ$$
+       es decir: se aplica $θ$ y se sustituye en $D$ esa aparición de $u$ por $t$, conservando los demás literales de las dos cláusulas. La igualdad se puede usar en los dos sentidos ($s$ por $t$ o $t$ por $s$).
+   *   **Reflexividad**: de una cláusula $C ∨ s ≠ t$ en la que $s$ y $t$ son unificables (con u.m.g. $θ$) se obtiene $C\,θ$ (el literal $s ≠ t$ es falso cuando $s$ y $t$ son iguales, así que se puede eliminar).
+
+Con estas dos reglas, junto a la resolución y la factorización, ya no hace falta añadir ninguna cláusula de $EQ(L)$: el método sigue siendo completo para la refutación en lenguajes con igualdad.
+
+!!!ejemplo:#
+   Comprobemos que $\{a = b ∨ a = c,\ P(a),\ ¬P(b)\} \models P(c)$, es decir, que $\{a = b ∨ a = c,\ P(a),\ ¬P(b),\ ¬P(c)\}$ es refutable. La primera cláusula dice que $a$ es igual a $b$ o a $c$ (no sabemos a cuál), así que no se puede usar directamente para sustituir:
+   $$\begin{array}{lll}
+   1. & a = b ∨ a = c & [[\text{ Hipótesis }]] \\
+   2. & P(a) & [[\text{ Hipótesis }]] \\
+   3. & ¬P(b) & [[\text{ Hipótesis }]] \\
+   4. & ¬P(c) & [[\text{ Hipótesis }]] \\
+   5. & ¬P(a) ∨ a = c & [[\ Para(1, 3):\ b \text{ por } a \text{ en } ¬P(b)\ ]] \\
+   6. & ¬P(a) & [[\ Para(5, 4):\ c \text{ por } a \text{ en } ¬P(c)\ ]] \\
+   7. & □ & [[\ Res(6, 2)\ ]] \\
+   \end{array}$$
+
+   ~~~~ none julius
+   logic: FOL
+   tools: resolution, consequence
+   premises: a = b ∨ a = c; P(a); ¬P(b)
+   conclusion: P(c)
+   ~~~~
+
+Aun así, la paramodulación sin más restricciones genera muchísimas cláusulas: cada igualdad se puede usar en los dos sentidos y sobre cualquier subtérmino. Los demostradores actuales la restringen con dos ideas:
+
+*   **Paramodulación ordenada**: se fija un **orden entre los términos** (en JuLIus, el orden de Knuth–Bendix, que, en esencia, considera mayor el término con más símbolos) y cada igualdad se usa solo para sustituir el lado mayor por el menor, que es la forma de «simplificar» y no de «complicar» las cláusulas. Sigue siendo completa.
+*   **Demodulación**: las igualdades unitarias que se pueden orientar así se usan como reglas de reescritura que **simplifican** las demás cláusulas (no añaden una cláusula nueva, sino que sustituyen la cláusula por su versión reescrita). Por ejemplo, con $f(x) = x$, la cláusula $¬P(f(f(a)))$ se reescribe hasta $¬P(a)$.
+
+La diferencia se nota sobre todo en problemas algebraicos, que con los axiomas de la igualdad son prácticamente imposibles.
+
+!!!code:# Pruébalo
+   Con los axiomas de **grupo** (elemento neutro por la izquierda, inverso por la izquierda y asociatividad, escribiendo $m(x, y)$ para el producto) se demuestra que el neutro también lo es por la derecha. En la refutación aparecen los pasos de paramodulación (`Para`), demodulación (`Demod`) y reflexividad (`Refl`):
+
+   ~~~~ Julia live
+   grupo = parse_formula.(["∀x m(e, x) = x", "∀x m(i(x), x) = e", "∀x ∀y ∀z m(m(x, y), z) = m(x, m(y, z))"])
+   RES_LC(grupo, parse_formula("∀x m(x, e) = x"); verbose = true)
+   ~~~~
+
+   La resolución de la librería usa por defecto la paramodulación ordenada y la demodulación (`equality = :ordered`); con `equality = :unrestricted` (sin el orden) el mismo problema agota el límite de tiempo y la respuesta es `nothing`, «no se sabe»:
+
+   ~~~~ Julia live
+   RES_LC(grupo, parse_formula("∀x m(x, e) = x"); equality = :unrestricted, max_time = 3)
+   ~~~~
+
+## Los límites de la LPO: completitud e indecidibilidad
+
+A lo largo de los capítulos de LPO hemos visto que tanto los tableros como la resolución a veces no terminan, y que JuLIus responde entonces «no se sabe». No es un defecto de estos métodos, sino una propiedad de la propia LPO, que conviene enunciar con precisión porque es uno de los resultados centrales de la lógica.
+
+!!!side:#
+   No hay que confundirlo con los **teoremas de incompletitud** de Gödel del capítulo de [Historia de la Lógica](../Historia/index.html): estos hablan de teorías (como la aritmética), en las que hay afirmaciones verdaderas que no se pueden demostrar; el de completitud habla de la propia lógica: todo lo que es consecuencia lógica se puede demostrar.
+Empecemos por lo positivo. Los métodos de tableros y de resolución son **correctos y completos para la refutación**: un conjunto de fórmulas es insatisfactible si y solo si su tablero completo se cierra o se puede obtener $\square$ a partir de su forma clausal. Como un tablero cerrado o una refutación son objetos finitos, se pueden buscar sistemáticamente, y si existen se acaban encontrando. Este es el contenido del teorema de completitud de Gödel [@godel1930] $^#$, que en nuestros términos se puede enunciar así:
+
+!!!teorema:# Completitud de la LPO
+   $Γ \models φ$ si y solo si existe una demostración (por ejemplo, una refutación por resolución de $Γ ∪ \{¬φ\}$). En consecuencia, existe un procedimiento que, dados $Γ$ (finito) y $φ$, **termina y responde «sí»** siempre que $Γ \models φ$.
+
+Lo que el teorema no garantiza es qué ocurre cuando $Γ \not\models φ$: en ese caso, el procedimiento puede seguir buscando indefinidamente. Y eso no se puede evitar:
+
+!!!teorema:# Indecidibilidad de la LPO
+   No existe ningún algoritmo que, dada una fórmula cualquiera de la LPO, termine siempre y responda correctamente si es lógicamente válida. Lo mismo ocurre con la satisfactibilidad y con la consecuencia lógica.
+
+Church [@church1936] y Turing [@turing1936] lo demostraron de forma independiente, respondiendo negativamente al *Entscheidungsproblem* (el «problema de la decisión») planteado por Hilbert: el capítulo de [Historia de la Lógica](../Historia/index.html) cuenta cómo este resultado, junto a los de Gödel, cambió el programa de Hilbert. Juntando los dos teoremas se obtiene la situación exacta:
+
+* La validez y la consecuencia lógica (equivalentemente, la **insatisfactibilidad**) son **semidecidibles**: hay un procedimiento que siempre responde cuando la respuesta es «sí».
+* La **satisfactibilidad** no es ni siquiera semidecidible: si lo fuera, ejecutando en paralelo los dos procedimientos (uno que busca una refutación y otro que confirma la satisfactibilidad) tendríamos un algoritmo de decisión, en contra del teorema de Church y Turing.
+
+Por eso las respuestas de JuLIus en LPO son **sí**, **no** o **no se sabe**: cuando un método alcanza sus límites de tiempo o de tamaño sin decidir, no puede saber si habría acabado decidiendo con un poco más de tiempo o si no habría terminado nunca. Hay tres situaciones típicas en las que ocurre:
+
+1.  **El universo de Herbrand es infinito** y el conjunto es satisfactible, como $\{P(a),\ ∀x\, (P(x) → P(f(x))),\ ¬Q(a)\}$: la resolución y los tableros generan sin fin $P(f(a)), P(f(f(a))), …$
+2.  **El conjunto solo tiene modelos infinitos**, como el orden estricto sin máximo de la sección de [Lógica Predicativa](#l%C3%B3gica_predicativa): ninguna búsqueda finita puede encontrar un modelo.
+3.  **Reglas recursivas** en problemas grandes (como la transitividad), con las que la búsqueda crece tan deprisa que se agota el tiempo antes de decidir.
+
+!!!code:# Pruébalo
+   Con los dos primeros casos, y con un conjunto parecido al primero pero insatisfactible: `nothing` es «no se sabe».
+
+   ~~~~ Julia live
+   casos = ["universo infinito"      => ["P(a)", "∀x (P(x) → P(f(x)))", "¬Q(a)"],
+            "solo modelos infinitos" => ["∀x ¬R(x, x)", "∀x ∀y ∀z (R(x, y) ∧ R(y, z) → R(x, z))", "∀x ∃y R(x, y)"],
+            "insatisfactible"        => ["P(a)", "∀x (P(x) → P(f(x)))", "¬P(f(f(f(a))))"]]
+   for (nombre, fs) in casos
+       Γ = parse_formula.(fs)
+       println(rpad(nombre, 24), "resolución: ", RES_SAT(Γ; max_time = 1),
+               ", tableros: ", TS_SAT(Γ; max_time = 1),
+               ", tableros con modelos finitos: ", TS_SAT(Γ; finite_models = true, max_time = 1))
+   end
+   ~~~~
+
+!!!att: «No se sabe» no es «no tiene modelo»
+   El primer conjunto tiene, de hecho, un modelo **finito**: un universo con un solo elemento, $0$, con $a = 0$, $f(0) = 0$, $P = \{0\}$ y $Q = ∅$. Pero los métodos no lo encuentran dentro de sus límites: la regla $δ$ con reutilización de los tableros no basta cuando hay funciones. La búsqueda de modelos finitos es otro procedimiento de semidecisión (para la satisfactibilidad *en modelos finitos*), y los demostradores reales lo ejecutan en paralelo con la búsqueda de refutaciones. Aun así, los conjuntos que, como el segundo, solo tienen modelos infinitos quedan fuera de los dos.
+
+La indecidibilidad se refiere a la LPO en general. Hay **fragmentos decidibles** muy útiles, en los que los métodos terminan siempre:
+
+* La **Lógica Proposicional**, como hemos visto con DPLL o los tableros.
+* La **Lógica Predicativa** en el sentido de la [sección anterior](#l%C3%B3gica_predicativa) (forma clausal sin funciones, que incluye Datalog), porque su extensión de Herbrand es finita.
+* La **lógica monádica**: fórmulas sin funciones en las que todos los predicados tienen un solo argumento (como los silogismos clásicos), que siempre tienen un modelo finito si tienen alguno.
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P9 · Lógica de primer orden: resolución**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P9) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/ResolucionLPO/P9_resolucion_FOL.jl` del paquete de prácticas.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

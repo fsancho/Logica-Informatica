@@ -1,0 +1,1018 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Métodos basados en Cláusulas: DPLL y Resolución
+
+En el capítulo de [Equivalencias y Formas Normales](../FormasNormalesLP/index.html) vimos la importancia de las Formas Normales  para conseguir expresiones equivalentes más manejables. En este tema veremos cómo las **Formas Clausales** (basadas fuertemente en la FNC) proporcionan una representación que permite aplicar un algoritmo de decisión muy eficiente, **DPLL**, y un método de resolución para razonar sobre las fórmulas proposicionales.
+
+## Forma Clausal
+
+La mayoría de los métodos que veremos a partir de ahora se centran mucho más en la $FNC$ que en la $FND$, por lo que será nuestro preprocesamiento prioritario. Además, desde el punto de vista histórico fue así, y se desarrolló toda una metodología basada en considerar las cláusulas como el elemento básico de razonamiento. Por ello, usaremos también algunas definiciones provenientes de esa línea de trabajo, que no son más que una forma distinta de llamar y representar los mismos elementos que provienen de la $FNC$.
+
+Recordemos que una **literal** es una variable proposicional o su negación, y que una **cláusula** es una expresión formada por la disyunción de uno o más literales:
+
+!!!side:#
+   La representación en forma de conjunto tiene sentido ya que en la disyunción de literales el orden no es determinante (debido a las propiedades asociativa y conmutativa de la disyunción).
+!!!def:# Cláusula
+   Llamaremos **cláusula** a una disyunción de literales $L_1 ∨ … ∨ L_n$ y se representa por $\{L_1, …, L_n\}$ $^#$.
+
+Las cláusulas son suficientemente sencillas como para que la satisfactibilidad de un modelo se pueda comprobar de forma directa:
+
+!!!teorema:Lema
+   Dada una valoración, $v$, y una cláusula, $\{L_1, …, L_n\}$, se tiene que $v \models \{L_1, …, L_n\}$ si y solo si existe un literal, $L_i$ ($i=1, …, n$), tal que $v \models L_i$ (es decir, $v(L_i)=1$).
+
+Como ya vimos, este lema implica que si en una cláusula aparecen un par de literales complementarios, entonces toda valoración es modelo suyo (la cláusula es una tautología) y, en caso contrario, si no es vacía, es satisfactible pero no tautología (y es directo dar sus modelos: basta hacer cierto alguno de sus literales).
+
+Usando la notación conjuntista de las cláusulas (como conjuntos de literales) podríamos considerar el caso extremo en el que la cláusula sea el conjunto vacío (no tiene literales), que se denomina **cláusula vacía** y se representa por $\square$. Por convenio (motivados por el hecho de que para ninguna valoración podemos encontrar un literal de la cláusula vacía que la satisfaga) diremos que representa a una fórmula insatisfactible (contradicción).
+
+!!!def:# Cláusula vacía
+   Una **cláusula vacía** es aquella que no contiene literales, y se representa por $\square$.
+
+Si tenemos en cuenta que las cláusulas son solo una forma distinta (y muy cómoda) de llamar y representar las disyunciones de literales, tenemos que:
+
+!!!teorema:# Existencia de Forma Clausal
+   Para toda fórmula $F ∈ PROP$ existe un conjunto de cláusulas $\{C_1, …, C_n\}$ equivalente. Formalmente: 
+   $$v \models F ⇔ v \models \{C_1, …, C_n\}$$
+
+!!!demo:Demostración
+   Este resultado se deriva directamente de la existencia de una $FNC$ para $F$.
+   
+   Debido a que $F$ tiene una fórmula $FNC$ equivalente:
+   $$(L_{1,1} ∨ L_{1,2} ∨ … ∨ L_{1,m_1}) ∧ … ∧ (L_{n,1} ∨ L_{n,2} ∨ … ∨ L_{n,m_n})$$ 
+   basta tomar la forma clausal $\{C_1, …, C_n\}$, donde $C_i ≡ \{L_{i,1}, …, L_{i, m_i}\}$.
+
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+!!!def:# Forma Clausal
+   Se dice que $\{C_1, …, C_n\}$ corresponde a una **Forma Clausal** de $F$, y la denotaremos por $FC(F)$ (o $CF(F)$).
+
+!!!code:# Julia
+   <details>
+   En la librería del libro ([`PropositionalLogic/src/normalforms.jl`](../../Julia/Librerias/PropositionalLogic/src/normalforms.jl)), una cláusula es un conjunto de literales (`Clause`), y un literal es una variable con su signo (`Literal(p, true)` es $p$ y `Literal(p, false)` es $¬p$). Como ya tenemos la $FNC$, la forma clausal consiste simplemente en extraer las cláusulas de la $FNC$ y ordenarlas (los comentarios del código de la librería están en inglés):
+
+   ~~~~Julia linenumbers
+   to_CF(f::FormulaPL) = sort!(collect(extract_clauses_from_CNF(to_CNF(f))))
+   ~~~~
+
+   `extract_clauses_from_CNF` ya deja fuera las cláusulas tautológicas (las que tienen un literal y su complementario), así que una tautología da un conjunto vacío de cláusulas. Para un conjunto de cláusulas que venga de otro sitio, `clean_CF` hace esa misma limpieza:
+
+   ~~~~Julia linenumbers
+   clean_CF(Cs::AbstractVector{Clause}) = [C for C in Cs if !is_tautological(C)]
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo:
+
+   ~~~~ Julia live
+   include("PropositionalLogic.jl")
+   p, q, r, s, t = vars(:p, :q, :r, :s, :t)
+   to_CF((p → q) ∧ (q ↔ r))
+   ~~~~
+
+De nuevo, el orden de escritura de las cláusulas no importa, ya que la conjunción también verifica las propiedades conmutativa y asociativa. De ahí que la Forma Clausal también se represente como un conjunto de cláusulas, y no como una conjunción.
+
+### Forma Clausal de conjuntos
+
+Su utilidad podemos extenderla de fórmulas individuales a conjuntos de fórmulas, ya que la satisfactibilidad del conjunto corresponde con la satisfactibilidad simultánea (o lo que es lo mismo, la satisfactibilidad de la conjunción) de todas sus fórmulas:
+
+!!!teorema:# Forma clausal de un conjunto de fórmulas
+   Para todo conjunto de fórmulas $\Sigma$ existe un conjunto de cláusulas $\{C_1, …, C_n\}$ tal que: 
+   $$v \models Σ ⇔ v \models \{C_1, …, C_n\}$$
+   Por extensión, denotaremos $FC(Σ)$ a este conjunto de cláusulas.
+!!!demo:Demostración
+   Basta tener en cuenta que : 
+   $$FC(Σ)=⋃ \limits_{F ∈ Σ} FC(F)$$
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+En otras palabras, el cálculo de los modelos de un conjunto de fórmulas se puede reducir al cálculo de modelos de un conjunto de cláusulas.
+
+
+!!!ejemplo:#
+   Por ejemplo, si $U$ viene dada por:
+
+   $$U=\{\underbrace{p → q}_\mathbf{(1)},\, \underbrace{(p ∨ ¬q) ∧ (r → ¬p)}_\mathbf{(2)},\, \underbrace{p ∧ ¬r}_\mathbf{(3)}\}$$
+
+   una forma clausal de $U$ es: $$\{\underbrace{¬p ∨ q}_\mathbf{(1)},\, \underbrace{p ∨ ¬q,\, ¬r ∨ ¬p}_\mathbf{(2)},\,\underbrace{p,\, ¬r}_\mathbf{(3)}\}$$
+
+   donde hemos calculado la Forma Clausal de cada una de las fórmulas que componen $U$ y las hemos unido en un conjunto.
+
+   En Julia, `to_CF` admite también un conjunto de fórmulas:
+
+   ~~~~ Julia live
+   U = [p → q, (p ∨ ¬q) ∧ (r → ¬p), p ∧ ¬r]
+   to_CF(U)
+   ~~~~
+
+### Formas clausales equisatisfactibles: la transformación de Tseitin
+
+La forma clausal que calculamos con las leyes de la lógica (eliminando $→$ y $↔$, llevando las negaciones a los átomos y distribuyendo $∨$ sobre $∧$) es **equivalente** a la fórmula original, pero puede ser exponencialmente más grande. El caso típico es una disyunción de conjunciones: $(p_1 ∧ q_1) ∨ (p_2 ∧ q_2) ∨ … ∨ (p_n ∧ q_n)$ tiene $2n$ literales, pero su forma clausal tiene $2^n$ cláusulas (cada una elige $p_i$ o $q_i$ de cada conjunción).
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   for n in 1:12
+       ps = [Var_PL("p$i") for i in 1:n]; qs = [Var_PL("q$i") for i in 1:n]
+       F = ⋁(FormulaPL[ps[i] ∧ qs[i] for i in 1:n])
+       println("n = $n: $(length(to_CF(F))) cláusulas")
+   end
+   ~~~~
+
+Pero para decidir la satisfactibilidad con los algoritmos que veremos en este capítulo (DPLL y resolución) no necesitamos una forma clausal *equivalente*: basta con una que sea satisfactible exactamente cuando lo es la fórmula original.
+
+!!!def:# Equisatisfactibilidad
+   Dos fórmulas (o conjuntos de fórmulas) $F$ y $G$ son **equisatisfactibles** si $F$ es satisfactible si y solo si $G$ es satisfactible.
+
+Dos fórmulas equivalentes son equisatisfactibles, pero no al revés: $p$ y $q$ son equisatisfactibles y no son equivalentes. La **transformación de Tseitin** [@tseitin1983] aprovecha esta libertad añadiendo **variables nuevas**, una por cada subfórmula que no sea un literal, que «dan nombre» a la subfórmula:
+
+!!!alg:# Transformación de Tseitin
+   Para cada subfórmula $G$ de $F$ que no sea un literal, se introduce una variable nueva $x_G$ y las cláusulas que expresan $x_G ↔ G$, en función de las variables de sus subfórmulas inmediatas (o de los literales, si lo son). Para las conectivas $∧$ y $∨$:
+
+   | Subfórmula | Cláusulas de $x ↔ G$ |
+   |:-----------:|:--------------------|
+   | $G = A ∧ B$ | $¬x ∨ a,\quad ¬x ∨ b,\quad x ∨ ¬a ∨ ¬b$ |
+   | $G = A ∨ B$ | $¬x ∨ a ∨ b,\quad x ∨ ¬a,\quad x ∨ ¬b$ |
+
+   (donde $a$ y $b$ son las variables, o literales, que representan a $A$ y a $B$; las demás conectivas se tratan de forma parecida, o eliminándolas antes). Finalmente, se añade la cláusula unitaria $x_F$, que afirma la fórmula completa.
+
+Cada subfórmula aporta como mucho tres o cuatro cláusulas, así que el resultado tiene un tamaño **lineal** en el de la fórmula. Y es equisatisfactible con ella: de un modelo de $F$ se obtiene uno de las cláusulas dando a cada $x_G$ el valor de $G$, y en cualquier modelo de las cláusulas, las variables originales forman un modelo de $F$. Es más, los modelos de las dos se corresponden uno a uno, así que también sirve para *buscar* modelos.
+
+!!!ejemplo:#
+   Para $F = (p ∧ q) ∨ (r ∧ s)$, con $x_1 ↔ p ∧ q$, $x_2 ↔ r ∧ s$ y $x_3 ↔ x_1 ∨ x_2$, la transformación de Tseitin es:
+   $$\{¬x_1 ∨ p,\ ¬x_1 ∨ q,\ x_1 ∨ ¬p ∨ ¬q,\quad ¬x_2 ∨ r,\ ¬x_2 ∨ s,\ x_2 ∨ ¬r ∨ ¬s,\quad ¬x_3 ∨ x_1 ∨ x_2,\ x_3 ∨ ¬x_1,\ x_3 ∨ ¬x_2,\quad x_3\}$$
+   En un ejemplo tan pequeño tiene más cláusulas (10) que la forma clausal por distributividad (4: $p ∨ r$, $p ∨ s$, $q ∨ r$, $q ∨ s$), pero con $n$ conjunciones Tseitin da $3n + 3(n-1) + 1$ cláusulas frente a $2^n$: para $n = 20$, 118 frente a más de un millón.
+
+!!!note
+   Todos los resolvedores SAT actuales aplican alguna variante de esta transformación al recibir fórmulas que no están en forma clausal. En la práctica P2 (ejercicio 3) se programa la transformación de Tseitin y se compara con `to_CF`.
+
+## Algoritmo DPLL
+
+!!!side:#
+   Por lo que se puede utilizar como algoritmo de decisión para cualquier conjunto de fórmulas si se aplica previamente una fase de preprocesamiento que construya una forma clausal para el conjunto.
+El **algoritmo DPLL** es un algoritmo completo empleado como método de decisión para la satisfactibilidad de un conjunto de cláusulas $^#$.
+
+!!!side:#nota3
+   Fue presentado por {@davis1960} y refinado posteriormente por {@davis1962}.
+!!!side:#
+   Los _SAT Solvers_, resolvedores de SAT, son programas para determinar la satisfactibilidad de un conjunto de fórmulas proposicionales, habitualmente en forma clausal.
+Su nombre proviene de los investigadores que trabajaron en su diseño en diversas aproximaciones y mejoras sucesivas: **Davis**, **Putnam**, **Logemann**, y **Loveland** $^{#nota3}$.  Proporciona un procedimiento muy eficiente y tras más de 40 años aún constituye la base de los resolvedores de SAT más exitosos $^#$.
+
+Al igual que sucedía con los Tableros Semánticos, además de como algoritmo de decisión para SAT, DPLL proporciona también un método de extracción de modelos.
+
+!!!side:#
+   No podemos esperar nada mejor teniendo en cuenta que $SAT$ es **NP**-completo.
+El algoritmo se basa en un método de construcción binaria realizando una búsqueda sistemática a través de los posibles valores que pueden tomar las variables proposicionales, de manera que en el peor de los casos, la complejidad del algoritmo resulta exponencial $^#$. 
+
+!!!note:Diferencias DPLL y Tableros Semánticos
+   A pesar de que el proceso de búsqueda es habitualmente representado mediante un árbol binario, de forma similar a como hacemos con los Tableros Semánticos, existen importantes diferencias entre ambos métodos:
+
+   |           | Preprocesamiento | Eficiencia | Versatilidad |
+   |-----------|------------------|------------|--------------|
+   | DPLL      | Sí               | Muy alta   | Limitada a LP|
+   | Tableros  | No               | Media      | Alta         |
+
+   $\quad$
+
+En la actualidad existen muchas variantes de DPLL que añaden heurísticas y otras metodologías avanzadas para ayudar en la selección de algunos de sus pasos y acelerar la búsqueda de una solución.
+
+!!!alg:# Estructura del algoritmo DPLL
+   Podemos distinguir dos modos de operación principales en el algoritmo:
+
+   1.  **Propagación de unidades**: tiene como objetivo simplificar el conjunto de cláusulas haciendo uso de información segura de algunos literales.
+   2.  **División**: organiza la búsqueda de un modelo cuando no se tiene información segura de los literales.
+
+   El algoritmo puede describirse recursivamente como sigue:
+
+   <div style="margin: 0 100px;" >
+   **Entrada**: $S$, un conjunto de cláusulas<br>
+   **Salida**: ¿$S ∈ SAT$?<br>
+   **Procedimiento $DPLL$**:<br>
+   $\quad$ Si $S=∅$. **Devolver** $S∈ SAT$<br>
+   $\quad$ Si $\square ∈ S$: **Devolver** $S∉ SAT$<br>
+   $\quad$ Si $S$ tiene unidades:<br>
+   $\quad$ $\quad$ **Devolver** $DPLL(Propaga\_unidades(S))$<br>
+   $\quad$ Si no:<br>
+   $\quad$ $\quad$ $(S_1,S_2)=Division(S)$<br>
+   $\quad$ $\quad$ **Devolver** $DPLL(S_1) ∨ DPLL(S_2)$<br>
+   </div>
+
+Donde, en cada paso, las diversas fases que lo componen serían:
+
+!!!side:#nota6
+   Si $\{L\}$ es una cláusula de $S$, un modelo de $S$ debe hacer $v(L)=1$, por tanto, las cláusulas (que son disyunciones de literales) que contienen $L$ son ciertas automáticamente y no proporcionan más información del resto de literales, por lo que podemos eliminarlas del proceso de razonamiento. Más adelante veremos una ampliación de este concepto.
+!!!side:#
+   Si $\{L\}$ es una cláusula de $S$, un modelo de $S$ debe hacer $v(L^c)=0$, por tanto, las cláusulas que contienen $L^c$ deben ser ciertas gracias al resto de literales que aparecen. En este caso, la aparición de $L^c$ sí informa acerca de la veracidad del resto de literales: $$L_{1} ∨ … ∨ L_{k} ∨ L^c ≡ L_{1} ∨ … ∨ L_{k}$$
+!!!alg:# Fase de Propagación de unidades
+   Se elige, si la hay, una cláusula unitaria, esto es, que esté formada por un único literal, $L$, y se aplican consecutivamente las dos reglas siguientes:
+
+   1.  **Subsunción Unitaria**. Se eliminan de $S$ todas las cláusulas subsumidas por $L$, es decir, aquellas que contengan $L$ (incluida la propia $\{L\}$) $^{#nota6}$.    
+   2.  **Resolución Unidad**. Se elimina el literal complementario, $L^{c}$, de todas las cláusulas de $S$ donde aparezca $^#$.
+      
+   El resto de cláusulas (que no contienen $L$ ni $L^c$) se mantienen y se repite el proceso con las cláusulas unitarias que puedan aparecer en el conjunto resultante.
+
+   Este paso se realiza repetidamente hasta que no quedan cláusulas unitarias en el conjunto:
+
+   <div style="margin: 0 100px;" >
+   **Entrada**: $S$, un conjunto de cláusulas<br>
+   **Salida**: conjunto de cláusulas<br>
+   **Procedimiento $Propaga\_unidades$**:<br>
+   $\quad$ **Mientras** $S$ tenga unidades:<br>
+   $\quad$ $\quad$ Selecciona $L$ unidad de $S$<br>
+   $\quad$ $\quad$ $S=\{C ∈ S\ :\ L ∉ C\}$<br>
+   $\quad$ $\quad$ $S=\{C-\{L^c\}\ :\ C ∈ S\}$<br>
+   $\quad$ **Devolver** $S$
+   </div>
+
+!!!code:# Julia
+   <details>
+   En la librería ([`PropositionalLogic/src/dpll.jl`](../../Julia/Librerias/PropositionalLogic/src/dpll.jl)), las cláusulas unitarias se reconocen por su tamaño:
+
+   ~~~~Julia linenumbers
+   unit_clauses(Cs::AbstractVector{Clause}) = [first(C.literals) for C in Cs if length(C) == 1]
+   ~~~~
+
+   y la propagación de un literal $L$ (hacerlo cierto) es justo la del algoritmo: se quitan las cláusulas que contienen $L$ y se quita $L^c$ de las demás. Se puede dar el literal, o la variable y su valor:
+
+   ~~~~Julia linenumbers
+   apply_val(Cs::AbstractVector{Clause}, x::Var_PL, b::Bool) = apply_val(Cs, Literal(x, b))
+   apply_val(Cs::AbstractVector{Clause}, L::Literal) =
+       [Clause(setdiff(C.literals, (complement(L),))) for C in Cs if !(L in C)]
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo, en $\{p ∨ q,\ ¬p,\ q → r\}$ la única cláusula unitaria es $\{¬p\}$, y al propagarla queda $\{q\}$, que es de nuevo unitaria:
+
+   ~~~~ Julia live
+   Cs = to_CF([p ∨ q, ¬p, q → r])
+   unit_clauses(Cs)
+   ~~~~
+
+   ~~~~ Julia live
+   apply_val(Cs, Literal(¬p))
+   ~~~~
+
+Si tras el proceso de propagación de unidades aún quedan cláusulas en el conjunto (ninguna será unitaria), se debe aplicar la fase de división: 
+
+!!!alg:# Fase de División
+   Se elige un literal $L$ que aparezca en alguna de las cláusulas de $S$ y se construyen dos nuevos conjuntos: $S'= S ∪ \{L\}$ y $S''= S ∪ \{L^{c}\}$. 
+   
+   La consistencia de $S$ se reduce a la consistencia de alguno de estos conjuntos, por lo que el problema se divide en 2 problemas en los que ya hay cláusulas unitarias con las que podemos aplicar la fase anterior:
+
+   $$S \text{ consistente} ⇔ (S' \text{ consistente}) ∨ (S'' \text{ consistente})$$
+
+   Como las cláusulas unitarias fijan el valor de las variables proposicionales, cuando no tenemos ninguna hemos de asumir el valor de una de ellas para poder seguir, de forma que proporcionamos un método completo.
+
+   <div style="margin: 0 100px;" >
+   **Entrada**: $S$, un conjunto de cláusulas<br>
+   **Salida**: Dos conjuntos de cláusulas<br>
+   **Procedimiento $Division$**:<br>
+   $\quad$ Selecciona $C ∈ S$ y $L ∈ C$<br>
+   $\quad$ **Devolver** $\{S ∪ \{L\}, S ∪ \{L^{c}\}\}$
+   </div>
+
+!!!code:# Julia
+   <details>
+   La implementación de la librería es una función recursiva que va simplificando el conjunto de cláusulas, `Cs`, mientras construye una valoración, `v` (inicialmente vacía). Cada caso es una línea del algoritmo: conjunto vacío (satisfactible), cláusula vacía (conflicto), propagación de unidades, literales puros (una mejora que veremos en el apartado siguiente) y, si nada de lo anterior se puede aplicar, división:
+
+   ~~~~Julia linenumbers
+   function _dpll(Cs::Vector{Clause}, v::Valuation, depth::Int, steps, b::_Budget)
+       _tick!(b)
+       _record!(steps, depth, :state, nothing, Cs, v)
+       if isempty(Cs)
+           _record!(steps, depth, :sat, nothing, Clause[], v)
+           return true, v
+       end
+       if any(isempty, Cs)
+           _record!(steps, depth, :conflict)
+           return false, Valuation()
+       end
+       units = unit_clauses(Cs)
+       if !isempty(units)
+           L = first(units)
+           _record!(steps, depth, :unit, L)
+           return _dpll(apply_val(Cs, L), _assign(v, L), depth + 1, steps, b)
+       end
+       pures = pure_literals(Cs)
+       if !isempty(pures)
+           L = first(pures)
+           _record!(steps, depth, :pure, L)
+           return _dpll(apply_val(Cs, L), _assign(v, L), depth + 1, steps, b)
+       end
+       x = _decision_variable(Cs)
+       _record!(steps, depth, :decide, Literal(x, true))
+       sat, model = _dpll(apply_val(Cs, x, true), _assign(v, Literal(x, true)), depth + 1, steps, b)
+       sat && return true, model
+       _record!(steps, depth, :backtrack, Literal(x, false))
+       return _dpll(apply_val(Cs, x, false), _assign(v, Literal(x, false)), depth + 1, steps, b)
+   end
+   ~~~~
+
+   Algunos detalles: `_assign(v, L)` devuelve una copia de la valoración con el valor que hace cierto a $L$; `_record!` anota cada paso (si se pide la traza, para poder mostrar la ejecución); `_tick!` cuenta las llamadas, para poder limitar búsquedas muy largas; y en la división, `_decision_variable` escoge la menor variable (en orden alfabético) y se prueba primero el valor $1$. Las elecciones son siempre las mismas, así que la misma entrada da siempre la misma ejecución.
+
+   La función que se usa es `DPLL`, que admite una fórmula, un conjunto de fórmulas o un conjunto de cláusulas, y devuelve si es satisfactible y un modelo. Con `verbose = true` muestra la ejecución paso a paso (al final del apartado de ejemplos la usamos con algunos de ellos).
+   </details>
+
+### Literales Puros
+
+Hay una optimización adicional que se puede aplicar al algoritmo DPLL, que consiste en la eliminación de literales puros.
+
+!!!def:# Literales puros
+   Un **literal puro** es aquel que aparece siempre con el mismo signo (solo positivo o solo negativo) en todas las cláusulas.
+
+!!!teorema:Lema: Eliminación de literales puros
+   Los literales puros pueden asignarse sin riesgo:
+      - Si $p$ es puro positivo, asignar $p = 1$ satisface todas las cláusulas que lo contienen y no introduce inconsistencias entre sí .
+      - Si $¬p$ es puro negativo, asignar $p = 0$ satisface todas las cláusulas que lo contienen y no introduce inconsistencias entre sí.
+   En cualquiera de los dos casos, la eliminación de las cláusulas que contienen literales puros no afecta a la satisfactibilidad del conjunto.
+
+!!!code:# Julia
+   <details>
+   Un literal es puro si su complementario no aparece en ninguna cláusula, que es justo lo que comprueba la función de la librería:
+
+   ~~~~Julia linenumbers
+   function pure_literals(Cs::AbstractVector{Clause})
+       ls = Set{Literal}(L for C in Cs for L in C)
+       return sort!([L for L in ls if !(complement(L) in ls)])
+   end
+   ~~~~
+
+   La implementación de DPLL de la librería ya incluye esta mejora, entre la propagación de unidades y la división (líneas 18–23 de `_dpll`, en el apartado anterior).
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo, en $\{p ∨ q,\ ¬q ∨ r,\ ¬r ∨ q\}$ el único literal puro es $p$:
+
+   ~~~~ Julia live
+   pure_literals(to_CF([p ∨ q, ¬q ∨ r, ¬r ∨ q]))
+   ~~~~
+
+### SAT y modelos
+
+Como hemos visto, DPLL puede detener la construcción de una rama por 2 causas:
+
+1.  Alguna de las cláusulas queda vacía, $\square$, por lo que el conjunto de fórmulas derivado en esa rama tiene una cláusula que no es satisfactible y dicha rama no proporciona ningún modelo (la rama se considera cerrada).
+!!!side:#
+   Observa que cuando una cláusula se satisface con la elección actual de los literales, se elimina del conjunto en la siguiente llamada a DPLL. Por lo que DPLL mantiene únicamente las cláusulas que aún no se han satisfecho, aquellas que pueden proporcionar información útil para la búsqueda de modelos.
+2.  El conjunto de cláusulas a satisfacer es vacío, por lo que se ha alcanzado la satisfactibilidad del conjunto completo (todas las cláusulas se han satisfecho) $^#$.
+
+    En este caso, la rama proporciona al menos un modelo a partir de las valoraciones que se han fijado para cada una de las variables proposicionales que han actuado como cláusulas unitarias en esa rama (positivas si aparece el literal positivo como unidad, negativas si aparece el literal negativo como unidad, e indeterminado si no aparece).
+
+    Además, las bifurcaciones en DPLL se producen cuando no hay cláusulas unitarias, y en ese caso el problema se divide en dos problemas nuevos que asignan a un literal las dos alternativas complementarias. Por tanto, las dos ramas distintas han de dar, necesariamente, modelos distintos, por lo que sabemos que en DPLL cada rama distinta proporciona modelos distintos (algo que no ocurría en el método de Tableros Semánticos).
+       
+!!!side:#
+   Este resultado no se tenía para Tableros Semánticos, ya que en ese caso los modelos aportados por distintas ramas del tablero podían tener intersección no vacía.
+!!!teorema:Corolario
+   Ramas distintas de DPLL producen modelos distintos $^#$.
+
+!!!code:# Julia
+   <details>
+   Con DPLL, la consecuencia lógica se reduce, como siempre, a la insatisfactibilidad de $Γ ∪ \{¬φ\}$:
+
+   ~~~~Julia linenumbers
+   DPLL_LC(Γ::AbstractVector, φ::FormulaPL; kw...) = !DPLL(FormulaPL[Γ..., !φ]; kw...)[1]
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Por ejemplo, con el conjunto $U$ del Ejemplo 6 del apartado siguiente, $U \not\models p$ pero $U \models ¬p → (q ∨ t)$:
+
+   ~~~~ Julia live
+   U = [r ↔ (p ∨ q), s → p, (¬s ∧ ¬r) → (s ∨ t)]
+   DPLL_LC(U, p), DPLL_LC(U, ¬p → (q ∨ t))
+   ~~~~
+
+   y un modelo de $U ∪ \{¬p\}$ (que muestra que $U \not\models p$) es:
+
+   ~~~~ Julia live
+   DPLL(vcat(U, [¬p]))
+   ~~~~
+
+### Ejemplos
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Por ejemplo, si 
+         $$S=\{\{p,q,r\}, \{¬p,q,r\}, \{¬q,\, r\}, \{¬q,\,¬r\}, \{q,\,¬r\}\}$$
+         ya dada en forma clausal, entonces:
+
+         ~~~~ none julius
+         tools: dpll
+         formula: p ∨ q ∨ r; ¬p ∨ q ∨ r; ¬q ∨ r; ¬q ∨ ¬r; q ∨ ¬r
+         ~~~~
+
+         Por lo que, como todas las ramas salen cerradas, con la cláusula vacía, el conjunto $S$ es insatisfactible.
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Si $S=\{\{p,q,r\}, \{¬p,q,r\},\{p,¬q\},\{p,r\},\{¬p,¬q,r\},\{¬q,q,¬r\},\{¬p,¬q,¬r\}\}$
+
+         ~~~~ none julius
+         tools: dpll
+         formula: p ∨ q ∨ r; ¬p ∨ q ∨ r; p ∨ ¬q; p ∨ r; ¬p ∨ ¬q ∨ r; ¬q ∨ q ∨ ¬r; ¬p ∨ ¬q ∨ ¬r
+         ~~~~
+
+         Por lo que $S$ es satisfactible, y un modelo suyo sería $v(p)=0$, $v(q)=0$ y $v(r)=1$ (de la aplicación de cláusulas unitarias de la rama abierta: $\{¬p\}$ añadida por división, y $\{r\}$ y $\{¬q\}$ como resultado de las propagaciones sucesivas).
+   :::tab:Ejemplo 3
+      !!!ejemplo
+         $S=\{\{a\},\{b,a\},\{b\},\{¬c,a\},\{¬c,b\},\{¬a,¬b,c\},\{¬c\}\}$
+
+         ~~~~ none julius
+         tools: dpll
+         formula: a; b ∨ a; b; ¬c ∨ a; ¬c ∨ b; ¬a ∨ ¬b ∨ c; ¬c
+         ~~~~
+
+         Por lo que $S$ es inconsistente.
+   :::tab:Ejemplo 4
+      !!!ejemplo
+         $S=\{\{¬a,c,¬b\},\{a\},\{a,¬b,¬c\},\{b,a\},\{¬c,a\},\{¬c,¬b\}\}$
+
+         ~~~~ none julius
+         tools: dpll
+         dpll: all
+         formula: ¬a ∨ c ∨ ¬b; a; a ∨ ¬b ∨ ¬c; b ∨ a; ¬c ∨ a; ¬c ∨ ¬b
+         ~~~~
+
+         Por lo que $S$ es consistente y sus modelos son: $\{a=1,b=0,c=0\}$ y $\{a=1, b=0,c=1\}$ ($\{a\}$ aparece como unitaria, $\{¬b\}$ añadida por división, y $c$ no se usa, por eso aparece con los dos posibles valores).
+   :::tab:Ejemplo 5
+      !!!ejemplo
+         $S=\{\{¬b,¬a\},\{a,¬b\},\{b,¬a\}\}$
+
+         ~~~~ none julius
+         tools: dpll
+         dpll: all
+         formula: ¬b ∨ ¬a; a ∨ ¬b; b ∨ ¬a
+         ~~~~
+
+         Por lo que $S$ es consistente y tiene el modelo $\{a=0,b=0\}$.
+   :::tab:Ejemplo 6
+      !!!ejemplo
+         Consideremos el conjunto de fórmulas $U=\{r ↔ (p ∨ q),\, s → p,\,(¬s ∧ ¬r)→ (s ∨ t)\}.$
+         
+         1.  Obtener una forma clausal de $U$.
+         2.  Pruébese utilizando el algoritmo DPLL que $U\not\models p$. ¿Qué modelo proporciona el algoritmo?
+         3.  Pruébese, mediante DPLL, que $U \models ¬ p → (q ∨ t)$.
+         
+         Solución:
+         
+         1.  El primer paso es pasar todas las fórmulas a forma clausal, o lo que es lo mismo, $FNC$. Para ello, haremos uso de tableros semánticos transformando a $FND$ las negaciones de cada fórmula:
+         
+         ![](img/t3img13a.png)
+         ![](img/t3img13b.png)
+         
+         Por lo que la forma clausal de $U$ queda: $\{\{¬r, p, q\},\{r, ¬p\},\{r, ¬q\},\{¬s, p\},\{s, r, t\}\}$.
+         
+         2.  Para comprobar si $U\models p$ hemos de transformar el problema de la consecuencia en un problema de satisfactibilidad, que es lo que puede resolver DPLL, y lo hacemos por el Teorema de la Consecuencia visto en temas anteriores:
+
+         $$U \models p ⇔ U ∪ \{¬p\} \text{ insatisfactible}$$
+
+         Lo que significa que el árbol de DPLL debería salir con todas sus ramas cerradas (con contradicciones):
+
+         ~~~~ none julius
+         tools: dpll, consequence
+         premises: ¬r ∨ p ∨ q; r ∨ ¬p; r ∨ ¬q; ¬s ∨ p; s ∨ r ∨ t
+         conclusion: p
+         ~~~~
+         
+         Vemos que no es así, y que tiene ramas abiertas, por lo que el conjunto de cláusulas considerado es satisfactible y por tanto: $U\not\models p$.
+         
+         3.  Por un razonamiento análogo al anterior, $U \models ¬p → (q ∨ t) ⇔ U ∪ \{¬(¬p → (q ∨ t))\}$ es insatisfactible, lo que se traduce en que DPLL debe dar todas sus ramas cerradas (con contradicciones):
+         
+         ~~~~ none julius
+         tools: dpll
+         formula: ¬r ∨ p ∨ q; r ∨ ¬p; r ∨ ¬q; ¬s ∨ p; s ∨ r ∨ t; ¬p; ¬q; ¬t  
+         ~~~~
+         
+         Que en este caso es cierto, y por tanto sí se verifica la consecuencia lógica que nos preguntaba el enunciado.
+
+         JuLIus decide la consecuencia del apartado 3 y muestra la ejecución de DPLL (cambia la conclusión por $p$ para el apartado 2):
+
+         ~~~~ none julius
+         tools: consequence, dpll
+         premises: r ↔ (p ∨ q); s → p; (¬s ∧ ¬r) → (s ∨ t)
+         conclusion: ¬p → (q ∨ t)
+         ~~~~
+
+En Julia, `DPLL(S; verbose = true)` muestra la ejecución paso a paso. Con los conjuntos de los Ejemplos 1 y 2 (la librería divide por la menor variable y prueba primero el valor $1$, así que el árbol, y en el Ejemplo 2 el modelo encontrado, pueden ser distintos de los de las figuras):
+
+~~~~ Julia live
+S1 = [p ∨ q ∨ r, ¬p ∨ q ∨ r, ¬q ∨ r, ¬q ∨ ¬r, q ∨ ¬r]
+DPLL(S1; verbose = true)
+~~~~
+
+~~~~ Julia live
+S2 = [p ∨ q ∨ r, ¬p ∨ q ∨ r, p ∨ ¬q, p ∨ r, ¬p ∨ ¬q ∨ r, ¬q ∨ q ∨ ¬r, ¬p ∨ ¬q ∨ ¬r]
+DPLL(S2; verbose = true)
+~~~~
+
+Y en JuLIus, la ejecución de DPLL paso a paso para el conjunto del Ejemplo 2, con sus modelos en la otra pestaña (cada cláusula, como una disyunción, separadas por `;`):
+
+~~~~ none julius
+tools: dpll, models
+formula: p ∨ q ∨ r; ¬p ∨ q ∨ r; p ∨ ¬q; p ∨ r; ¬p ∨ ¬q ∨ r; ¬q ∨ q ∨ ¬r; ¬p ∨ ¬q ∨ ¬r
+~~~~
+
+### La complejidad de SAT
+
+En el peor caso, DPLL no es mejor que una tabla de verdad: con $n$ variables, el árbol de búsqueda puede tener del orden de $2^n$ ramas. ¿Se puede hacer mejor? Es una de las preguntas abiertas más importantes de la informática.
+
+Comprobar que una valoración concreta es modelo de un conjunto de cláusulas es fácil: basta recorrer las cláusulas, en un tiempo proporcional a su tamaño. Lo difícil es **encontrar** esa valoración entre las $2^n$ posibles. Los problemas con esta forma (las soluciones se comprueban en tiempo polinómico, aunque encontrarlas parezca exigir una búsqueda exponencial) forman la clase **NP**, y SAT tiene en ella un papel especial:
+
+!!!teorema:# Cook, 1971
+   SAT es **NP-completo**: está en NP y cualquier problema de NP se puede traducir, en tiempo polinómico, a un problema de SAT [@cook1971].
+
+Fue el primer problema del que se demostró, y tiene dos consecuencias. La teórica: si alguien encontrase un algoritmo polinómico para SAT, todos los problemas de NP tendrían uno (es la pregunta «¿P = NP?», sin respuesta, aunque casi todo el mundo cree que no). La práctica: cualquier problema de NP (sudokus, coloreado de mapas, horarios, planificación, verificación de circuitos...) se puede resolver traduciéndolo a cláusulas y llamando a un resolvedor SAT, que es justo lo que haremos en el capítulo de [Aplicaciones de la LP](../Aplicaciones/index.html).
+
+Algunos casos particulares sí son fáciles: si todas las cláusulas tienen como mucho dos literales (2-SAT) o son de Horn, la satisfactibilidad se decide en tiempo polinómico (en el caso de Horn, basta la propagación de cláusulas unitarias).
+
+!!!side:#
+   El experimento clásico es el de Mitchell, Selman y Levesque [@mitchell1992]; el punto de máxima dificultad con 3 literales por cláusula está, para conjuntos grandes, en torno a $m/n ≈ 4{,}26$.
+Que SAT sea difícil en el peor caso no quiere decir que lo sean todos sus casos. Un experimento muy conocido $^#$ lo muestra con conjuntos aleatorios de $m$ cláusulas de 3 literales sobre $n$ variables. Con pocas cláusulas por variable ($m/n$ pequeño), casi todos los conjuntos son satisfactibles y DPLL encuentra un modelo enseguida; con muchas, casi todos son insatisfactibles y DPLL lo descubre también pronto, porque las cláusulas se contradicen rápidamente. Entre ambos extremos hay una **transición de fase**, una zona estrecha en la que la probabilidad de ser satisfactible cae bruscamente del 100 % al 0 %, y es ahí donde están los casos más difíciles:
+
+!!!code:# Pruébalo
+   Con 25 variables y 30 conjuntos aleatorios por cada proporción (con semilla, para que el resultado sea reproducible), el porcentaje de satisfactibles y el número medio de decisiones de DPLL:
+
+   ~~~~ Julia live
+   using Random
+   Random.seed!(1)
+   function cnf3(n, m)
+       xs = [Var_PL("x$i") for i in 1:n]
+       FormulaPL[⋁(FormulaPL[rand(Bool) ? x : ¬x for x in xs[randperm(n)[1:3]]]) for _ in 1:m]
+   end
+   n = 25
+   for r in 2.0:0.5:7.0
+       sats = 0; decisiones = 0
+       for _ in 1:30
+           sat, _, pasos = DPLL_trace(cnf3(n, round(Int, r * n)))
+           sats += sat; decisiones += count(s -> s.action == :decide, pasos)
+       end
+       println("m/n = $r: satisfactibles $(round(Int, 100sats / 30)) %, decisiones (media) $(round(decisiones / 30, digits = 1))")
+   end
+   ~~~~
+
+   Con más variables, la transición es más brusca y el pico de dificultad, mucho más alto. La práctica P2 (ejercicio 4) estudia el experimento con más detalle.
+
+### Más allá de DPLL: CDCL
+
+DPLL es el punto de partida de los resolvedores SAT actuales, capaces de decidir problemas con millones de variables y cláusulas (verificación de circuitos y de programas, planificación, criptoanálisis...). Pero tiene un defecto que se nota en cuanto los problemas crecen: cuando una rama acaba en conflicto, vuelve a la **última** decisión y prueba el otro valor, sin aprovechar nada de lo que ha aprendido. Si el conflicto se debía a una decisión tomada mucho antes, DPLL repetirá el mismo conflicto en muchas ramas distintas.
+
+El algoritmo **CDCL** (*Conflict-Driven Clause Learning*, aprendizaje de cláusulas dirigido por conflictos), propuesto a finales de los años 90 (en el sistema GRASP [@marquessilva1999] y, después, en Chaff [@moskewicz2001]), corrige ese defecto con dos ideas:
+
+1. **Aprender del conflicto.** Cada vez que la propagación de cláusulas unitarias produce un conflicto, se analiza qué decisiones lo han causado y se añade al conjunto una **cláusula aprendida** que lo resume. Esa cláusula es consecuencia lógica de las originales, así que no cambia los modelos, pero impide que el algoritmo vuelva a caer en el mismo conflicto.
+2. **Saltar atrás de forma no cronológica.** En lugar de volver a la última decisión, se salta directamente al nivel de decisión en el que la cláusula aprendida se vuelve unitaria, deshaciendo de golpe todas las decisiones que no tenían nada que ver con el conflicto.
+
+Para analizar un conflicto, CDCL recuerda, para cada variable asignada, su **nivel de decisión** (cuántas decisiones se habían tomado al asignarla) y su **razón**: la cláusula unitaria que la obligó a tomar ese valor (las variables decididas no tienen razón). Con esa información se reconstruye el **grafo de implicaciones**, que dice qué asignaciones fueron consecuencia de cuáles.
+
+!!!alg:# CDCL
+   1.  Propagar las cláusulas unitarias, anotando la razón y el nivel de cada asignación.
+   2.  Si hay un **conflicto** (una cláusula con todos sus literales falsos):
+       *   si el nivel es $0$ (no hay decisiones), el conjunto es **insatisfactible**;
+       *   si no, **analizar** el conflicto: partiendo de la cláusula en conflicto, se sustituye, una y otra vez, uno de sus literales del último nivel por los de su razón, hasta que quede un solo literal de ese nivel. Esa es la **cláusula aprendida**, que se añade al conjunto;
+       *   **saltar atrás** al mayor nivel de los demás literales de la cláusula aprendida (allí se vuelve unitaria) y volver al paso 1.
+   3.  Si no hay conflicto y todas las variables tienen valor, el conjunto es **satisfactible**. Si no, **decidir** el valor de una variable sin asignar (empieza un nuevo nivel) y volver al paso 1.
+
+!!!side:#
+   Cuando lleguemos a la sección de [Resolución](#resoluci%C3%B3n) veremos que esta sustitución es exactamente un paso de la **regla de resolución**: la cláusula aprendida es una resolvente obtenida a partir de las cláusulas del conjunto.
+El paso clave es el análisis del conflicto $^#$. Por ejemplo, con el conjunto del Ejemplo 1, $S=\{p ∨ q ∨ r,\ ¬p ∨ q ∨ r,\ ¬q ∨ r,\ ¬q ∨ ¬r,\ q ∨ ¬r\}$, CDCL decide primero $q = 0$ (nivel 1), y la propagación da $r = 0$ (por $q ∨ ¬r$) y $p = 1$ (por $p ∨ q ∨ r$). Entonces la cláusula $¬p ∨ q ∨ r$ queda falsa: conflicto. Para analizarlo, se sustituye $¬p$ por los demás literales de su razón ($p ∨ q ∨ r$), lo que da $q ∨ r$, y después $r$ por los de la suya ($q ∨ ¬r$), lo que da la cláusula aprendida $q$. Esta es unitaria desde el nivel $0$, así que se salta allí: se propaga $q = 1$ (por la cláusula aprendida) y $r = 1$ (por $¬q ∨ r$), y $¬q ∨ ¬r$ entra en conflicto en el nivel $0$. El conjunto es insatisfactible tras **una sola decisión**, frente a las tres que necesita DPLL:
+
+~~~~ none julius
+tools: cdcl, dpll
+formula: p ∨ q ∨ r; ¬p ∨ q ∨ r; ¬q ∨ r; ¬q ∨ ¬r; q ∨ ¬r
+~~~~
+
+Además del aprendizaje, los resolvedores CDCL incorporan otras técnicas que, sin cambiar la idea del algoritmo, lo hacen mucho más eficiente: la **heurística VSIDS** para elegir la variable que se decide (la que ha intervenido en más conflictos recientes), **recordar la fase** (cada variable vuelve a tomar el último valor que tuvo), **reinicios** periódicos (se abandona la búsqueda conservando las cláusulas aprendidas) y una estructura de datos, los **dos literales vigilados**, que permite detectar las cláusulas unitarias sin recorrer todas las cláusulas en cada asignación. La implementación de la librería (`PropositionalLogic/src/cdcl.jl`) las incluye todas.
+
+!!!code:# Pruébalo
+   La función `CDCL` tiene la misma interfaz que `DPLL`, y `verbose = true` muestra la ejecución, con las cláusulas aprendidas y los saltos atrás:
+
+   ~~~~ Julia live
+   CDCL(S1; verbose = true)
+   ~~~~
+
+   En problemas pequeños la diferencia apenas se nota, pero crece rápidamente con el tamaño. Con conjuntos de cláusulas aleatorias de 3 literales (con la proporción de cláusulas por variable con la que son más difíciles, unas 4,26):
+
+   ~~~~ Julia live
+   using Random
+   Random.seed!(2026)
+   function cnf3(n, m)
+       xs = [Var_PL("x$i") for i in 1:n]
+       FormulaPL[⋁(FormulaPL[rand(Bool) ? x : ¬x for x in xs[randperm(n)[1:3]]]) for _ in 1:m]
+   end
+   for n in (20, 40, 60, 80)
+       Γ = cnf3(n, round(Int, 4.26n))
+       tDPLL = @elapsed DPLL(Γ)
+       tCDCL = @elapsed CDCL(Γ)
+       println("n = $n: DPLL $(round(tDPLL, digits = 3)) s, CDCL $(round(tCDCL, digits = 3)) s")
+   end
+   ~~~~
+
+!!!note: No todo es más fácil con CDCL
+   Hay problemas que siguen siendo difíciles para cualquier algoritmo de esta familia. El más conocido es el **principio del palomar** ($n+1$ palomas no caben en $n$ nidos sin compartir): DPLL y CDCL necesitan un número de pasos que crece exponencialmente con $n$, porque cualquier refutación por resolución de ese conjunto es exponencialmente larga [@haken1985]. Que SAT sea un problema NP-completo hace esperar que siempre haya casos así; lo sorprendente es lo bien que funcionan los resolvedores CDCL con los problemas que surgen en la práctica.
+
+
+## Resolución
+
+En el contexto de la Lógica Proposicional, las **reglas de producción** son mecanismos que permiten obtener nuevas fórmulas a partir de otras anteriores. Normalmente, este procedimiento se usa como mecanismo (y atajo) de formación de fórmulas válidas dentro de **sistemas deductivos** específicos sin necesidad de comprobar que, efectivamente, se deducen de las anteriores por medio de la consecuencia lógica. Ejemplos clásicos de este tipo de reglas serían (a la derecha damos la misma regla expresada en forma clausal):
+
+| Nombre      | Regla       | Clausal         |
+|:------------|:-----------:|:---------------:|
+|Modus Ponens| $\displaystyle{ \frac{p\ ,\quad p → q}{q}}$ | $\displaystyle{\frac{\{p\}\ ,\quad \{¬p, q\}}{\{q\}}}$|
+|Modus Tollens| $\displaystyle{ \frac{p → q\ ,\quad \lnot q}{\lnot p}}$ | $\displaystyle{ \frac{\{¬p, q\}\ ,\quad\{ ¬q\}}{\{¬p\}}}$ |
+|Encadenamiento| $\displaystyle{ \frac{p → q\ ,\quad q → r}{p → r}}$ | $\displaystyle{ \frac{\{¬p, q\}\ ,\quad \{¬q, r\}}{\{¬p,r\}}}$ |
+
+donde, en cada regla, la parte superior indica las fórmulas antecedentes y la inferior las consecuencias que se pueden obtener de ellas. 
+
+Obsérvese que las tres reglas siguen un mismo patrón de funcionamiento en el que se produce una cancelación de literales complementarios, y se obtienen nuevas fórmulas que contienen los literales restantes.
+
+Como generalización de estas tres reglas específicas (**Modus Ponens**, **Modus Tollens** y **Encadenamiento**) podemos crear una nueva regla, que denominamos **regla de resolución**, para manipular cláusulas de la siguiente forma:
+
+$$\frac{\{L_1,\dots,L,\dots, L_m,\},\quad
+  \{M_1,\dots,L^c,\dots,M_k\}}{\{L_1,\dots, L_m,M_1,\dots,M_k\}}$$
+
+que, formalmente, podemos definir de la siguiente forma: 
+
+!!!def:# Regla de Resolución
+   Si \( C_1=\{L_1,…,L_n,L\}\) y \(C_2=\{M_1,…,M_k,L^c\}\) son dos cláusulas que contienen un literal complementario, entonces la **resolvente de $C_1$ y $C_2$ respecto de $L$** se define como:  
+   $$C=res_L(C_1,C_2)=res_{L^c}(C_1,C_2) = \{L_1,…,L_n,M_1,…,M_k\}$$
+
+   Y, en general, podemos hablar del **conjunto de resolventes de $C_1$ y $C_2$** como el conjunto de todas las cláusulas que se pueden obtener aplicando la regla de resolución a \(C_1\) y \(C_2\) respecto de todos los literales complementarios que aparezcan en ellas:
+   $$Res(C_1,C_2)=\{res_L(C_1,C_2) :\ L ∈ C_1,\ L^c ∈ C_2\}$$
+
+!!!ejemplo:#resolventes
+   Por ejemplo, si $C_1=\{p,q,¬r\}$ y $C_2=\{¬p, r, s\}$, entonces:
+   $$res_p(C_1,C_2)=\{q,¬r,r,s\}$$
+   $$res_r(C_1,C_2)=\{p,¬p,q,s\}$$
+   $$Res(C_1,C_2)=\{\{q,¬r,r,s\}, \{p,¬p,q,s\}\}$$
+
+
+!!!code:# Julia
+   <details>
+   En la librería ([`PropositionalLogic/src/resolution.jl`](../../Julia/Librerias/PropositionalLogic/src/resolution.jl)), las variables respecto de las que se pueden resolver dos cláusulas son las de los literales de $C_1$ cuyo complementario está en $C_2$; la resolvente respecto de una de ellas, $x$, es la unión de las dos cláusulas sin los literales de $x$; y `resolvents` da todas las resolventes, $Res(C_1, C_2)$, cada una con la variable usada:
+
+   ~~~~Julia linenumbers
+   can_resolve(C1::Clause, C2::Clause) =
+       sort!([L.variable for L in C1 if complement(L) in C2])
+
+   function resolve(C1::Clause, C2::Clause, x::Var_PL)
+       x in can_resolve(C1, C2) || return nothing
+       return Clause(L for L in C1.literals ∪ C2.literals if L.variable != x)
+   end
+
+   resolvents(C1::Clause, C2::Clause) = [(resolve(C1, C2, x), x) for x in can_resolve(C1, C2)]
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con las cláusulas del [[#resolventes]], $C_1=\{p,q,¬r\}$ y $C_2=\{¬p, r, s\}$ (escritas aquí directamente como conjuntos de literales):
+
+   ~~~~ Julia live
+   C1 = Clause([Literal(p), Literal(q), Literal(¬r)])
+   C2 = Clause([Literal(¬p), Literal(r), Literal(s)])
+   resolvents(C1, C2)
+   ~~~~
+   
+Y al igual que ocurre con las reglas anteriores, se puede probar fácilmente que:
+
+
+!!!teorema:Proposición
+   Si $C ∈ Res(\{C_1,C_2\})$ entonces $\{C_1,C_2\} \models C$. 
+
+Por lo que la regla de resolución se convierte en una herramienta adicional para obtener nuevas consecuencias lógicas a partir de un conjunto de cláusulas.
+
+De esta forma, si $S$ es un conjunto predeterminado de cláusulas, aplicando únicamente la regla de resolución, podemos ir obteniendo otras cláusulas que son deducibles en $S$ (y, por tanto, consecuencias lógicas).
+
+!!!def:# Deducción por Resolución
+   Cuando una cláusula $C$ se puede obtener por la aplicación sucesiva de reglas de resolución partiendo de $S$ decimos que **$C$ se ha obtenido por deducción por resolución de $S$** y lo denotamos por \(S ⊢_r C\).
+
+   Al caso particular de deducir la cláusula vacía, $S ⊢_r \square$, se le denomina **refutación**.
+
+:::tabs
+   :::tab:Deducción
+      !!!ejemplo:#deduccion
+         Este ejemplo ilustra un proceso de deducción por resolución:
+
+         Sea $S=\{\{p,q\},\,\{¬ p,q\},\,\{p,¬ q\},\,\{¬q,¬p, s\}\}$. Veamos que $S\vdash_r \{s\}$:
+
+         $$\begin{array}{lll}
+         1. & \{p,q\} & \mbox{Hipótesis} \\
+         2. & \{¬ p,q\} & \mbox{Hipótesis} \\
+         3. & \{q\} & \mbox{Resolvente de 1 y 2} \\
+         4. & \{¬ q,p\} & \mbox{Hipótesis} \\ 
+         5. & \{p\} & \mbox{Resolvente de 3 y 4} \\
+         6. & \{¬ q,¬ p,s\} & \mbox{Hipótesis} \\
+         7. & \{¬ q,s\} & \mbox{Resolvente de 5 y 6} \\
+         8. & \{s\} & \mbox{Resolvente de 7 y 3} \\
+         \end{array}$$
+
+   :::tab:Refutación
+      !!!ejemplo:#
+         Este ejemplo ilustra un proceso de refutación (pero representado gráficamente, y no como lista):
+
+         ~~~~ none julius
+         tools: resolution
+         formula: p ∨ q; ¬p ∨ q; p ∨ ¬q; ¬q ∨ ¬p
+         ~~~~
+
+De hecho, aunque no es completa, tenemos una relación interesante entre lo que podemos obtener por medio de la aplicación de esta regla y los procedimientos habituales para la consecuencia lógica:
+
+!!!teorema:# Relación Resolución y Consecuencia Lógica
+   1. **La deducción por resolución es correcta**: $S ⊢_r C ⇒ S \models C$
+   2. **La deducción por resolución no es completa**: $S \models C ⇏ S ⊢_r C$
+   3. **La deducción por resolución es refutacionalmente completa**: $S ⊢_r \square ⇔ S \models \square$
+!!!demo:Demostración
+   1. Se demuestra fácilmente por inducción haciendo uso de la proposición anterior.
+   2. No se tiene la implicación contraria, pero únicamente por el hecho de que la regla de resolución no puede introducir información acerca de literales que no aparecen en las cláusulas originales, algo que sí sucede con la relación de consecuencia lógica general (por ejemplo, $\{p\} \models \{p,q\}$, pero $\{p\} ⊬_r \{p,q\}$).
+   3. La implicación $⇒$ es el apartado 1 (la cláusula vacía no tiene modelos). Para $⇐$ (la *completitud refutacional*) razonamos por inducción sobre el número $n$ de variables de $S$, que es un conjunto finito de cláusulas insatisfactible, del que quitamos las cláusulas que contienen un literal y su complementario (son tautologías). Si $n=0$, la única cláusula posible es $square$, así que $square ∈ S$. Si $n>0$, elegimos una variable $p$ y formamos $S′$ con las cláusulas de $S$ que no contienen ni $p$ ni $¬p$ y con todos los resolventes respecto de $p$ (salvo los que son tautologías). $S′$ no contiene $p$ y es insatisfactible: si $v models S′$, damos a $p$ el valor $0$ si todas las cláusulas ${p} ∪ A$ de $S$ cumplen $v(A)=1$ (así se satisfacen también las que contienen $¬p$); y, si alguna tiene $v(A)=0$, el valor $1$, porque entonces cada ${¬p} ∪ B$ de $S$ cumple $v(B)=1$, ya que el resolvente $A ∪ B$ está en $S′$ (o es una tautología). En ambos casos $v$ sería modelo de $S$, lo que es imposible. Como $S′$ tiene $n-1$ variables, por hipótesis de inducción $S′ ⊢_r square$, y como las cláusulas de $S′$ se obtienen de $S$ por resolución, $S ⊢_r square$. (Es la idea de la *Resolución Regular*, que veremos un poco más adelante.)
+   
+   <div style="text-align: right; font-size: 26;" >■</div>
+
+Como el problema de consecuencia lógica lo podemos reducir finalmente al problema de satisfactibilidad y consistencia, basta que el sistema sea refutacionalmente completo para que cumpla con nuestras necesidades finales.
+
+
+### Resolución por Saturación
+
+Gracias al resultado anterior, podemos construir un algoritmo de decisión para la satisfactibilidad de un conjunto de cláusulas, que se denomina **resolución por saturación**. Este algoritmo se basa en la idea de que, si partimos de un conjunto de cláusulas $S$ y aplicamos repetidamente la regla de resolución a todas las cláusulas del conjunto, eventualmente obtendremos la cláusula vacía si $S$ es insatisfactible.
+
+!!!alg:#saturacion Resolución por saturación
+   **Entrada**: $S$, un conjunto finito de cláusulas.<br>
+   **Salida**: ¿$S ∈ SAT$?<br>
+   **Procedimiento**:<br>
+   $\quad$ $S' ← S$<br>
+   $\quad$ $S'' ← S'∪ ⋃_{C_1,C_2\ ∈\ S'} Res(C_1, C_2)$<br>
+   $\quad$ Mientras $\square ∉ S''$ y $S' ≠ S''$ hacer:<br>
+   $\quad$ $\quad$ $S' ← S''$<br>
+   $\quad$ $\quad$ $S'' ← S' ∪ ⋃_{C_1,C_2\ ∈\ S'} Res(C_1, C_2)$<br>
+   $\quad$ Si $\square ∈ S''$ devolver $S∉ SAT$<br>
+   $\quad$ Si $\square ∉ S''$ devolver $S∈ SAT$
+
+El problema de este algoritmo es que, en el peor de los casos, puede generar un número exponencial de cláusulas nuevas, por lo que no es eficiente para conjuntos grandes de cláusulas. Sin embargo, gracias a que la resolución es refutacionalmente completa, se garantiza la decisión de satisfactibilidad.
+
+Podemos hacer mejoras sustanciales al algoritmo de resolución por saturación si tenemos en cuenta los siguientes resultados:
+
+!!!teorema:Lema
+   Si $C\ ∈\ TAUT$ y $S$ un conjunto de fórmulas entonces:
+   $$S ∈ SAT ⟺ S − \{C\} ∈ SAT$$
+
+!!!def:# Cláusulas redundantes
+   Dado un conjunto de cláusulas $S$, decimos que una cláusula $C$ es **redundante** si $S$ y $S − \{C\}$ son equiconsistentes (es decir, $S ∈ SAT ⟺ S − \{C\} ∈ SAT$).
+
+!!!note
+     Las tautologías son un caso particular de cláusulas redundantes.
+
+!!!def:# Subsunción
+   Decimos que una cláusula $C$ **subsume** a $C'$ si $C ⊆ C'$ (como conjuntos de literales).
+
+!!!teorema:Lema
+   Si $C, C′ ∈ S$ y $C$ subsume a $C′$ entonces $C′$ es redundante.
+
+!!!note: Mejoras al algoritmo de saturación
+   A partir de las definiciones y resultados anteriores se pueden realizar algunas mejoras al algoritmo de resolución que pueden llegar a ser considerablemente más eficientes, como por ejemplo:
+   1.  **Evitar la generación de cláusulas redundantes**, en particular, de las tautologías.
+   2.  **Evitar la generación de cláusulas subsumidas**: si una cláusula es subsumida por otra ya generada, no es necesario generarla.
+
+!!!code:# Julia
+   <details>
+   Subsunción y limpieza de cláusulas redundantes, en la librería:
+
+   ~~~~Julia linenumbers
+   subsumes(C1::Clause, C2::Clause) = issubset(C1.literals, C2.literals)
+
+   function remove_tautologies!(S::AbstractSet{Clause})
+       taut = filter(is_tautological, S)
+       setdiff!(S, taut)
+       return length(taut)
+   end
+
+   function remove_subsumed!(S::AbstractSet{Clause})
+       red = Set(C for C in S if any(D != C && subsumes(D, C) for D in S))
+       setdiff!(S, red)
+       return length(red)
+   end
+   ~~~~
+
+   La saturación de la librería incorpora las dos mejoras: no añade resolventes tautológicas ni subsumidas por una cláusula que ya está, y cuando una resolvente nueva subsume a otras, las quita. En lugar de calcular todas las resolventes de golpe en cada vuelta, como en el [[#saturacion]], usa una cola: cada cláusula nueva se resuelve con las que ya hay, hasta obtener $\square$ o hasta que no quede nada nuevo (el resultado es el mismo). Este es el corazón de la función `resolution_trace` (que, además, anota los pasos, `steps`, y admite estrategias, que veremos al final del capítulo):
+
+   ~~~~Julia linenumbers
+   S = _clauseset(x)
+   simplify!(S)
+   initial = sort!(collect(S))
+   steps = ResolutionStep[]
+   Clause() in S && return false, initial, steps
+   ctx = StrategyContext(S)
+   queue = copy(initial)
+   while !isempty(queue)
+       current = popfirst!(queue)
+       current in S || continue                       # removed by subsumption
+       for other in sort!(collect(S))                 # snapshot: S may change below
+           _check_time(b)
+           (other == current || !(other in S)) && continue
+           can_resolve_with_strategy(strategy, current, other, ctx) || continue
+           for (R, x) in resolvents(current, other)
+               if isempty(R)
+                   push!(steps, ResolutionStep(current, other, x, R))
+                   return false, initial, steps
+               end
+               (is_tautological(R) || any(subsumes(E, R) for E in S)) && continue
+               removed = filter(E -> subsumes(R, E), S)
+               setdiff!(S, removed)
+               # R replaces the clauses it subsumes; if one of them was an input
+               # clause, R inherits that role (keeps InputStrategy complete on Horn)
+               any(in(ctx.original_clauses), removed) && push!(ctx.original_clauses, R)
+               push!(S, R); push!(queue, R)
+               _tick!(b)
+               _check_size(b, length(S), max_clauses, :max_clauses)
+               push!(steps, ResolutionStep(current, other, x, R))
+               ctx.last_resolvent = R
+           end
+           current in S || break                      # current became redundant
+       end
+   end
+   return true, initial, steps
+   ~~~~
+
+   Como en el resto de algoritmos, se resuelven los problemas habituales por refutación (devuelven `true` si el conjunto es satisfactible, o si se verifica la propiedad):
+
+   ~~~~Julia linenumbers
+   RES_TAUT(f::FormulaPL; kw...) = !RES_SAT(Neg_PL(f); kw...)
+   RES_LC(Γ::AbstractVector, φ::FormulaPL; kw...) = !RES_SAT(FormulaPL[Γ..., Neg_PL(φ)]; kw...)
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con `verbose = true` se ven todas las resolventes calculadas y, al final, solo las que forman la refutación. Por ejemplo, para el conjunto $S$ del [[#deduccion]], comprobemos que $S \models s$ (refutando $S ∪ \{¬s\}$):
+
+   ~~~~ Julia live
+   S = [p ∨ q, ¬p ∨ q, p ∨ ¬q, ¬q ∨ ¬p ∨ s]
+   RES_LC(S, s; verbose = true)
+   ~~~~
+
+
+### Resolución Regular
+
+Otra forma de mejorar la eficiencia del algoritmo de resolución pasa por limitar el cálculo de resolventes respecto de un mismo literal.
+
+!!!def:#
+   Un deducción por resolución $C_1, … , C_n$ es **regular** si ninguna de sus resolventes $C_j$ contiene un literal respecto del cual se resolvió para calcular alguna de las resolventes $C_i$ previas ($i < j$).
+
+Esta restricción (o estrategia) se utiliza en el siguiente algoritmo para decidir la satisfactibilidad de un conjunto de cláusulas proposicionales.
+
+!!!alg:# Procedimiento de resolución regular
+   **Entrada**: $S$, un conjunto finito de cláusulas.<br>
+   **Salida**: ¿$S ∈ SAT$?<br>
+   **Procedimiento**:<br>
+   $\quad$ Fijamos $(p_1, … , p_k)$ una ordenación de $VP(S)$<br>
+   $\quad$ $S_0 ← S$<br>
+   $\quad$ Para $j = 1, … , k$:<br>
+   $\quad$ $\quad$ $S'_{j} ← S_{j-1} ∪ ⋃_{C_1,C_2 ∈ S_{j-1}} res_{p_j}(C_1,C_2)$<br>
+   $\quad$ $\quad$ $S_j ← \{C ∈ S'_{j} :\ p_j ∉ C,\ \neg p_j ∉ C\}$<br>
+   $\quad$ $\quad$ Si $□\ ∈\ S_j$, entonces $S ∉ SAT$; Fin<br>
+   $\quad$ $S ∈ SAT$
+
+!!!teorema:Lema
+   El resultado del algoritmo no depende del orden seleccionado en las variables proposicionales.
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Sea $S = \{\{p, q\},\ \{¬p, q\},\ \{p, ¬q\},\ \{¬q\}\}$. 
+
+         En $VP(S) = \{p, q\}$ fijamos el orden $(p_1 = p,\ p_2 = q)$:
+         1. $S_0 ← S$
+         2. $p_1 = p$:
+            * $S'_1 ← S_0 ∪ \{\{q\}, \{q,¬q\}\}$
+            * $S_1 ← \{\{q\},\ \{¬q\},\ \{q,¬q\}\}$
+         3. $p_2= q$:
+            * $S'_2 ← S_1 ∪ \{□\}$ (las demás resolventes respecto de $q$, $\{q\}$, $\{¬q\}$ y $\{q, ¬q\}$, ya están en $S_1$)
+            * $S_2 ← \{□\}$
+         4. Por tanto, $S ∉ SAT$.
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Sea $S = \{\{p, q\},\ \{p,\ ¬q\},\ \{q,r,s\},\ \{¬s, ¬r\}\}$. 
+         
+         En $VP(S)$ fijamos el orden $(p_1 = p,\ p_2 = q,\ p_3 = r,\ p_4 = s)$:
+         1. $S_0 ← S$
+         2. $p_1=p$: $\quad S_1 ← \{\{q,r,s\},\ \{¬s, ¬r\}\}$
+         3. $p_2=q$: $\quad S_2 ← \{\{¬s, ¬r\}\}$
+         4. $p_3=r$: $\quad S_3 ← ∅$
+         5. $p_4=s$: $\quad S_4 ← S_3$
+         6. Por tanto, $S ∈ SAT$.
+
+!!!note:
+   Las mejoras que vimos para el algoritmo de saturación también se pueden aplicar al algoritmo de resolución regular.
+
+!!!code:# Julia
+   <details>
+   La resolución regular de la librería elimina las variables una a una, en el orden dado: las cláusulas que contienen $x$ (positiva o negativa) se sustituyen por todas sus resolventes respecto de $x$ (salvo las tautológicas), y después se quitan las subsumidas:
+
+   ~~~~Julia linenumbers
+   function resolution_regular(x, order::AbstractVector{Var_PL}; verbose::Bool = false,
+                               max_clauses::Integer = typemax(Int), max_time::Real = Inf)
+       b = _budget("regular resolution", :max_clauses, typemax(Int), max_time)
+       S = _clauseset(x)
+       simplify!(S)
+       allvars = sort!(unique(L.variable for C in S for L in C))
+       order = [order; setdiff(allvars, order)]
+       verbose && println("Regular resolution · order: ", join(order, " < "), "\nS = {", join(sort!(collect(S)), ", "), "}")
+       Clause() in S && (verbose && println("☐ ∈ S → UNSATISFIABLE"); return false)
+       for x in order
+           pos = [C for C in S if Literal(x, true) in C]
+           neg = [C for C in S if Literal(x, false) in C]
+           isempty(pos) && isempty(neg) && continue
+           new = Set{Clause}()
+           for P in pos, Q in neg
+               _check_time(b)
+               R = resolve(P, Q, x)
+               if isempty(R)
+                   verbose && println("  eliminating ", x, ": ☐ = Res(", P, ", ", Q, ") → UNSATISFIABLE")
+                   return false
+               end
+               is_tautological(R) || push!(new, R)
+               _check_size(b, length(S) + length(new), max_clauses, :max_clauses)
+           end
+           S = setdiff(S, pos, neg) ∪ new
+           simplify!(S)
+           verbose && println("  eliminating ", x, ": S = {", join(sort!(collect(S)), ", "), "}")
+       end
+       verbose && println("No ☐ derived → SATISFIABLE")
+       return true
+   end
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con los dos ejemplos anteriores (como la librería quita también las cláusulas subsumidas, los conjuntos intermedios pueden ser más pequeños que los del texto):
+
+   ~~~~ Julia live
+   resolution_regular([p ∨ q, ¬p ∨ q, p ∨ ¬q, ¬q], [p, q]; verbose = true)
+   ~~~~
+
+   ~~~~ Julia live
+   resolution_regular([p ∨ q, p ∨ ¬q, q ∨ r ∨ s, ¬s ∨ ¬r], [p, q, r, s]; verbose = true)
+   ~~~~
+
+
+### Estrategias de resolución
+
+Para reducir la explosión combinatoria de aplicación de la regla de resolución se pueden considerar algunas estrategias. Debido a que normalmente se trabaja con conjuntos de cláusulas, estas estrategias se centran en la selección de las cláusulas que se van a resolver y en la forma de resolverlas.
+
+Las siguientes estrategias son refutacionalmente completas, es decir, si un conjunto de cláusulas es insatisfactible, la aplicación de la estrategia terminará con la obtención de la cláusula vacía:
+
+* **Resolución positiva**: Sólo se calculan resolventes si una de las dos cláusulas contiene únicamente literales positivos.
+* **Resolución negativa**: Sólo se calculan resolventes si una de las dos cláusulas contiene únicamente literales negativos.
+* **Resolución lineal**: Una deducción por resolución a partir de un conjunto $S$, $C_1,…, C_n$, es lineal si para cada $i < n$ la cláusula $C_{i+1}$ es una resolvente de $C_i$ y otra cláusula previamente obtenida por resolución o perteneciente a $S$:
+$$C_{i+1} ∈ Res(C_i, S∪\{C_1,…,C_{i-1}\})$$
+
+!!!att: Completa, pero costosa
+   A diferencia de las demás, la resolución lineal no es un filtro que se aplica a la saturación, sino una **búsqueda**: en cada paso hay que elegir con qué cláusula resolver el centro, y si esa elección no lleva a $\square$ hay que volver atrás y probar otra. Que sea completa garantiza que, si el conjunto es insatisfactible, existe una deducción lineal que termina en $\square$, pero no que se encuentre pronto: el número de cadenas posibles crece exponencialmente con su longitud, y para un conjunto satisfactible habría que agotarlas todas antes de concluir que no hay refutación.
+
+   Por eso en la práctica no se usa en su forma general. Los demostradores reales la restringen a variantes con mucha menos ramificación (la **eliminación de modelos** de Loveland [@loveland1968], en la que se basa la de JuLIus, o la resolución SLD de Prolog, que es lineal y por entradas sobre cláusulas de Horn), o usan otras estrategias: la saturación con subsunción y estrategias completas (positiva, negativa, conjunto soporte) y, para la satisfactibilidad proposicional, algoritmos como DPLL o CDCL. En JuLIus, la lineal encuentra al momento las refutaciones de los ejemplos del capítulo, pero con conjuntos algo mayores (seis variables y unas decenas de cláusulas) puede alcanzar el límite de tiempo; y si el conjunto es satisfactible, no busca: lo decide antes DPLL.
+
+!!!ejemplo:# Puedes probar distintas estrategias
+    **Nota**: La lineal se observa mejor si se representa en forma de lista.
+ 
+    ~~~~ none julius
+    tools: resolution
+    formula: p ∨ q; ¬p ∨ q; p ∨ ¬q; ¬p ∨ ¬q
+    strategy: positive
+    ~~~~
+
+Las siguientes estrategias NO son refutacionalmente completas, es decir, pueden no obtener la cláusula vacía aunque el conjunto de cláusulas sea insatisfactible:
+* **Resolución unidad**: Sólo se permiten resolventes si una de las cláusulas es unitaria (es decir, contiene un solo literal).
+* **Resolución por entradas**: Sólo se permiten resolventes si una de las cláusulas pertenece al conjunto original.
+
+!!!note:Cláusulas de Horn
+   Estas últimas estrategias sí son refutacionalmente completas si se usan únicamente cláusulas de Horn, que son aquellas que contienen como máximo un literal positivo.
+
+   Las cláusulas de Horn son importantes en la lógica proposicional y tienen aplicaciones en programación lógica y sistemas de inferencia. Por ejemplo, en programación lógica, las cláusulas de Horn se utilizan para representar reglas y hechos en bases de datos lógicas, y su estructura permite una inferencia eficiente:
+   * Un **hecho** es una cláusula de Horn formada por un único literal, que es positivo, por ejemplo $\{p\}$. Se llama **hecho** porque se interpreta como que $p$ es cierto.
+   * Una **regla** es una cláusula de Horn con un único literal positivo y varios literales negativos (por ejemplo $\{¬p,¬q,r\}$, que es equivalente a $p ∧ q → r$).
+   * A partir de los hechos, y haciendo uso de las reglas (por ejemplo, $p$ y $p → q$), se pueden deducir nuevos hechos (que sería equivalente a aplicar Modus Ponens, obteniendo $q$).
+   * A partir de reglas *encadenadas* (por ejemplo, $p → q$, $q → r$) se pueden obtener nuevas reglas (que sería equivalentes a aplicar el encadenamiento, obteniendo $p → r$).
+
+En Julia, `RES_SAT` (y `RES_TAUT`, `RES_LC`) admiten una estrategia (`strategy = PositiveStrategy()`, `NegativeStrategy()`, `UnitStrategy()`, `InputStrategy()` o `LinearStrategy()`). `list_strategies()` las describe. La lineal no es una restricción de la saturación, sino una búsqueda de deducciones lineales (con el método de eliminación de modelos, que en cada paso resuelve el último literal del centro con una cláusula de entrada o lo elimina con un centro anterior), y es completa:
+
+~~~~ Julia live
+list_strategies()
+~~~~
+
+!!!Ejemplo:#
+   Por ejemplo, una refutación con resolución positiva:
+
+   ~~~~ Julia live
+   RES_SAT([p ∨ q, ¬p ∨ q, p ∨ ¬q, ¬p ∨ ¬q]; strategy = PositiveStrategy(), verbose = true)
+   ~~~~
+
+   La misma refutación en JuLIus, que la dibuja como un grafo y permite cambiar de estrategia para comparar (por ejemplo, con la unidad, que aquí no puede empezar: no hay cláusulas unitarias):
+
+   ~~~~ none julius
+   tools: resolution
+   formula: p ∨ q; ¬p ∨ q; p ∨ ¬q; ¬p ∨ ¬q
+   strategy: positive
+   ~~~~
+
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P4 · Lógica proposicional: formas clausales, DPLL y resolución**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P4) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/FormasClausalesDPLLResolucion/P4_dpll_resolucion_PL.jl` del paquete de prácticas.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

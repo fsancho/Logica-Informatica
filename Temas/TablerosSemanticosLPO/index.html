@@ -1,0 +1,482 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Tableros Semánticos en Lógica de Primer Orden
+
+En este capítulo vamos a extender el método Tableros Semánticos para capturar las particularidades que LPO añade. Como es de esperar, el método resultante no será 100% automatizable, pero será muy útil e informativo.
+
+Recordemos que LPO es una lógica que extiende LP permitiendo el uso de cuantificadores e introduciendo algunos elementos adicionales que lo convierten en una opción más flexible y expresiva, a costa de ser más compleja, claro:
+
+|               | LP                              | LPO                                           |
+|---------------|---------------------------------|-----------------------------------------------|
+|**Símbolos**   | Variables proposicionales       | Variables, constantes, predicados y funciones |
+|**Expresiones**| Fórmulas                        | Términos y Fórmulas (predicados)              |
+|**Operadores** | Conectivas Lógicas: $¬,∧,∨,→,↔$ | Conectivas Lógicas: $¬,∧,∨,→,↔$               |
+|               |                                 | Cuantificadores: $∀,∃$                        |
+
+
+## Clasificación de fórmulas
+
+Como LPO es una extensión de LP, las clasificaciones $dN$, $α$ y $β$ siguen siendo válidas, pero ahora se añaden dos nuevas clases de fórmulas, $\gamma$ y $\delta$, que permiten manejar los cuantificadores universales y existenciales, respectivamente.
+
+:::tabs
+   :::tab:Clase $dN$
+      Esta clase engloba únicamente a fórmulas de la forma $¬ ¬ F$, de las que se deriva una sola componente, $F$ (esencialmente, la componente derivada, $F$, y la fórmula original, $¬ ¬ F$, tienen la misma consistencia, algo que es trivial comprobar, pero $F$ es expresivamente más simple).
+
+      Las expresiones que podemos clasificar como fórmulas $dN$ son:
+
+      | $dN$      | $dN_1$  |
+      |:---------:|:-------:|
+      | $¬ ¬ F$   | $F$     |
+   :::tab:Clase $α$
+      Esta clase engloba a todas las **fórmulas que se comportan como conjunciones** ($F = α_1  ∧  α_2$), y de las cuales se obtienen dos componentes ($α_1$ y $α_2$). En estas fórmulas la satisfactibilidad de $F$ se reduce a la **satisfactibilidad simultánea** de las componentes. 
+
+      Las expresiones que podemos clasificar como fórmulas $α$ son:
+
+      | $α$           | $α_1$      | $α_2$      |
+      |:-------------:|:----------:|:----------:|
+      | $F_1∧ F_2$    | $F_1$      | $F_2$      |
+      | $¬(F_1∨ F_2)$ | $¬ F_1$    | $¬ F_2$    |
+      | $¬(F_1→ F_2)$ | $F_1$      | $¬ F_2$    |
+      | $F_1↔ F_2$    | $F_1→ F_2$ | $F_2→ F_1$ |
+   :::tab:Clase $β$
+      Esta clase engloba a todas las **fórmulas que se comportan como disyunciones** ($F = β_1 ∨ β_2$), y de las cuales se obtienen dos componentes ($β_1$, $β_2$), de forma que la satisfactibilidad de la fórmula original se reduce a la **satisfactibilidad de alguna** de las componentes. 
+
+      Las expresiones que podemos clasificar como fórmulas $β$ son:
+
+      | $β$             | $β_1$          | $β_2$         |
+      |:---------------:|:--------------:|:--------------:|
+      | $F_1 ∨ F_2$     | $F_1$          | $F_2$          |
+      | $¬(F_1 ∧ F_2)$  | $¬F_1$         | $¬F_2$         |
+      | $F_1 → F_2$     | $¬F_1$         | $F_2$          |
+      | $¬(F_1 ↔ F_2)$  | $¬(F_1 → F_2)$ | $¬(F_2 → F_1)$ |
+   :::tab: Clase $\delta$
+      Esta clase engloba a todas las **fórmulas que se comportan como existenciales**. 
+      
+      El representante más directo es, obviamente,  $F = ∃ x \, G$. Debido al significado que tiene el cuantificador existencial, la forma de reducir esta fórmula a otras fórmulas más sencillas (eliminando este cuantificador) pasa por considerar un objeto del mundo, representado por medio de una nueva constante, $a$, que verifica $G$, ($G\{x/a\}$), de forma que la satisfactibilidad de la fórmula original se _reduce_ a la satisfactibilidad de esta componente usando una nueva constante. 
+      
+      Las expresiones que podemos clasificar como fórmulas $δ$ son:
+
+      | $δ$           | $δ_a$     |
+      |---------------|-----------|
+      | $∃ x\, G(x)$  | $G(x/a)$  |
+      | $¬∀ x\, G(x)$ | $¬G(x/a)$ |
+      donde $a$ es un nuevo símbolo de constante.
+
+      !!!att
+         Es importante destacar que este **símbolo de constante es nuevo**, no existía previamente en el lenguaje y, por tanto, hemos **ampliado el lenguaje**. 
+
+         Además, como la fórmula existencial solo nos asegura que exista un objeto que verifica la componente, las reglas asociadas a las fórmulas de tipo $δ$ solo se podrán aplicar una sola vez.
+
+
+   :::tab: Clase $\gamma$
+      Esta clase engloba a todas las **fórmulas que se comportan como universales**. 
+
+      El representante más directo es, obviamente, $F = ∀ x \, G$. Debido al significado que tiene el cuantificador universal, la forma de reducir esta fórmula a otras fórmulas más sencillas pasa por considerar todas las posibles componentes que resultan de sustituir en $G$ la variable cuantificada universalmente (en el ejemplo, $x$) por cualquier término cerrado del lenguaje $(G\{x/t\})$, de forma que la satisfactibilidad de la fórmula original se _reduce_ a la satisfactibilidad de todas estas posibles componentes (que pueden ser muchas,... incluso infinitas).
+
+      Las expresiones que podemos clasificar como fórmulas $\gamma$ son:
+
+      | $γ$           | $\{γ_t\}_t$                               |
+      |---------------|-------------------------------------------|
+      | $∀ x\, G(x)$  | $\{G(x/t):\ t \text{ termino cerrado}\}$  |
+      | $¬∃ x\, G(x)$ | $\{¬G(x/t):\ t \text{ termino cerrado}\}$ |
+
+      !!!att
+         Es importante destacar que una sola fórmula **puede dar lugar a una cantidad no determinada de fórmulas más simples**. Algo que marcará una diferencia esencial entre el método de tableros para LP y el que diseñemos para LPO. 
+         
+         Desde un punto de vista práctico, no manejaremos todas las fórmulas derivadas simultáneamente sino que, teniendo en cuenta que todos los términos cerrados generan fórmulas ciertas, seleccionaremos aquel término que mejor pueda guiar la construcción del tablero hacia un objetivo específico.
+
+## Reglas de Reducción
+
+Al igual que en la clasificación, derivamos las reglas de reducción de $dN$, $α$ y $β$ de las que ya vimos en LP, pero ahora añadimos las reglas de tipo $γ$ y $δ$.
+
+:::tabs
+   :::tab:Regla $dN$
+      !!!def:# Regla $dN$
+          Si $(F =  ¬ ¬ G)  ∈ U$, entonces:
+          $$U∈ SAT ⟺ (U -  \{F \})  ∪  \{G \} ∈ SAT$$
+   :::tab:Regla $α$
+      !!!def:# Regla $α$
+          Si $F ∈ U$ es de tipo $α$, entonces:
+          $$U∈ SAT ⟺ (U -  \{F \})  ∪  \{ α_1,  α_2 \} ∈ SAT$$
+   :::tab:Regla $β$
+      !!!def:# Regla $β$
+          Si $F ∈ U$ es de tipo $β$, entonces:
+          $$U ∈ SAT ⟺ (U - \{F \})  ∪ \{ β_1 \} ∈ SAT \quad\text{ o }\quad (U -  \{F \})  ∪  \{ β_2 \} ∈ SAT$$
+   :::tab: Regla $\delta$
+      !!!def:# Regla $\delta$
+         Si $F ∈ U$ es de tipo $δ$, entonces:
+         $$U∈ SAT ⟺ ((U - \{F\}) ∪ \{δ_a\}) ∈ SAT$$ 
+         donde $a$ es un nuevo símbolo de constante.
+
+         Denotaremos la aplicación de esta regla sobre la fórmula $F$ como $δ_a(F)$.
+   :::tab: Regla $\gamma$
+      !!!side:#
+         Los términos $t$ son los términos cerrados del lenguaje ampliado (considerando también las nuevas constantes introducidas por reglas $\delta$).
+
+         En este caso, veremos que no aplicamos la regla completa, sino solo sobre uno de los posibles términos cerrados. Por ello, no se elimina la fórmula $F$ del conjunto, porque puede seguir siendo usada con otros términos cerrados más adelante.
+
+         Denotaremos la aplicación de esta regla sobre la fórmula $F$ usando $t$ como $γ_t(F)$.
+      !!!def:# Regla $\gamma$
+         Si $F ∈ U$ es de tipo $γ$, entonces: 
+         $$U\in SAT  ⟺ (U ∪ \{γ_t: t \text{ término cerrado}\}) ∈ SAT ^1$$ 
+
+## Construcción de Tableros
+
+El algoritmo de construcción que vamos a ver es similar al del caso LP, añadiendo las consideraciones necesarias para las dos reglas nuevas ($\gamma$ y $\delta$). 
+
+!!!side:#
+   En realidad, podríamos haber usado una distribución similar en los Tableros Semánticos de LP, pero como las fórmulas eran más simples y los conjuntos en cada nodo se iban reduciendo, no era necesario.
+!!!note:
+   Sin embargo, como en el caso de LPO los conjuntos de fórmulas pueden crecer mucho más (debido a las fórmulas de tipo $γ$), usaremos una convención ligeramente distinta a la hora de describirlos $^#$:
+   1. Iremos añadiendo las nuevas fórmulas como nodos nuevos independientes, una única fórmula en cada nodo. Ahora, el conjunto $U$ se almacena como el conjunto de fórmulas que podemos encontrar en cada rama del árbol (una **rama** es el conjunto de nodos que hay desde la raíz del árbol hasta cada hoja).
+   2. Para diferenciar qué fórmulas se pueden aplicar y cuáles no (por ejemplo, las fórmulas $\alpha$, $\beta$ y $\delta$, aunque sigan apareciendo en los nodos, no se pueden usar más de una vez, pero las fórmulas $\gamma$ se pueden usar tantas veces como términos cerrados se puedan construir) se usará una marca adicional que indica si una fórmula es **usable** o no.
+   3. En cada paso de construcción, se considera el conjunto de ramas que conforman el árbol $T$ (que vienen caracterizadas por las hojas). Las fórmulas usables de la rama $br$ se denotan por $U_{br}$. Según cómo se construya el tablero, una misma fórmula puede ser usable en una rama y no usable en otra (por ejemplo, si se aplica la regla $\delta$ en una rama, la fórmula que se aplica deja de ser usable en esa rama, pero puede seguir siendo usable en otras ramas del tablero). Intentaremos minimizar este problema aplicando primero las reglas que reducen la complejidad de las fórmulas, y luego las que no lo hacen (las de tipo $\gamma$), pero a veces será más directo no seguir esta norma.
+   4. El tablero se construye de forma que cada vez que se aplica una regla se añaden, posiblemente, nuevos nodos al árbol, ampliando una rama de forma lineal o ramificando en 2 una rama existente (apareciendo 2 ramas) y se marca una fórmula como no usable (se elimina de $U_{br}$).
+
+!!!side:#
+   Observa que en este caso no se elimina $F$ del conjunto usable, por lo que la regla $\gamma$ se puede aplicar tantas veces como términos cerrados existan en el lenguaje (incluyendo los nuevos términos introducidos por las reglas $\delta$).
+!!!def:# Tablero Semántico
+   Un **tablero** para un conjunto de fórmulas $U = \{F_1, …, F_n\}$ es un árbol $T$, con nodos etiquetados con fórmulas, construido siguiendo el siguiente esquema:
+   1.  Se construye un árbol inicial y lineal, con nodos etiquetados por las fórmulas de U, de forma que se toma una como raíz (por ejemplo, la primera), y se añaden el resto de manera sucesiva como hijos de la anterior. $$\begin{array}{c} F_1 \\ | \\ F_2 \\ | \\ F_3 \\ ⋮ \\ F_n \end{array}$$ En esta rama, se eliminan las fórmulas atómicas (si las hay) de las **usables**, es decir:$$U_{br} = \{F_i\ :\ F_i \text{ no atómica}\}$$
+   2. Si quedan ramas en $T$ no marcadas (ni abiertas ni cerradas), se toma una de ellas, $br$, y:  
+      1. Si la rama $br$ contiene una contradicción (entre todas sus fórmulas, sean usables o no), esto es, dos fórmulas donde una es la negación de la otra, o bien directamente una fórmula insatisfactible ($\perp$), entonces marcar la **rama** como **cerrada** ("╳").
+      2. Si $U_{br}$ es vacío, entonces marcar la rama como **abierta** ("◯").
+      3. Si no es ninguno de los casos anteriores, en $U_{br}$ hay una fórmula **usable**, $F$:
+         * Si $F$ es atómica, eliminar $F$ de $U_{br}$. No se extiende la rama.
+         * Si $F=¬ ¬ G$ es de tipo $dN$, entonces extender $br$ a $br'$ con un nodo con $G$, y: $$U_{br'}=(U_{br} -  \{F \})  ∪  \{G \}$$
+         * Si $F$ es de tipo $\alpha$, entonces extender $br$ a $br'$ con dos nodos sucesivos con $\alpha_1(F)$ y $\alpha_2 (F)$, y: $$U_{br'}=(U_{br} -  \{F \})  ∪  \{ α_1,  α_2 \}$$
+         * Si $F$ es de tipo $\beta$, entonces ramificar $br$ en $br'$ y $br''$ con dos nodos con $\beta_1(F)$ y $\beta_2(F)$, respectivamente y :$$U_{br'} = (U_{br} - \{F \})  ∪ \{ β_1 \}$$ $$U_{br''} = (U_{br} -  \{F \})  ∪  \{ β_2 \}$$
+         * Si $F$ es de tipo $\delta$, entonces extender $br$ a $br'$ con un nodo con $\delta_a(F)$, introduciendo una nueva constante $a$, y:$$U_{br'} = (U_{br} - \{F\}) ∪ \{δ_a\}$$
+         * Si $F$ es de tipo $\gamma$, y $t$ es un término cerrado del lenguaje (considerando también las nuevas constantes introducidas por reglas $\delta$) que no ha sido usado hasta el momento en $\gamma_t(F)$, entonces extender $br$ a $br'$ con un nodo con $\gamma_t(F)$ y $^#$: $$U_{br'} = U_{br} ∪ \{γ_t\}$$
+   3. Repetir el paso anterior mientras queden ramas no marcadas.
+
+!!!att: Sobre la aplicación de las reglas $γ$
+   1. La aplicación de las reglas $\gamma$ puede finalizar cuando no queden más términos cerrados en el lenguaje y no se pueden generar nuevas constantes (por medio de reglas $δ$), es decir, no tiene porqué provocar un uso infinito en todos los casos.
+   2. Cuando el lenguaje tiene un símbolo de función, $f$, y al menos una constante, $a$, entonces se puede generar un número infinito de términos cerrados, $f(a), f(f(a)), f(f(f(a))), …$, y, por tanto, la aplicación de las reglas $\gamma$ puede ser infinita.
+   3. Cuando una regla $\gamma$ sea la única regla aplicable inicialmente y no haya términos cerrados en el lenguaje, se puede usar una primera vez haciendo uso de la introducción de una constante nueva que se añade al lenguaje. Pero esto solo se puede hacer una vez, y solo bajo estas condiciones.
+
+Ha de tenerse presente que, pese a que las reglas siguen reduciendo la complejidad de las fórmulas que intervienen, la aplicación sucesiva del método anterior puede dar lugar a ramas infinitas debido a la aplicación sucesiva de una misma fórmula de tipo $\gamma$ si el conjunto de términos cerrados es infinito (las demás clases de fórmulas dejan de ser usables en cuanto se aplican, y siempre reducen la complejidad de la fórmula resultante).
+
+!!!def:# Tablero Completo
+   Un tablero se dice **completo** si ha sido construido siguiendo las pautas anteriores y que no admite extensión, esto es, todas sus ramas finitas están marcadas como abiertas/cerradas (pero puede tener ramas infinitas). 
+   
+   En este caso, se dice que el tablero es **cerrado** si tiene todas sus ramas cerradas (por tanto, además, son finitas), y **abierto** en caso contrario, es decir, basta que tenga una rama abierta, o una rama infinita.
+
+!!!ejemplo:#
+   Un tablero completo (en este caso, finito) para el conjunto $\{∃ x \, Q(x),\ ∀ x \, (Q(x) → R(x)),\ ∀ x \, ¬R(x)\}$ podría ser:
+   
+   ~~~~ none julius
+   logic: FOL
+   tools: tableau, satisfiability
+   formula: ∃x Q(x); ∀x (Q(x) → R(x)); ∀x ¬R(x)
+   ~~~~
+
+!!!code:# Julia
+   <details>
+   La librería de Lógica de Primer Orden del libro ([`FirstOrderLogic/src/tableaux.jl`](../../Julia/Librerias/FirstOrderLogic/src/tableaux.jl)) construye los tableros con esta misma convención: una fórmula por nodo, numerada, y con la regla que la produjo. Sus reglas $α$ y $β$ son las de LP (con el bicondicional como $β$, como en la librería de LP), y las negaciones de cuantificadores se tratan con una regla $α$ que las convierte en el cuantificador dual ($¬∀x\,φ ⇒ ∃x\,¬φ$ y $¬∃x\,φ ⇒ ∀x\,¬φ$), a las que después se aplican las reglas $δ$ y $γ$. El resumen de la cabecera del fichero (en inglés, como el resto de la librería):
+
+   ~~~~none
+   α (one branch)                 β (two branches)
+   φ ∧ ψ     ⇒ φ, ψ               φ ∨ ψ      ⇒ φ | ψ
+   ¬(φ ∨ ψ)  ⇒ ¬φ, ¬ψ             ¬(φ ∧ ψ)   ⇒ ¬φ | ¬ψ
+   ¬(φ → ψ)  ⇒ φ, ¬ψ              φ → ψ      ⇒ ¬φ | ψ
+   ¬¬φ       ⇒ φ                  φ ↔ ψ      ⇒ φ, ψ | ¬φ, ¬ψ
+   ¬∀x φ     ⇒ ∃x ¬φ              ¬(φ ↔ ψ)   ⇒ φ, ¬ψ | ¬φ, ψ
+   ¬∃x φ     ⇒ ∀x ¬φ
+   δ:  ∃x φ  ⇒ φ[x := c]   (c a new constant)
+   γ:  ∀x φ  ⇒ φ[x := t]   (t a ground term of the branch; ∀x φ stays)
+
+   Priority on each branch: closure, α, δ, β with a side that closes at once,
+   γ, other β (those false in the closed-world reading of the branch first).
+   The γ rule is applied fairly (shortest term first, every universal formula
+   in turn) and the β steps wait only a bounded number of γ steps, so an open
+   branch where no rule applies describes a model (a Herbrand structure).
+   Tableaux may be infinite: with limits, a branch may end as :unknown.
+   ~~~~
+
+   El orden de aplicación es el que se recomienda en el texto: primero las reglas que no ramifican, las $δ$ antes que las $γ$, y las $γ$ de forma *justa* (todos los términos, por turno), para que una rama abierta en la que ya no se puede aplicar nada describa un modelo. Como los tableros pueden ser infinitos, la construcción tiene límites (de profundidad, de nodos y de tiempo), y una rama que los alcanza queda como `:unknown`.
+   </details>
+
+!!!code:# Pruébalo
+   Con el conjunto del ejemplo anterior:
+
+   ~~~~ Julia live
+   include("FirstOrderLogic.jl")
+   U = parse_formula.(["∃x Q(x)", "∀x (Q(x) → R(x))", "∀x ¬R(x)"])
+   t = TS_FOL(U)
+   print_TS_FOL(t)
+   ~~~~
+
+   ~~~~ Julia live
+   tableau_status(t)
+   ~~~~
+
+Además, al igual que ocurría en LP, el tablero no es único, sino que depende del orden de aplicación de las reglas y de la selección de las fórmulas que se aplican en cada paso. Por tanto, un conjunto de fórmulas puede admitir varios tableros semánticos distintos. Pero el siguiente teorema nos asegura que todos los tableros que se construyan para un conjunto de fórmulas son igualmente informativos:
+
+!!!teorema:# Corrección y Completitud
+   Dado un conjunto de fórmulas $U$ de fórmulas cerradas:
+   
+   1.  **Corrección**. Si $U$ admite un tablero completo y cerrado entonces $U$ es inconsistente.
+   2.  **Completitud**. Si $U$ es inconsistente, entonces admite un tablero completo y cerrado.
+
+Observa que, a pesar del teorema anterior, el algoritmo presentado no siempre para, ya que en LPO los tableros pueden ser infinitos, algo que es consistente con la observación del primer tema en la que decíamos que el problema de satisfactibilidad en LPO no es decidible (es decir, no existe un algoritmo que para cualquier fórmula de LPO decida en tiempo finito si es satisfactible o no).
+
+## Búsqueda de modelos
+
+Al igual que pasaba en LP, el _Teorema de Corrección y Completitud_ concluye que un conjunto de fórmulas, $U$, admite un tablero completo abierto si y sólo si $U$ es consistente, de forma que cada una de las ramas abiertas (que son finitas y describen en las formulas usables conjuntos de fórmulas atómicas no contradictorias) proporciona información más simplificada de, al menos, un modelo de $U$. Al igual que en LP, ramas abiertas distintas de un tablero no tienen porqué proporcionar modelos distintos.
+
+Estos modelos corresponden a $L$-estructuras en las que el universo (no necesariamente finito) contiene las interpretaciones de los términos cerrados que han aparecido en la rama, y las interpretaciones de los predicados es consistente con las secuencias de términos (según la aridad) que hacen uso del predicado en la rama.
+
+Las ramas infinitas también proporcionan modelos, aunque más difíciles de determinar, pero que esencialmente siguen el mismo proceso.
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Decide, utilizando tableros semánticos, si el conjunto de fórmulas 
+         $$\{∃ y \, ∀ x \, P(x,y),\ ∀ x \, ¬P(x,x)\}$$ 
+         es consistente. Dar un modelo si es satisfactible.
+
+         ~~~~ none julius
+         logic: FOL
+         tools: tableau, satisfiability
+         formula: ∃y ∀x P(x,y); ∀x ¬P(x,x)
+         ~~~~
+
+         El tablero sale cerrado, por tanto el conjunto es inconsistente.
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Decide, utilizando tableros semánticos, si el conjunto de fórmulas 
+         $$\{∀ x \, ∀ y \, (P(x,y) → P(y,x)), ∀ x \, P(x,x), ∃ x \, ∃ y \, P(x,y)\}$$ 
+         es consistente. Dar un modelo si es satisfactible.
+
+         **Solución**
+         
+         Operando del mismo modo que en los casos anteriores:
+         
+         ~~~~ none julius
+         logic: FOL
+         tools: tableau, satisfiability
+         formula: ∀x ∀y (P(x,y) → P(y,x)); ∀x P(x,x); ∃x ∃y P(x,y)
+         ~~~~
+         
+         En este caso vemos que la rama derecha es abierta, puesto que no hay más términos cerrados sobre los que aplicar las fórmulas de tipo $\gamma$ y el resto de fórmulas son no usables. Vamos a intentar, entonces, dar un modelo a partir de la información que muestra esa rama y que pruebe que el conjunto sea satisfactible.
+         
+         Por ejemplo, a partir de las fórmulas atómicas (que son cerradas) que aparecen en la rama podemos construir una $L$-estructura que indica qué objetos hay y cómo funciona el predicado sobre ellos:
+         
+         $$\begin{array}{l} M = \{c1, c2\} \\ P = \{(c1,c1), (c1,c2), (c2, c1), (c2,c2)\} \end{array}$$
+         
+         Es fácil comprobar que, en efecto, es un modelo del conjunto original (observa que, realmente, basta cualquier mundo en el que $P$ se verifica siempre).
+   :::tab:Ejemplo 3
+      !!!ejemplo
+         Decide, utilizando tableros semánticos, si el conjunto de fórmulas $$\{∀ x \, ∃ y \, P(x,y),\ ∀ x \, ¬P(x,x)\}$$ 
+         es consistente. Dar un modelo si es satisfactible.
+
+         **Solución**
+
+         ![](img/t2lpo4.png)
+         
+         En este caso, el tablero no puede cerrar la única rama que tiene (observa que la presencia de la fórmula 1 es de tipo $\gamma$ y genera continuamente términos cerrados con los que poder seguir añadiendo nuevos nodos). 
+         
+         A pesar de ello, no es difícil obtener un modelo infinito del conjunto de fórmulas. 
+         
+         * Por ejemplo, con la interpretación $M=\mathbb{N}$ y el predicado $P(x,y): x < y$, tenemos que, en efecto, para todo elemento existe uno que es mayor (primera fórmula) y ningún elemento es mayor que sí mismo (segunda fórmula). Por lo que el conjunto es consistente.
+         * También podemos dar un modelo finito. Si tomamos $M=\{0,1\}$ y $P(x,y): x ≠ y$, vemos que, en efecto, se verifica que para todo elemento existe uno que es distinto de él (primera fórmula) porque hay dos elementos en el mundo, y ningún elemento es distinto de sí mismo (segunda fórmula).
+
+         En JuLIus, la estructura finita anterior (en la pestaña de la estructura, el valor de cada fórmula en ella) y la satisfactibilidad del conjunto (cuando el tablero no termina, prueba una variante que reutiliza los elementos que ya hay, como se explica en el recuadro de código siguiente):
+
+         ~~~~ none julius
+         logic: FOL
+         tools: structure, tableau
+         formula: ∀x ∃y P(x, y); ∀x ¬P(x, x)
+         structure: universe = {0, 1}; P = {(0, 1), (1, 0)}
+         ~~~~
+
+!!!code:# Pruébalo
+   En Julia, `TS_SAT` responde si el conjunto es satisfactible (`true`), insatisfactible (`false`), o si no lo ha podido decidir dentro de los límites (`nothing`); con `verbose = true` muestra el tablero. Con el Ejemplo 1:
+
+   ~~~~ Julia live
+   U1 = parse_formula.(["∃y ∀x P(x,y)", "∀x ¬P(x,x)"])
+   TS_SAT(U1; verbose = true)
+   ~~~~
+
+   En el Ejemplo 2, la rama abierta da el mismo modelo que hemos construido a mano (`one_model` lo extrae de la primera rama abierta):
+
+   ~~~~ Julia live
+   U2 = parse_formula.(["∀x ∀y (P(x,y) → P(y,x))", "∀x P(x,x)", "∃x ∃y P(x,y)"])
+   print_model(one_model(TS_FOL(U2)))
+   ~~~~
+
+   En el Ejemplo 3 el tablero es infinito, así que, con un límite de nodos, la respuesta es `nothing` (no se sabe):
+
+   ~~~~ Julia live
+   U3 = parse_formula.(["∀x ∃y P(x,y)", "∀x ¬P(x,x)"])
+   println(TS_SAT(U3; max_nodes = 200))
+   ~~~~
+
+   Pero la librería tiene una variante de la regla $δ$, `finite_models = true`, que antes de introducir una constante nueva prueba (en otras ramas) con los términos que ya hay en la rama. Así encuentra modelos finitos que la regla habitual no alcanza, como el de dos elementos que dimos para el Ejemplo 3:
+
+   ~~~~ Julia live
+   print_model(one_model(TS_FOL(U3; finite_models = true)))
+   ~~~~
+
+!!!note
+   A partir de los ejemplos anteriores podemos destacar:
+   
+   1.  De las ramas infinitas pueden salir modelos finitos.
+   2.  Para encontrar el modelo de la rama infinita no hemos aplicado ningún proceso automático (aunque en este caso se podría haber hecho), sino que hemos *razonado* guiados por nuestra intuición y conocimiento previo, algo que es consistente con el hecho de que este problema en LPO es no decidible. 
+   
+   Observa que esto significa que no hay un mecanismo general para todas las fórmulas LPO, pero tenemos uno que se comporta mecánicamente con muchas de esas fórmulas (en principio, solo para las que generan tableros finitos, pero se puede mejorar mecánicamente para abarcar incluso muchos casos en los que el tablero resultante sería infinito).
+
+### Tableros que buscan modelos finitos
+
+Una de esas mejoras es la que usa la librería con `finite_models = true` (y la web de JuLIus cuando el tablero normal no termina). El origen del problema del Ejemplo 3 es la regla $δ$: cada vez que se aplica, introduce una constante **nueva**, así que el universo de la rama crece sin fin. Pero en muchos modelos el testigo de un $∃$ puede ser un elemento que ya existe: en el modelo $\{0, 1\}$ del ejemplo, el testigo para $x = 1$ es $0$, que ya tenía nombre.
+
+!!!def:# Regla $δ$ con reutilización
+   Si una rama contiene $∃x\, F$ y los términos cerrados que ya aparecen en ella son $t_1, …, t_k$, la rama se divide en $k + 1$ ramas: en cada una de las $k$ primeras se añade $F\{x/t_i\}$ (el testigo es uno de los elementos que ya hay), y en la última, $F\{x/c\}$ con una constante $c$ nueva (la regla $δ$ habitual).
+
+Las $k$ primeras ramas prueban a «reutilizar» los elementos que ya tiene la rama, empezando por los términos más cortos, y la última es la de siempre. Con esta regla:
+
+* El método sigue siendo **correcto**: una rama abierta y terminada describe un modelo, que ahora tiene como universo los términos de la rama, un conjunto **finito** de elementos.
+* Sigue siendo **completo para la refutación**: un conjunto inconsistente cierra todas las ramas, también las de la regla habitual, que siguen estando.
+* Y encuentra **modelos finitos** que la regla habitual no alcanza: si no hay símbolos de función y el conjunto tiene un modelo finito, alguna de las ramas que reutilizan elementos termina abierta (con una aplicación justa de las reglas).
+
+Por eso, en el Ejemplo 3, el tablero con esta regla termina con una rama abierta y da el modelo de dos elementos en el que cada uno está relacionado con el otro, el mismo que habíamos encontrado razonando.
+
+!!!att: Lo que no resuelve
+   * Si el conjunto **solo tiene modelos infinitos**, como el orden estricto sin máximo $\{∀x\, ¬R(x,x),\ ∀x∀y∀z\, (R(x,y) ∧ R(y,z) → R(x,z)),\ ∀x∃y\, R(x,y)\}$, ninguna búsqueda de modelos finitos puede tener éxito, y el tablero sigue sin terminar.
+   * Con **símbolos de función** no basta con reutilizar elementos: el término $f(a)$ es distinto de $a$ en la rama, y para que un modelo finito los identifique haría falta razonar con la igualdad ($f(a) = a$). Por eso el conjunto $\{P(a),\ ∀x\, (P(x) → P(f(x))),\ ¬Q(a)\}$, que tiene un modelo de un solo elemento, se queda sin respuesta.
+
+   No es un defecto que se pueda corregir del todo: como veremos al final del capítulo de [Resolución](../ResolucionLPO/index.html), ningún método puede decidir la satisfactibilidad de cualquier conjunto de fórmulas de LPO.
+
+## Consecuencia lógica
+
+Como el resultado en el que se basa el problema de consecuencia lógica sigue siendo válido para LPO ($U \models F ⇔ U ∪ \{ ¬F\}$ es inconsistente), podemos usar los tableros semánticos de LPO para resolver este problema, ya que se puede reducir también a la obtención de un tablero cerrado de un conjunto de fórmulas. De esta forma:
+
+!!!teorema:Corolario
+   $U \models F$ si y sólo si un tablero (completo) asociado a $U ∪ \{ ¬F\}$ es cerrado (realmente, si uno lo es, todos lo serán).
+
+!!!code:# Pruébalo
+   En Julia, `TS_LC(Γ, φ)` construye el tablero de $Γ ∪ \{¬φ\}$ (`true` si se cierra). Por ejemplo, con el razonamiento de Sócrates que formalizamos en el capítulo de [Sintaxis y Semántica de LPO](../SintaxisSemanticaLPO/index.html):
+
+   ~~~~ Julia live
+   Γ = parse_formula.(["∀x (Hombre(x) → Mortal(x))", "Hombre(socrates)"])
+   TS_LC(Γ, parse_formula("Mortal(socrates)"); verbose = true)
+   ~~~~
+
+   En JuLIus, la misma consecuencia y el tablero de $Γ ∪ \{¬φ\}$, que se cierra:
+
+   ~~~~ none julius
+   logic: FOL
+   tools: tableau
+   premises: ∀x (Hombre(x) → Mortal(x)); Hombre(socrates)
+   conclusion: Mortal(socrates)
+   ~~~~
+
+Por supuesto, si el problema de satisfactibilidad no es decidible en LPO, el problema de la consecuencia tampoco lo será.
+
+
+## Tratamiento de la Igualdad
+
+Recordemos que en los LPO con igualdad, la interpretación del símbolo $=$ no es libre, sino que viene prefijada por su uso _habitual_. En este caso, de forma implícita estamos introduciendo una serie de propiedades en la interpretación de este predicado que no se han explicitado y que son necesarias para poder tratar adecuadamente las fórmulas del lenguaje por medio de tableros semánticos.
+
+Una primera opción sería añadir al conjunto de fórmulas que estamos analizando los axiomas que describen las propiedades fundamentales de este predicado:
+
+!!!side:#
+   Aunque este axioma se describe para las fórmulas atómicas, se extiende por inducción al resto de fórmulas cerradas del lenguaje.
+!!!def:# Axiomas de la Igualdad
+   1.  **Identidad**: $∀ x\, (x=x)$.
+   2.  **Sustitución**: Si $t_1,…,t_n$ son términos de $L$, y $P(x_1,…,x_n)$ es una fórmula atómica $^#$, entonces se tiene que: $$∀ x_1… ∀ x_n\, \big(x_1=t_1 ∧…∧ x_n=t_n → \big( P(x_1,…,x_n) ↔ P(t_1,…,t_n)\big) \big)$$
+
+Observa que ambos axiomas añaden fórmulas de tipo $γ$ al lenguaje, por lo que en la práctica se usarán con las variables ya sustituidas por términos cerrados, como veremos más adelante.
+
+!!!note:Otras Propiedades de la Igualdad
+   Además, a partir de estos dos axiomas podríamos obtener otras propiedades habituales de la igualdad como, por ejemplo:
+
+   1.  **Simetría**: $∀ x∀ y\, (x = y → y = x)$.
+   2.  **Transitividad**: $∀ x ∀ y∀ z\, (x = y ∧ y = z → x = z)$.
+
+   pero no es necesario añadirlas al lenguaje porque se pueden deducir a partir de los axiomas anteriores y aparecerán en la construcción de los tableros si fuera necesario (estamos intentando minimizar el uso de reglas que implementar).
+
+Así pues, estos axiomas se traducen en dos nuevas reglas para tableros semánticos LPO, conocidas como **Reglas de Igualdad**, que permiten extender ramas de tableros añadiendo nodos que tienen en cuenta las relaciones de igualdad existentes entre los términos del lenguaje:
+
+!!!side:#
+   Esta regla tiene como finalidad encontrar contradicciones en ramas en las que se consiguen fórmulas del tipo $t ≠ t$ ($\neg (t = t)$) por medio de las sustituciones que permite la regla $I_2$.
+!!!def:# Reglas de Igualdad
+   1. **Regla** $I_1$ $^#$: Para cada término cerrado, $t$, se puede extender cualquier rama del tablero añadiendo a una de sus hojas un nuevo descendiente marcado con la fórmula: $$t = t$$
+   2. **Regla** $I_2$: Si $t$ y $s$ son términos cerrados y en una rama del tablero aparece un nodo con el literal $P(t_1,…,t,…,t_n)$ y otro con la fórmula $t = s$ (o la fórmula $s = t$), entonces podemos extender dicha rama añadiendo un nuevo nodo con la fórmula: $P(t_1,… ,s,…,t_n)$.
+
+El uso de estas dos reglas asegura que estemos considerando las identificaciones por igualdad en el tratamiento de los términos que aparecen en la construcción del tablero (y, en consecuencia, en las fórmulas que van apareciendo en sus nodos).
+
+Veamos algunos ejemplos de cómo estas reglas permiten la construcción de tableros en lenguajes con igualdad:
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Comprobar que $∀ x ∀ y\, (x = y → f (x) = f (y))$ es lógicamente válida.
+         
+         La reducción del problema $TAUT$ a $SAT$ se hace por medio del siguiente resultado que vimos en temas anteriores: $F ∈ TAUT ⇔ ¬F ∉ SAT$. Por tanto, basta ver que un tablero completo para la negación de la fórmula que nos dan es cerrado:
+
+         ![](img/t2lpoeq1.png width=270px)
+
+         En JuLIus, el tablero se construye de forma automática:
+         ~~~~ none julius
+         logic: FOL
+         tools: tableau
+         premises: 
+         conclusion: ∀x ∀y (x = y → f (x) = f (y))
+         ~~~~
+
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Comprobar que $∀ x ∀ y ∀ z\, (x =y ∧ y = z → x = z)$ es lógicamente válida.
+         
+         Siguiendo un razonamiento similar al ejemplo anterior, basta comprobar que un tablero completo para la negación de la fórmula es cerrado:
+         
+         ![](img/t2lpoeq2.png width=300px)
+
+         En JuLIus:
+         ~~~~ none julius
+         logic: FOL
+         tools: tableau
+         premises: 
+         conclusion: ∀x ∀y ∀z (x =y ∧ y = z → x = z)
+         ~~~~
+
+   :::tab:Ejemplo 3
+      !!!ejemplo
+         Comprobar que $\{∃ x\, (f (x,x) = a),\ ∀ x\, (f (x,a) = b)\} \models ∃ x\, (f (x,f (x,x)) = b)$.
+         
+         En virtud del Teorema de la Consecuencia que vimos en el primer tema (y que también se verifica en LPO), sabemos que este resultado es cierto si 
+         $$\{∃ x\, (f (x,x) = a),\ ∀ x\, (f (x,a) = b),\ ¬∃ x\, (f (x,f (x,x)) = b)\}$$ 
+         es inconsistente, o lo que es lo mismo, si un tablero completo suyo es cerrado:
+         
+         ~~~~ none julius
+         logic: FOL
+         tools: tableau
+         premises: ∃x f(x, x) = a; ∀x f(x, a) = b
+         conclusion: ∃x f(x, f(x, x)) = b
+         ~~~~
+
+!!!note: Cierre por congruencia
+   Aplicar las reglas $I_1$ e $I_2$ a mano es sencillo, pero como estrategia automática es muy costoso: $I_2$ se puede aplicar a cualquier subtérmino de cualquier literal de la rama, una y otra vez. Por eso los demostradores (y JuLIus) usan una alternativa equivalente: en lugar de añadir fórmulas a la rama, calculan **qué términos son iguales** a partir de las igualdades de la rama. Es el **cierre por congruencia**: se agrupan los términos en clases, uniendo $s$ y $t$ cuando la rama contiene $s = t$, y también $f(s_1,…,s_n)$ y $f(t_1,…,t_n)$ cuando cada $s_i$ está en la clase de $t_i$ (lo que exige la sustitución de iguales). Entonces la rama se cierra:
+
+   * si contiene $s ≠ t$ con $s$ y $t$ en la misma clase (en particular, $t ≠ t$), o
+   * si contiene $P(s_1,…,s_n)$ y $¬P(t_1,…,t_n)$ con cada $s_i$ en la clase de $t_i$.
+
+   El resultado es el mismo que con $I_1$ e $I_2$, pero se calcula de una vez y con un algoritmo eficiente. Además, una rama abierta da un modelo cuyo universo son las **clases** de términos (cada una representa un elemento, que es el valor común de todos sus términos): un modelo *cociente*, que puede ser finito aunque haya infinitos términos. En JuLIus, el motivo del cierre aparece en cada hoja del tablero, y en el texto de las fórmulas la igualdad se escribe `=`.
+
+!!!code:# Pruébalo
+   Con los Ejemplos 1 y 3:
+
+   ~~~~ Julia live
+   TS_VALID(parse_formula("∀x ∀y (x = y → f(x) = f(y))"); verbose = true)
+   ~~~~
+
+   ~~~~ Julia live
+   Γ = parse_formula.(["∃x f(x,x) = a", "∀x f(x,a) = b"])
+   TS_LC(Γ, parse_formula("∃x f(x,f(x,x)) = b"); verbose = true)
+   ~~~~
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P7 · Lógica de primer orden: tableros semánticos**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P7) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/TablerosSemanticosLPO/P7_tableros_FOL.jl` del paquete de prácticas.

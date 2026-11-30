@@ -1,0 +1,230 @@
+<meta charset="utf-8" lang="es"><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Breve historia de la Lógica
+
+Cuando hablamos de Lógica Informática, no nos referimos únicamente a la Lógica como un área abstracta de las Matemáticas, sino como una herramienta concreta, precisa y profundamente útil para la Informática (Computación). Muchas de las estructuras, métodos y lenguajes que usamos hoy para construir programas, diseñar algoritmos, verificar sistemas o razonar automáticamente tienen su raíz en una larga evolución histórica de ideas lógicas.
+
+Entender esta evolución no es una curiosidad cultural, sino una forma de comprender por qué usamos la Lógica de la forma en que lo hacemos hoy, cuáles son sus límites y qué problemas fundamentales intentamos resolver con ella. Desde sus orígenes en el estudio del lenguaje y el razonamiento humano, hasta su formalización en la matemática, su interpretación simbólica y finalmente su aplicación directa a la computación, la Lógica ha sido una herramienta central para responder una pregunta básica pero profunda: **¿cómo sabemos si algo es cierto?**
+
+La historia de la Lógica muestra cómo este problema ha ido cambiando de forma, y cómo las respuestas han evolucionado con él. Desde el _trivium_ clásico hasta los lenguajes de programación actuales, esta historia nos ayuda a situar nuestro estudio en un contexto más amplio. Por ello, este texto ofrece un recorrido, abreviado pero con pretensiones de cierta completitud, por las grandes etapas de desarrollo de la Lógica, mostrando cómo cada una de ellas ha contribuido al tipo de herramientas que hoy utilizamos en Computación. Entender esta trayectoria no solo enriquece nuestra formación, sino que justifica el enfoque formal del curso: usar la Lógica no como una abstracción aislada, sino como una tecnología intelectual al servicio del pensamiento y el desarrollo computacional, tanto en la resolución de problemas concretos como en la construcción de un mecanismo general de representación, razonamiento y verificación.
+
+## Del Trivium al Quadrivium: Orígenes de la Lógica
+
+![La Filosofía y las siete artes liberales (_Hortus deliciarum_, Herrad de Landsberg, s. XII): en el anillo, las tres del _trivium_ (Gramática, Retórica y Dialéctica) y las cuatro del _quadrivium_ (Música, Aritmética, Geometría y Astronomía)](img/artes-liberales.jpg align="left" width=300px)La palabra _Trivium_ tiene una interesante etimología: se compone de *tri* (que significa *tres*) y *vium* (que significa *caminos*). Originalmente se refería al _trivium_, los tres currículos fundamentales que debía seguir cualquier estudiante: **Gramática**, **Retórica** y **Lógica** (también llamada **Dialéctica**). El dominio de estas materias se consideraba esencial antes de que el estudio pudiera continuar con el _Quadrivium_, que consistía en cuatro currículos adicionales: **Aritmética**, **Geometría**, **Música** y **Astronomía**. 
+
+Pero, ¿por qué se consideró que la lógica era fundamental para la construcción de un sistema de aprendizaje?
+
+Para responder a esta pregunta, es necesario conocer qué papel jugaba la Lógica en el _Trivium_:
+
+- **Análisis de argumentos**: La Lógica se enfoca en la estructura y validez de los argumentos, ayudando a identificar falacias y errores de razonamiento.
+- **Búsqueda de la verdad**: A través del razonamiento lógico, se busca la verdad y se construye conocimiento confiable.
+- **Complemento de la gramática y la retórica**: La Gramática proporciona las herramientas para expresar ideas, la Lógica para razonar correctamente, y la Retórica para comunicar esas ideas de manera efectiva.
+- **Desarrollo de habilidades de pensamiento**: La Lógica en el Trivium no solo se aplica a la resolución de problemas, sino que también desarrolla habilidades de pensamiento crítico, de análisis y de resolución de problemas, que son útiles en todas las áreas de la vida.
+
+![](img/rosa-democrito-protagoras.jpg align="left" width=30%) El estudio de la Lógica, tal y como la entendemos actualmente, fue iniciado por los **Sofistas**, que fueron famosos por sus debates formales. En algún momento, trataron de idear un sistema objetivo de reglas para determinar más allá de toda duda quién había ganado una discusión, y la lógica fue concebida originalmente para este propósito.
+
+![Francis Bacon](img/bacon.jpg align="right" width=150px)Como dijo **Francis Bacon**, en 1605,
+
+_La lógica difiere de la retórica... en que la lógica maneja la razón exacta y la verdad, y la retórica la maneja tal como está plantada en las opiniones y maneras populares._
+
+Así que, al menos originalmente, la Lógica proporciona un conjunto de reglas para razonar y discutir. Se trata, pues, de un problema fundamental de la actividad intelectual: **cómo distinguir lo que es verdadero de lo que es falso, lo que es correcto de lo que es incorrecto**.
+
+## $1$ª era de la Lógica: Lógica Simbólica ($500$ a.C. - siglo XIX)
+
+Originalmente, la lógica se ocupaba de los argumentos en los lenguajes naturales usados por los humanos. Por ejemplo, se usaría para demostrar la corrección de argumentos como:
+
+!!!alg
+    *Todos los hombres son mortales. Sócrates es un hombre. Por tanto, Sócrates es mortal.*
+
+Si cambiamos *todos* por *algunos*, el argumento no es válido. Pero, ¿cómo podríamos demostrarlo? Podríamos intentar definir palabras como *todos* y *algunos* en términos de las inferencias que podríamos sacar de ellas. Entonces, la demostración se obtendría a partir de estas definiciones. 
+
+El problema es que el lenguaje natural resulta ser muy ambiguo. Por ejemplo, consideremos la interpretación de la palabra *una* en la siguiente afirmación:
+
+!!!alg
+    *Eric no cree que Mary pueda pasar una prueba.*
+
+Aquí, *una* podría interpretarse como *ninguna* o *una en particular*. Solo el contexto e información adicional pueden aclarar el uso exacto en esta frase, que puede determinar la veracidad o falsedad de la afirmación.
+
+Otro problema con el lenguaje natural es que conduce a muchas paradojas. La más famosa es *La paradoja del mentiroso*:
+
+!!!alg
+    Considera la afirmación *Esta frase es mentira*. ¿Puedes decir algo sobre su veracidad?
+    
+    * Si fuera cierta, lo que afirma debe ser cierto y, por tanto, la frase debería ser mentira, tal y como la propia frase dice, lo cual es un absurdo, porque contradice la suposición de que es cierta.
+    
+    * Del mismo modo, si fuera mentira, entonces lo que dice es verdad, por lo que la afirmación sería cierta, que también es otro absurdo, porque contradice la suposición de que es falsa.
+    
+    Pero ... entonces, ¿es verdad o no?
+
+Hay muchísimos ejemplos similares, por ejemplo, *La paradoja del examen sorpresa*:
+
+!!!alg
+    ![](img/150px-impossible_cube_illusion_angle.svg.png align="left")Un profesor de lógica anuncia a su clase que habrá un examen la semana que viene, pero no dirá qué día, sino que será una sorpresa. 
+    
+    Los alumnos deducen que el examen no podrá ser el viernes: ya que si se hiciera el viernes, esa misma mañana ya sabrían que se tiene que hacer ese día (porque no ha sido antes) y, por lo tanto, no se sorprenderían. 
+    
+    Pero como ahora saben que no puede ser el viernes, razonan que tampoco puede ser el jueves, ya que ya no se sorprenderían el jueves por la mañana. Del mismo modo, no se podía celebrar el miércoles, martes o lunes. 
+    
+    Pero el martes, el profesor pone el examen, y los estudiantes quedan sorprendidos...
+
+Paradojas como estas, junto con las ambigüedades del lenguaje natural, llevaron finalmente al esfuerzo de formular la lógica en un lenguaje simbólico que intentase evitar las ambigüedades propias de los lenguajes naturales.
+
+## $2$ª era de la Lógica: Lógica Algebraica (mediados y finales del siglo XIX)
+
+![George Boole](img/boole.jpg align="right" width=150px)En 1847, **George Boole**, en [_*The Mathematical Analysis of Logic*_](https://archive.org/download/mathematicalanal00booluoft/mathematicalanal00booluoft.pdf) [@boole1847] intentó formular la lógica en términos de un lenguaje matemático. Las reglas de inferencia fueron modeladas a partir de varias leyes para manipular expresiones algebraicas:
+
+_*El diseño del siguiente tratado es investigar las leyes fundamentales de las operaciones de la mente mediante las cuales se realiza el razonamiento; darles expresiones en el lenguaje simbólico de un cálculo y, sobre esta base, establecer la ciencia de la lógica y construir sus métodos*._
+
+La base de su trabajo fue la similitud que se podía apreciar entre la unión e intersección de conjuntos y la suma y multiplicación numérica, por ejemplo:
+
+$$a(b + c) = (ab) + (ac) \text{ es similar a } x ∩ (y ∪ z) = (x ∩ y) ∪ (x ∩ z)$$
+
+Aunque este tipo de similitudes pueden, en efecto, mostrar propiedades interesantes y fructíferas, desafortunadamente Boole a veces llevaba la analogía demasiado lejos y, por ejemplo, intentó hacer una operación de conjuntos análoga a la división, aunque no existe tal operación en la lógica.
+
+![Lewis Carroll](img/carroll-1863.jpg align="right" width=150px)Poco después, al trabajo de Boole le seguiría el de **Charles Lutwidge Dodgson**, conocido como **Lewis Carroll**, quien publicó varios textos sobre el tema y usó diagramas (los de John Venn y otros de su invención) como un medio para razonar sobre los conjuntos, una práctica común hoy en día y que se ha convertido en la vía natural para introducirse en este tipo de teorías.
+
+Fue también durante este período que **Ernst Schröder** anticipó la importancia de desarrollar algoritmos rápidos para decidir varios problemas lógicos y matemáticos, adelantándose a lo que sería una de las líneas principales de trabajo hoy en día. En [_*The Algebra of Logic*_](https://link.springer.com/book/10.1007/978-3-031-05671-0) escribe:
+
+_*Dominar las consecuencias de cualquier premisa, o al menos el método más rápido para obtener estas consecuencias, me parece uno de los más nobles, si no el objetivo final, de las matemáticas y la lógica.*_
+
+Una vez que la lógica simbólica maduró, se volvió tremendamente útil para resolver muchos problemas serios que se desarrollaban en otras áreas de las Matemáticas.
+
+## $3$ª era de la Lógica: Lógica Matemática (finales del siglo XIX y mediados del siglo XX)
+
+A medida que las pruebas matemáticas se volvieron más sofisticadas, también las paradojas comenzaron a aparecer en ellas, al igual que en el lenguaje natural.
+
+![A. Louis Cauchy](img/cauchy-1901.jpg align="right" width=150px)Por ejemplo, en 1820: **Cauchy** *demostró* que para todas las secuencias infinitas
+
+$$f_1(x),f_2(x),...$$
+
+de funciones continuas, la suma
+
+$$∑_{i≥ 1} f_i(x)$$
+
+también era una función continua. Pero en 1826 **Abel** encontró un contraejemplo, probando así que la *demostración* de Cauchy no podía ser correcta.
+
+![Gottlob Frege](img/frege.jpg align="right" width=150px)Para tratar temas como estos, en 1879 **Frege** propuso la lógica como lenguaje para las Matemáticas. Este desarrollo fue anticipado mucho tiempo antes por **Leibniz**, pero hasta finales del siglo XIX no existieron las herramientas lógicas que permitieron abordar el problema. 
+
+Con ello, el rigor de las pruebas matemáticas aumentó dramáticamente, evitando problemas como el que había sufrido Cauchy (por ejemplo, en el campo del Análisis Matemático, la definición, ahora estándar, que hace uso de ϵ-δ para el límite resolvió el problema que había encontrado).
+
+![George Cantor](img/cantor.jpg align="right" width=125px)Con el rigor de esta nueva formalización, **Cantor** pudo analizar la noción de infinito de maneras que antes eran imposibles. Y concluyó, por ejemplo, que, en lugar de haber un solo infinito, había toda una jerarquía de ellos. Su argumento, por reducción al absurdo, fue el siguiente:
+
+!!!side:#
+   Observa la similitud entre este argumento y la paradoja del mentiroso.
+!!!alg:Método Diagonal de Cantor
+    Consideremos el conjunto, que notaremos por $2^\mathbb{N}$, de todos los subconjuntos de números naturales. 
+    
+    Supongamos que, contrario a lo que queremos probar, sólo hay un infinito. Entonces este conjunto, que es infinitamente grande, debe ser del mismo tamaño que el propio conjunto de los números naturales, $\mathbb{N}$, que también es infinitamente grande. 
+    
+    Por tanto, podríamos asignar a cada subconjunto de $ℕ$ un $n ∈ ℕ$ distinto, formando una secuencia infinita $A_0,A_1,A_2, ...$ de subconjuntos de $ℕ$. Ahora consideremos el conjunto $B$ de los números naturales $n$ tales que $n ∉ A_n$. Como $B ⊆ ℕ$, se le debe haber asignado algún número $j ∈ ℕ$, es decir $B=A_j$.
+
+    Pero entonces consideremos la cuestión de si $j ∈ B$ o no:
+
+    $j ∈ B ⇔ j ∉ A_j ⇔ j ∉ B$
+
+    que es una contradicción $^#$. 
+    
+    Por tanto, nuestra suposición original es incorrecta, y $2^ℕ$ es estrictamente más grande que $ℕ$. (Nótese que esto deja abierta la cuestión de la existencia de otros conjuntos con tamaños entre estos dos construidos.)
+
+Podríamos seguir un argumento análogo y concluir que $2^{2^ℕ}$ es estrictamente mayor que $2^ℕ$, y así sucesivamente, formando una jerarquía infinita de infinitos cada vez más grandes.
+
+Entonces, ¿cómo determinamos el tamaño de los conjuntos infinitos? Cantor definió el tamaño relativo de dos conjuntos como sigue:
+
+$$|A| ≤ |B| \text{ si existe una función inyectiva de } A  \text{ a } B$$
+
+Esto lleva a un orden total entre todos los tamaños posibles, que desde entonces se conocerán con el nombre de _números cardinales_. Comienza con un tamaño para cada uno de los números naturales, y luego continúa con los tamaños de los conjuntos infinitos. Estos nuevos tamaños se indican con el símbolo $ℵ$ (leído como *aleph*). El primer tal tamaño ($ℵ_0$) es el tamaño de los números naturales.
+
+$$0,1,2,...ℵ_0,ℵ_1,...$$
+
+![David Hilbert](img/hilbert.jpg align="right" width=150px)Luego, a principios del siglo XX, **David Hilbert**, el matemático más prominente de su tiempo y uno de los más grandes de la historia, propuso un gran programa para idear un procedimiento formal único del que derivar toda la verdad matemática:
+
+_*Una vez que se establece un formalismo lógico, se puede esperar que sea posible un tratamiento sistemático, por así decirlo, computacional, de las fórmulas lógicas, lo que correspondería en cierto modo a la teoría de las ecuaciones en Álgebra*._
+
+![Bertrand Russell](img/russell.jpg align="right" width=150px)El primer gran obstáculo se produjo cuando **Bertrand Russell** descubrió que la Teoría de Conjuntos, tal y como estaba definida entonces, al igual que las lógicas del lenguaje natural, conducían a paradojas. En concreto, Russell se preguntó si la colección de todos los conjuntos era un conjunto o no (algo que nos puede parecer una tontería), y concluyó que con las definiciones de la época (que siguen siendo las mismas que intuitivamente tenemos hoy en día) esto conduce a la llamada *Paradoja de Russell*. 
+
+!!!side:#
+   De nuevo, observa la similitud entre este argumento, la paradoja del mentiroso, y la construcción diagonal de Cantor.
+!!!alg:Paradoja de Russell
+    Para ver por qué es una paradoja, consideremos el conjunto siguiente:
+
+    $$T = \{S\ conjunto \ : \ S ∉ S\}$$
+
+    Es natural preguntarse si esta colección de conjuntos es en sí misma un conjunto o no, y si lo es, entonces solo tendrá dos opciones, o estar en $T$ o no.
+
+    Pero: $T ∈ T ⇔ T ∉ T$ (una contradicción) $^#$.
+
+
+![A. N. Whitehead](img/ANWhitehead.jpg align="right" width=125px)Russell trabajó alrededor de este problema reformulando las Matemáticas en términos de una jerarquía de conjuntos. Los conjuntos de una jerarquía determinada sólo pueden contener conjuntos de jerarquías inferiores. Su trabajo culminó en el *Principia Mathematica* [@principia], un trabajo conjunto con **Alfred North Whitehead**, que demostró formalmente (es decir, con pura manipulación simbólica) la mayor parte del conocimiento matemático de su tiempo.
+
+Además, los matemáticos pronto aprovecharon el hecho de que la Lógica Simbólica, al ser un sistema formal, podía ser objeto de investigación matemática. En la medida limitada en que la Lógica formó una base para las Matemáticas, los resultados de esta investigación arrojaron resultados sobre la naturaleza de las Matemáticas mismas.
+
+!!!alg:Hipótesis del Continuo
+    ![Kurt Gödel](img/godel.png align="right" width=150px)Por ejemplo, una pregunta natural que surgió de la prueba de Cantor acerca de infinitos grandes fue: ¿cuál es la relación entre $2^{ℵ_0}$ y $ℵ_1$? Se conjeturó que $2^{ℵ_0}=ℵ_1$, que se conoció como la *Hipótesis del Continuo* (CH). A pesar de muchos intentos de probarlo y refutarlo, nadie tuvo éxito. 
+    
+    Más tarde, en la década de 1930, **Kurt Gödel** demostró que, en el marco de la Lógica y la Teoría Formal de Conjuntos como fundamento de las Matemáticas, suponer que CH es verdadero nunca conducirá a una contradicción. 
+    
+    Años más tarde, ya en la década de 1960, **Cohen** demostró que suponer la negación de CH tampoco conduciría a una contradicción. 
+    
+    Esto estableció la independencia de esta hipótesis de las matemáticas basadas en la Teoría de Conjuntos. Es decir:
+    
+    _La Matemática que se concluye de la Teoría de Conjuntos y que es base de la mayoría del resto de Matemáticas, no puede decir nada acerca de la verdad o falsedad de esta hipótesis, y se podría añadir (y, de hecho, se hace) ella o su negación, como axiomas adicionales para crear dos *mundos matemáticos* con distintas implicaciones._
+
+Aunque el análisis de la Lógica como objeto matemático resultó ser una técnica muy potente, pronto dio tres resultados que fueron devastadores para el Programa de Hilbert:
+
+1.  **Primer Teorema de Incompletitud de Gödel**. Kurt Gödel demostró que, en un sistema formal lo suficientemente potente como para formar afirmaciones sobre lo que el mismo sistema puede probar, siempre habrá afirmaciones verdaderas que el sistema puede expresar pero no puede probar. Estas afirmaciones podrían probarse con sistemas aún más potentes, pero estos nuevos sistemas podrían expresar nuevas afirmaciones que no podrían probar, y así sucesivamente.
+2.  **El Segundo Teorema de Incompletitud de Gödel**. Kurt Gödel demostró que un sistema formal lo suficientemente potente como para formar afirmaciones sobre aritmética no puede probar su propia consistencia (es decir, probar que no es capaz de llegar a contradicciones internas).
+3.  **Alonzo Church** y **Alan Turing** mostraron que hay algunos problemas que ningún algoritmo podría resolver. Por ello, no podía haber esperanza de encontrar un solo algoritmo para producir (ni reconocer) toda la verdad matemática.
+
+A pesar de estos resultados, y quizás motivada por ellos, la Lógica continuó floreciendo, no ya con la esperanza de ser la base última universalmente aceptada de todas las Matemáticas, pero sí como otra rama fundamental de la misma. Además, varios sistemas formales independientes podrían todavía servir como base para las ramas individuales de las Matemáticas.
+
+## $4$ª era de la Lógica: Lógica Computacional
+
+La Lógica ha sido determinante para el desarrollo de la Computabilidad y la resolubilidad efectiva de problemas. Antes de 1920, toda computación debía ser hecha en papel y con máquinas muy primitivas para realizar operaciones muy básicas. Pero, desde el advenimiento de la computadora electrónica, se ha encontrado un nuevo hogar para la Lógica: la Computación.
+
+En Computación se diseñan y estudian sistemas mediante el uso de lenguajes formales que pueden ser interpretados por un sistema formal. Así que es muy natural que los lenguajes descriptivos formales de la Lógica moderna puedan servir como una herramienta de trabajo para la Computación.
+
+Algunas de las aplicaciones más básicas de la Lógica a la Computación son:
+
+1.  ![](img/eniac-programadores.jpg align="right" width=300px)**Circuitos Booleanos**: El diseño de hardware construido a partir de puertas que implementan primitivas de Lógica Booleana. Esto constituye la base del diseño digital moderno. Aunque se diseñaron máquinas para trabajar directamente con representaciones decimales (como ENIAC), se descubrió que trabajar en la Lógica Booleana era mucho más fácil. Miles de millones de dólares se gastan anualmente en esta industria. Boole pretendía descubrir las *leyes de la mente*, pero su mayor impacto ha sido en la industria informática. En Ingeniería Eléctrica la Lógica Booleana es hardware formado a partir de puertas lógicas.
+2.  Algunos problemas parecen ser tan difíciles que los ordenadores no pueden resolverlos, por muy rápidos que sean. La razón de esta dificultad es una explosión combinatoria que parece ser inherente a este problema. La Lógica jugó un papel crucial en el desarrollo de la Teoría de **NP-completitud**, que formaliza y mide el concepto de explosión combinatoria.
+3.  ![Un programa Prolog: hechos, una regla y una consulta que se responde por resolución](img/prolog.png align="right" width=320px)A una computadora se le tiene que decir qué hacer de una manera muy precisa y formal. Una aplicación de esta descripción exacta es SQL (Structured Query Language): un lenguaje utilizado para la interfaz con las bases de datos. Aunque la sintaxis es diferente, es esencialmente equivalente a la Lógica estándar de Primer Orden. Pero no es el único representante de **lenguaje de programación** inspirado fuertemente por los fundamentos lógicos, otros lenguajes, como Prolog, se han convertido en piezas fundamentales del tablero de programación para muchos objetivos concretos.
+4.  **Semántica Formal**: Para asegurar que diferentes implementaciones de un lenguaje de programación produzcan los mismos resultados, los lenguajes de programación deben tener una semántica formal. La Lógica proporciona la herramienta para desarrollar esa semántica.
+5.  **Validación de Diseño y Verificación**: para verificar la corrección de un diseño con una certeza superior a la de las pruebas convencionales se utiliza Lógica Temporal. El famoso bug de Intel de 1994, que implicaba divisiones de punto flotante defectuosas, costó 500 millones de dólares. Hoy en día, sistemas que se soportan claramente en la Lógica se encargan de verificar los diseños de los microprocesadores que se diseñan cada año.
+6.  ![](img/sistema-experto.png align="right" width=45%)**Inteligencia Artificial**: razonamiento automático y sistemas expertos. Hay muchos campos en los que la experiencia adquirida por los seres humanos a lo largo de décadas puede describirse con un sistema formal. El sistema resultante a menudo puede producir resultados comparables a los del experto humano, y a veces mejores. Trata de captar el *razonamiento de sentido común* de una manera formal.
+7.  **Seguridad**: Con el creciente uso de la red, la seguridad se ha convertido en un gran problema. De ahí el concepto de código con prueba incorporada. Sería muy interesante que un programa viniese con su propia prueba de seguridad y corrección.
+8. **LLM**: Los modelos grandes de lenguaje (LLM) como ChatGPT, Claude y otros no están construidos sobre reglas lógicas: aprenden, a partir de enormes cantidades de texto, a predecir cómo continúa, y lo que parece razonamiento en sus respuestas no tiene garantías de corrección. Por eso la Lógica es central a su alrededor: para verificar formalmente lo que producen (programas, demostraciones), para combinarlos con demostradores y resolvedores SAT que sí garantizan sus conclusiones, y para comprobar si sus respuestas son consistentes con la información de partida. Hoy en día, la Lógica no solo es fundamental para la programación y el diseño de sistemas, sino también para la comprensión y desarrollo de tecnologías avanzadas de procesamiento del lenguaje natural en las que la verificación formal del resultado sigue siendo una asignatura pendiente.
+
+A medida que nuestra comprensión de la Informática y de la Lógica mejora, se establecen conexiones cada vez más profundas. Como resultado, la Lógica se describe a veces como el *Cálculo de la Informática*.
+
+## Conclusiones
+
+La historia de la Lógica no es simplemente una sucesión de descubrimientos teóricos: es el relato de un esfuerzo continuo por entender cómo pensamos, cómo razonamos y cómo podemos formalizar y automatizar ese razonamiento de manera precisa. Desde los debates de los sofistas hasta los lenguajes de programación declarativos, desde las paradojas lingüísticas hasta los problemas de verificación de software, la Lógica ha acompañado —y muchas veces anticipado— las grandes transformaciones intelectuales y tecnológicas de la humanidad.
+
+| Tiempo             | Era                              | Autores                    | Hitos                  |
+|--------------------|:--------------------------------:|----------------------------|------------------------|
+| ~500 a.C. – S. XIX | **1ª Era**<br \> Lenguaje Natural| Sofistas<br \>Aristóteles<br \>Bacon              | |
+|                    |                                  | | Primeros intentos de sistematizar el razonamiento |
+|                    |                                  | | Paradojas del lenguaje natural                    |
+|                    |                                  | | Argumentos formales (Silogismos)                  |
+| ~1847 – ~1900      | **2ª Era**<br \> Algebraica      | Boole<br \>Carroll<br \>Schröder                  | |
+|                    |                                  | | Formalización con operaciones algebraicas         |
+|                    |                                  | | Diagramas de Venn                                 |
+|                    |                                  | | Primeros algoritmos lógicos                       |
+| 1879 – ~1930s      | **3ª Era**<br \> Matemática      | Frege, Cantor<br \>Hilbert, Russell<br \>Gödel, Turing| |
+|                    |                                  | | Fundamentos matemáticos con lógica formal         |
+|                    |                                  | | Paradoja de Russell                               |
+|                    |                                  | | Incompletitud de Gödel                            |
+|                    |                                  | | Computabilidad y problemas indecidibles           |
+| ~1930s – presente  | **4ª Era**<br \> Computacional   | Turing<br \>Church<br \>...                       | |
+|                    |                                  | | Aplicación directa en Ciencias de la Computación  |
+|                    |                                  | | Lógica booleana en hardware                       |
+|                    |                                  | | Lógica de programación y bases de datos           |
+|                    |                                  | | Verificación formal, semántica de lenguajes       |
+|                    |                                  | | IA y razonamiento automático                      |
+
+En el contexto de la informática, la Lógica no es un accesorio académico, sino un pilar fundamental. Cada vez que diseñamos un algoritmo, definimos una estructura de datos, construimos una base de conocimiento o probamos la corrección de un programa, estamos aplicando principios lógicos. Este curso se construye sobre esa tradición: aprenderemos a manejar los lenguajes, estructuras y herramientas de la Lógica formal precisamente porque son indispensables para una comprensión profunda de la computación.
+
+Conocer la historia que acabamos de recorrer nos permite, no solo apreciar la solidez conceptual de estas herramientas, sino también reconocer sus límites, paradojas y ambiciones. La Lógica es, en definitiva, mucho más que un conjunto de reglas: es una forma rigurosa de enfrentarse a la complejidad, a la ambigüedad y a la incertidumbre. Por eso ocupa un lugar tan central en la formación de cualquier científico o ingeniero ... y, con mucha más razón, en la formación de los Ingenieros Informáticos.
+
+## Referencias
+
+<div class="referencias" data-lecturas=""></div>

@@ -1,0 +1,176 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Aplicaciones de la Lógica de Primer Orden
+
+En el capítulo de [Aplicaciones de la LP](../Aplicaciones/index.html) hemos visto cómo modelar problemas con Lógica Proposicional: cada hecho posible del problema (la reina está en la casilla $(i,j)$, el país $p$ tiene el color $c$) se convierte en una variable, y un resolvedor SAT busca una valoración que cumpla todas las restricciones. Es un método muy potente, pero tiene un límite claro: el problema tiene que ser **finito** y conocido de antemano, porque hay que escribir explícitamente todas las variables.
+
+La Lógica de Primer Orden permite hablar de **objetos** y de **relaciones** entre ellos, y **cuantificar** sobre los objetos: en lugar de escribir una restricción para cada persona, decimos «para toda persona $x$...». Eso la hace adecuada para otro tipo de aplicaciones, en las que lo importante no es buscar una solución entre muchas, sino **deducir** consecuencias de lo que sabemos: las **bases de conocimiento**, en las que unos hechos y unas reglas generales permiten responder preguntas. En este capítulo veremos algunas, resueltas con los métodos de los capítulos anteriores (sobre todo, la [resolución](../ResolucionLPO/index.html)).
+
+Todos los bloques de código usan la librería de LPO:
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   include("FirstOrderLogic.jl")
+   x, y, z = vars(:x, :y, :z)
+   ~~~~
+
+## Bases de conocimiento: una familia
+
+Una **base de conocimiento** es un conjunto de fórmulas que describen un dominio: **hechos** concretos (átomos cerrados, como $Padre(juan, pedro)$) y **reglas** generales (fórmulas universales, normalmente de la forma «si se cumplen unas condiciones, se cumple una conclusión»). **Consultar** la base de conocimiento es preguntar si una fórmula es consecuencia lógica de ella, $KB \models φ$, y eso lo decidimos por refutación: $KB ∪ \{¬φ\}$ es insatisfactible.
+
+!!!ejemplo:#
+   Representamos parentescos con predicados binarios ($Padre(x, y)$: «$x$ es padre de $y$») y definimos los parentescos derivados con reglas:
+
+   * **Hechos**: $Padre(juan, pedro)$, $Madre(ana, pedro)$, $Padre(pedro, luis)$, $Madre(maria, luis)$, $Madre(maria, eva)$.
+   * **Reglas**: $∀x∀y\, (Padre(x,y) → Progenitor(x,y))$, $∀x∀y\, (Madre(x,y) → Progenitor(x,y))$ y $∀x∀y∀z\, (Padre(x,z) ∧ Progenitor(z,y) → Abuelo(x,y))$.
+
+   Juan es abuelo de Luis (es padre de Pedro, que es progenitor de Luis), pero no de Eva, que es hija de María:
+
+   ~~~~ none julius
+   logic: FOL
+   tools: consequence, resolution
+   premises: Padre(juan, pedro); Madre(ana, pedro); Padre(pedro, luis); Madre(maria, luis); Madre(maria, eva); ∀x ∀y (Padre(x, y) → Progenitor(x, y)); ∀x ∀y (Madre(x, y) → Progenitor(x, y)); ∀x ∀y ∀z (Padre(x, z) ∧ Progenitor(z, y) → Abuelo(x, y))
+   conclusion: Abuelo(juan, luis)
+   ~~~~
+
+!!!code:# Pruébalo
+   En Julia, construyendo las fórmulas con los predicados y las constantes de la librería:
+
+   ~~~~ Julia live
+   Padre, Madre, Progenitor, Abuelo, Ancestro =
+       predicates(:Padre => 2, :Madre => 2, :Progenitor => 2, :Abuelo => 2, :Ancestro => 2)
+   juan, ana, pedro, maria, luis, eva = constants(:juan, :ana, :pedro, :maria, :luis, :eva)
+   hechos = [Padre(juan, pedro), Madre(ana, pedro), Padre(pedro, luis), Madre(maria, luis), Madre(maria, eva)]
+   reglas = [∀(x, y, Padre(x, y) → Progenitor(x, y)),
+             ∀(x, y, Madre(x, y) → Progenitor(x, y)),
+             ∀(x, y, z, Padre(x, z) & Progenitor(z, y) → Abuelo(x, y))]
+   familia = [hechos; reglas]
+   RES_LC(familia, Abuelo(juan, luis)), RES_LC(familia, Abuelo(juan, eva))
+   ~~~~
+
+### Preguntas con respuesta
+
+Más interesante que preguntar si algo es cierto es preguntar **quién** cumple algo: ¿quién es el abuelo de Luis? En lógica, la pregunta es la fórmula $∃x\, Abuelo(x, luis)$. Al refutar $KB ∪ \{¬∃x\, Abuelo(x, luis)\}$, es decir, $KB ∪ \{¬Abuelo(x, luis)\}$, la resolución tiene que **unificar** la variable $x$ con algún término para llegar a $\square$, y ese término es la respuesta:
+
+!!!code:# Pruébalo
+   En el último paso de la refutación, el unificador $\{x ↦ juan\}$ da la respuesta:
+
+   ~~~~ Julia live
+   RES_LC(familia, ∃(x, Abuelo(x, luis)); verbose = true)
+   ~~~~
+
+Esta idea, **responder preguntas extrayendo las sustituciones de una refutación**, es la base de la **programación lógica**: un programa en Prolog es una base de conocimiento de cláusulas de Horn, y ejecutarlo es hacer una refutación (con la resolución SLD, lineal y por entradas) cuyos unificadores son el resultado.
+
+### Reglas recursivas
+
+Un **ancestro** es un progenitor o un progenitor de un ancestro. La definición es **recursiva**: la regla $∀x∀y∀z\, (Progenitor(x,y) ∧ Ancestro(y,z) → Ancestro(x,z))$ usa $Ancestro$ para definir $Ancestro$. Con reglas así, la resolución sin restricciones puede generar resolventes sin fin (la regla recursiva consigo misma), y una consulta cuya respuesta es «no» no termina.
+
+Pero esta base de conocimiento tiene una forma muy particular: sus cláusulas son **de Horn** (como mucho un literal positivo) y **no tienen símbolos de función**. Es el caso de la [Lógica Predicativa](../ResolucionLPO/index.html#l%C3%B3gica_predicativa) (el lenguaje **Datalog** de las bases de datos deductivas): su extensión de Herbrand es finita y la satisfactibilidad es decidible. Con la estrategia **positiva** (una de las dos cláusulas es siempre un hecho), la resolución deriva hechos nuevos a partir de los conocidos, como un encadenamiento hacia delante, y la saturación termina cuando no se pueden derivar más:
+
+!!!code:# Pruébalo
+   La librería usa sola la estrategia positiva con cláusulas de Horn sin funciones, y decide las dos consultas; sin esa restricción (`strategy = :none`), la consulta negativa agota el tiempo y la respuesta es `nothing`:
+
+   ~~~~ Julia live
+   familia2 = [familia;
+               ∀(x, y, Progenitor(x, y) → Ancestro(x, y));
+               ∀(x, y, z, Progenitor(x, y) & Ancestro(y, z) → Ancestro(x, z))]
+   RES_LC(familia2, Ancestro(juan, luis)), RES_LC(familia2, Ancestro(juan, eva)),
+       RES_LC(familia2, Ancestro(juan, eva); strategy = :none, max_time = 3)
+   ~~~~
+
+## Grafos
+
+### Un grafo es una estructura
+
+Un grafo es exactamente una $L$-estructura para un lenguaje con un predicado binario, $Arista$: el universo son los nodos y $Arista$ se interpreta como el conjunto de aristas. Muchas propiedades de grafos se escriben en LPO y se comprueban **evaluando** fórmulas en la estructura, sin necesidad de demostrar nada:
+
+!!!ejemplo:#
+   En el grafo de nodos $\{1, 2, 3, 4, 5\}$ con aristas (en los dos sentidos) $1-2$, $2-3$ y $4-5$:
+
+   | Propiedad | Fórmula |
+   |:--|:--|
+   | sin lazos | $∀x\, ¬Arista(x, x)$ |
+   | no dirigido | $∀x∀y\, (Arista(x, y) → Arista(y, x))$ |
+   | sin nodos aislados | $∀x∃y\, Arista(x, y)$ |
+   | tiene un triángulo | $∃x∃y∃z\, (Arista(x, y) ∧ Arista(y, z) ∧ Arista(z, x))$ |
+
+   ~~~~ none julius
+   logic: FOL
+   tools: structure
+   formula: ∀x ¬Arista(x, x); ∀x ∀y (Arista(x, y) → Arista(y, x)); ∀x ∃y Arista(x, y); ∃x ∃y ∃z (Arista(x, y) ∧ Arista(y, z) ∧ Arista(z, x))
+   structure: universe = {1, 2, 3, 4, 5}; Arista = {(1, 2), (2, 1), (2, 3), (3, 2), (4, 5), (5, 4)}
+   ~~~~
+
+   Cambiando las aristas de la estructura se puede comprobar, por ejemplo, que al añadir la arista $1-3$ aparece un triángulo.
+
+### La conectividad: una propiedad que no se puede expresar
+
+Hay una propiedad muy natural que **no** se puede escribir con una fórmula de primer orden: que el grafo sea **conexo**, es decir, que entre dos nodos cualesquiera haya un camino. El problema es que los caminos pueden tener cualquier longitud, y una fórmula solo puede hablar de un número fijo de nodos a la vez. (Es un resultado de la teoría de modelos que queda fuera de este libro, pero es fácil de intuir: «hay un camino de longitud 1, o de longitud 2, o de longitud 3...» sería una disyunción infinita).
+
+Lo que sí podemos hacer es **definir** la conexión con reglas, como hicimos con los ancestros, y **deducir** qué nodos están conectados. Los nodos pasan a ser constantes, las aristas son hechos y las reglas dicen que una arista conecta y que la conexión es transitiva:
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   Arista, Conectado = predicates(:Arista => 2, :Conectado => 2)
+   nodo = [const_("n$i") for i in 1:5]
+   aristas = [(1, 2), (2, 3), (4, 5)]
+   teoria = FOLFormula[[Arista(nodo[i], nodo[j]) for (i, j) in aristas];
+                       [Arista(nodo[j], nodo[i]) for (i, j) in aristas];
+                       ∀(x, y, Arista(x, y) → Conectado(x, y));
+                       ∀(x, y, z, Conectado(x, y) & Conectado(y, z) → Conectado(x, z))]
+   RES_LC(teoria, Conectado(nodo[1], nodo[3])), RES_LC(teoria, Conectado(nodo[1], nodo[4]))
+   ~~~~
+
+   Como en la familia, son cláusulas de Horn sin funciones, así que también el procedimiento de Gilmore (del capítulo de [Formas Normales: Prenex y Skolem](../PrenexSkolemLPO/index.html#teorema_de_herbrand/el_procedimiento_de_gilmore)) las decide, con un esqueleto proposicional finito. Preguntando por todos los pares obtenemos las **componentes conexas** del grafo:
+
+   ~~~~ Julia live
+   include("aplicaciones/EsqueletoProposicional.jl"); using .EsqueletoProposicional
+   [(i, j) for i in 1:5, j in 1:5 if i < j && herbrand_LC(teoria, Conectado(nodo[i], nodo[j]))]
+   ~~~~
+
+## Taxonomías y sistemas expertos
+
+Muchos **sistemas expertos** clásicos son bases de conocimiento formadas por una **taxonomía** (qué clases de objetos hay y cuáles están incluidas en cuáles) y reglas sobre las propiedades de cada clase. En LPO, cada clase es un predicado unario, la inclusión de una clase en otra es una regla $∀x\, (A(x) → B(x))$, y un objeto concreto se describe con un hecho $A(c)$:
+
+!!!ejemplo:#
+   Una pequeña taxonomía de animales: Fido y Rex son perros, Félix es un gato, Tweety es un canario y Nemo es un pez; los perros y los gatos son mamíferos, los canarios son aves, y mamíferos, aves y peces son animales; los animales son seres vivos; las aves vuelan, y ni los mamíferos ni los peces vuelan.
+
+   ~~~~ none julius
+   logic: FOL
+   tools: consequence, resolution
+   premises: Perro(fido); Perro(rex); Gato(felix); Canario(tweety); Pez(nemo); ∀x (Perro(x) → Mamifero(x)); ∀x (Gato(x) → Mamifero(x)); ∀x (Canario(x) → Ave(x)); ∀x (Mamifero(x) → Animal(x)); ∀x (Ave(x) → Animal(x)); ∀x (Pez(x) → Animal(x)); ∀x (Animal(x) → SerVivo(x)); ∀x (Ave(x) → Vuela(x)); ∀x (Mamifero(x) → ¬Vuela(x)); ∀x (Pez(x) → ¬Vuela(x))
+   conclusion: SerVivo(tweety)
+   ~~~~
+
+Todos los predicados de esta base son **unarios** y no hay funciones: es un caso de la **lógica monádica**, que es decidible (como vimos en el capítulo de [Resolución](../ResolucionLPO/index.html#los_l%C3%ADmites_de_la_lpo_completitud_e_indecidibilidad)), así que cualquier consulta tiene respuesta.
+
+!!!code:# Pruébalo
+   ~~~~ Julia live
+   animales = parse_formula.(["Perro(fido)", "Perro(rex)", "Gato(felix)", "Canario(tweety)", "Pez(nemo)",
+       "∀x (Perro(x) → Mamifero(x))", "∀x (Gato(x) → Mamifero(x))", "∀x (Canario(x) → Ave(x))",
+       "∀x (Mamifero(x) → Animal(x))", "∀x (Ave(x) → Animal(x))", "∀x (Pez(x) → Animal(x))",
+       "∀x (Animal(x) → SerVivo(x))", "∀x (Ave(x) → Vuela(x))",
+       "∀x (Mamifero(x) → ¬Vuela(x))", "∀x (Pez(x) → ¬Vuela(x))"])
+   consulta(s) = RES_LC(animales, parse_formula(s))
+   [(s, consulta(s) ? "sí" : "no") for s in ["SerVivo(tweety)", "Vuela(fido)", "¬Vuela(fido)", "∃x (Mamifero(x) ∧ ¬Perro(x))"]]
+   ~~~~
+
+!!!att: El mundo abierto
+   La última consulta sorprende: Félix es un gato y, por tanto, un mamífero, pero «hay un mamífero que no es un perro» **no** es consecuencia de la base de conocimiento. La razón es que nada en ella dice que un gato no pueda ser también un perro: hay modelos de la base en los que Félix es las dos cosas. La lógica trabaja con la **hipótesis de mundo abierto**: lo que no se deduce no es falso, sino desconocido. Para obtener la respuesta esperada hay que añadir lo que damos por supuesto, por ejemplo $∀x\, ¬(Perro(x) ∧ Gato(x))$ (las clases son disjuntas).
+
+   Las bases de datos y Prolog adoptan la convención contraria, la **hipótesis de mundo cerrado**: lo que no se puede deducir se considera falso. Es más cómoda, pero no es lógica de primer orden: añadir un hecho puede hacer falsa una conclusión anterior.
+
+Los sistemas expertos reales añaden a esta base muchos más elementos (preguntar al usuario los datos que faltan, explicar por qué se llega a una conclusión, manejar la incertidumbre), pero su núcleo es este razonamiento sobre hechos y reglas. La carpeta de JuLIus tiene uno completo, con un pequeño lector de frases en español («todos los perros son mamíferos») y un modo interactivo, en `aplicaciones/primer_orden/sistema_experto.jl`.
+
+## Más aplicaciones
+
+La deducción en LPO se usa en muchos otros campos. Algunos ejemplos, con material en la carpeta de JuLIus (`aplicaciones/primer_orden/`):
+
+* **Planificación**. Un problema de planificación (por ejemplo, en el *mundo de bloques*: apilar unos bloques de una forma dada) se describe con un estado inicial, un objetivo y unas acciones con precondiciones y efectos, al estilo del sistema **STRIPS**. Buscar un plan es buscar una secuencia de acciones que lleve al objetivo, y la lógica permite comprobar que el plan es correcto: `strips.jl`.
+* **Coloreado de grafos** en primer orden, con tableros: `grafos_coloreo.jl` (compáralo con el planteamiento proposicional del capítulo de [Aplicaciones de la LP](../Aplicaciones/index.html)).
+* **Demostración de teoremas** en teorías matemáticas, como los grupos, que vimos al tratar la [paramodulación](../ResolucionLPO/index.html#extensiones/paramodulaci%C3%B3n), y **acertijos lógicos** clásicos de la demostración automática, como el de la tía Agatha (práctica P4).
+* **Verificación** de programas y de sistemas, donde los resolvedores SMT combinan la lógica con teorías (aritmética, vectores, igualdad) para comprobar que un programa cumple su especificación.
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P10 · Lógica de primer orden: aplicaciones**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P10) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/AplicacionesLPO/P10_aplicaciones_FOL.jl` del paquete de prácticas.

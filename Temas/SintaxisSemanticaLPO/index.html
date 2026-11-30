@@ -1,0 +1,830 @@
+<meta charset="utf-8" lang="es"><script>libroLive = {folder: 'Julia/Librerias'};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+# Sintaxis y Semántica de la Lógica de Primer Orden
+
+![](img/representacion.png align="right" width=50%)Aunque la Lógica Proposicional posee un semántica sencilla y existen algoritmos de decisión completos y correctos (aunque no eficientes) para los problemas básicos (**SAT**, **TAUT** y **Problema de la consecuencia**), su expresividad es bastante limitada, lo que hace que muchas situaciones no sean modelables en LP, bien porque requieren de mucho espacio (un gran número de fórmulas, y/o fórmulas de gran tamaño), o bien porque ni siquiera pueden expresarse en este lenguaje. Una **Lógica de Primer Orden**, también llamada **Lógica de Predicados**, es un sistema formal diseñado para estudiar la inferencia en los **Lenguajes de Primer Orden**, que extienden al lenguaje Proposicional de varias formas.
+
+Antes de comenzar con las características de la Lógica de Primer Orden, vamos a ver un ejemplo que nos ayudará a entender las limitaciones de la Lógica Proposicional y la necesidad de una lógica más expresiva.
+
+!!!ejemplo:# Limitaciones del Lenguaje Proposicional
+   El siguiente ejemplo presenta un razonamiento que es válido, y que sin embargo no es expresable en LP:
+
+   1.  Todo hombre es mortal.
+   2.  Sócrates es hombre.
+   3.  Por tanto, Sócrates es mortal.
+
+   ¿Cómo expresar el concepto de ser hombre?, ¿cómo expresar quién es Sócrates?, pero aún más ... ¿cómo expresar que todos los hombres son mortales? Aunque para nosotros hay una relación clara entre las afirmaciones que se dan, para LP esas afirmaciones son independientes, por lo que su formalización sería algo tan simple (e inútil) como:
+
+   $$\{p,q \} ⊧ r$$
+
+   donde $p$ sería la afirmación _Todo hombre es mortal_, $q$ sería _Sócrates es hombre_, y $r$ sería _Sócrates es mortal_. Observa que con esta formalización no hay mecanismos en LP para poder asegurar si la consecuencia lógica que indica el razonamiento expresado en lenguaje natural es verificable o no.
+
+   Intuitivamente, tendemos a pensar que hay una relación entre las frases anteriores porque hacen referencia a los mismos elementos, o elementos relacionados.
+
+   Por ejemplo, _Todo hombre es mortal_ es una afirmación atómica, lo que se traduce en una variable proposicional en LP; lo mismo le sucede a _Sócrates es hombre_, que es una afirmación que se traduce en otra variable proposicional (distinta a la anterior, ya que la afirmación es distinta), pero internamente, por ejemplo en la primera, tendemos a interpretarlo de forma más parecida a una implicación lógica:
+   
+   _Todo hombre cumple que, si es hombre, entonces es mortal_
+   
+   Que sería algo como $p → q$, pero ¿quién sería $p$ y quién $q$?, ¿$p$: _ser hombre_, $q$: _ser mortal_?, pero, ¿son entonces $p$ y $q$ afirmaciones?, en ese caso, ¿afirmaciones de qué?, se asemejan más a propiedades de elementos individuales, porque algunos objetos podrán ser hombres y otros no, algunos pueden ser mortales y otros no.
+
+Es aquí precisamente, en esta debilidad que presenta la Lógica Proposicional, donde comienza el sentido de la Lógica de Primer Orden, que viene a cubrir esta carencia de expresividad extendiendo las capacidades del lenguaje para permitir abordar cuestiones como:
+
+*   Trabajar con objetos de un dominio de forma individualizada, no solo a nivel global (por ejemplo, cada _hombre_ por separado, y _Sócrates_ como uno de ellos).
+*   Representar propiedades de objetos y las relaciones entre ellos (por ejemplo, _ser hombre_ o _ser mortal_).
+*   Realizar cuantificación sobre los objetos de un dominio, esto es, expresar en qué medida se tiene una propiedad sobre un conjunto de objetos (por ejemplo, _todos los hombres_ frente a _algunos hombres_).
+
+De forma análoga a como hicimos con la Lógica Proposicional, vamos a estudiar los elementos que definen la Lógica de Primer Orden (Sintaxis y Semántica) dejando para capítulos futuros el desarrollo de los algoritmos de decisión asociados a los problemas equivalentes.
+
+## Sintaxis de LPO
+
+!!!side:#
+     Las necesidades expresivas cuando trato relaciones humanas no son las mismas que cuando trato objetos matemáticos, por ejemplo.
+A diferencia de la Lógica Proposicional, que define un único lenguaje que sirve para modelar todas las expresiones válidas, en la Lógica de Primer Orden los lenguajes pueden tener símbolos específicos del dominio sobre el que se quieran expresar afirmaciones $^#$. 
+
+Concretamente:
+
+!!!side:#nota2
+   Cuidado, porque aunque se llaman variables, no juegan el mismo papel que las variables proposicionales, sino que son identificadores de objetos del mundo, y no tienen valores de verdad.
+!!!side:#nota3
+   Observa cómo contiene al proposicional.
+!!!side:#
+   Esta parte del lenguaje es específica de cada dominio al que se quiera aplicar el lenguaje de primer orden.
+!!!def:# Sintaxis de la Logica de Primer Orden
+   Un **Lenguaje de Primer Orden** es un lenguaje formal que consta de:
+   * **Símbolos lógicos** (comunes a todos los lenguajes): En los que se engloban: 
+         * Un conjunto de _Variables_ $^{#nota2}$: $V =  \{x, x_0, x_1,  …, y, y_0,  …  \}$.
+         * _Conectivas lógicas_ $^{#nota3}$: $\neg$ (negación), $\wedge$ (conjunción), $\vee$ (disyunción), $\rightarrow$ (implicación), $\leftrightarrow$ (equivalencia).
+         * _Cuantificadores_: $\exists$ (existencial), $\forall$ (universal).
+         * _Símbolos auxiliares_: "$($" y "$)$".
+   * **Símbolos no lógicos** (específicos de cada lenguaje $^#$): En los que se engloban:   
+      * Un conjunto de _constantes_: $L_{C}=  \{a, b,  …, a_{0}, a_{1},  …  \}$.
+      * Un conjunto de _símbolos de función_: $L_{F} =  \{f_{0}, f_{1},  … \}$, cada uno con su aridad correspondiente.
+      * Un conjunto de _símbolos de predicado_: $L_P= \{P_{0}, P_{1},  …, Q, Q_0,  … \}$, cada uno con su aridad correspondiente.
+
+!!!note
+   Donde se debe tener en cuenta que:
+   * Veremos que los símbolos de predicado de aridad 0 actúan como símbolos proposicionales.
+   * El símbolo de igualdad (‘$=$’) no es un predicado común a todos los lenguajes de primer orden, pero sí es corriente su aparición, por lo que si es necesario lo introducimos. La familia de lenguajes que incluyen este predicado es denominada **Lenguajes de Primer Orden con Igualdad**.
+   * Cuando el lenguaje sea definido para un dominio concreto, se podrán hacer uso de símbolos interpretables en ese dominio.
+   * En dominios genéricos, para no tener que especificar qué símbolo juega qué papel, se suelen usar (pueden llevar subíndices numerados):
+      * las últimas letras del alfabeto en minúsculas para las variables: $x,y,x_1,…$
+      * las primeras letras del alfabeto en minúsculas para las constantes: $a,b, a_1,…$
+      * las letras en mayúsculas para los símbolos de predicado: $P,Q,P_1,…$
+      * las letras en minúsculas que van desde la $f$ para los símbolos de función: $f,g,f_1,…$  
+   * A diferencia de LP, en LPO las variables no son proposicionales y no tienen valores de verdad, sino que sirven para identificar objetos del mundo. 
+   * Para cubrir la funcionalidad que tenían las variables proposicionales tenemos los _predicados_, que expresan afirmaciones sobre los objetos del mundo, y cuya veracidad sí es evaluable (su función es más rica que las variables proposicionales de LP). Por ello, a LPO también se le denomina **Lógica de Predicados**.
+
+!!!ejemplo:#
+   Una posible formalización del razonamiento anterior nos podría llevar a definir el siguiente LPO (los superíndices indican la aridad):
+
+   $$L=  \{ \underbrace{ \mathbf{s} }_{constante},  \underbrace{Hombre^{1}, Mortal^{1} }_{ \textit{símbolos de predicado} } \  \}$$
+
+Con estos lenguajes se pueden construir distintos tipos de expresiones válidas que, a diferencia de las proposicionales (donde solo hay fórmulas), podemos distinguir entre _términos_ y _fórmulas_ según hablen de objetos del mundo o indiquen afirmaciones. Todo aquello que no pueda ser reconocido como un término o como una fórmula se considerará una expresión mal formada.
+
+
+### Términos
+
+!!!def:# Términos
+   Los **términos** son las expresiones del lenguaje que se identifican con posibles objetos del mundo. De forma constructiva, un término puede ser:
+   * Las **Constantes** son términos del lenguaje (sirven para hablar de objetos específicos).
+   * Las **Variables** son términos del lenguaje (sirven para hablar de objetos genéricos).
+   * Las **Funciones** aplicadas a otros términos son también términos del lenguaje. Es decir, si $f$ es un símbolo de función del lenguaje, de aridad $n$, y $t_1,…,t_n$ son términos del lenguaje, entonces $f(t_1, …,t_n)$ es también un término del lenguaje.
+
+!!!ejemplo:#
+   Por ejemplo, si tenemos el Lenguaje de Primer Orden siguiente:
+   
+   $$L_A =  \{ \underbrace{\boldsymbol{0}, \boldsymbol{1} }_{constantes},  \underbrace{Par^{1}, <^{2}, =^{2} }_{\textit{símbolos de predicado} },  \underbrace{s^{1}, +^{2} }_{\textit{símbolo de función}}  \}$$
+   
+   entonces, algunos términos del lenguaje son:
+   * Las _constantes_: $\boldsymbol{0}$, $\boldsymbol{1}$.
+   * Las _variables_: $x$, $y$, $x_1$, ...
+   * Aplicación de _funciones_: $s(\boldsymbol{0})$, $s(x)$, $s(s(\boldsymbol{1}))$, $+(x, \boldsymbol{1})$, $+(s(\boldsymbol{0}),s(s(y)))$, ...
+   
+   En algunos casos, se utiliza la notación infija con las funciones binarias, por ejemplo: 
+   $$\boldsymbol{0}+ \boldsymbol{1}, \, s( \boldsymbol{0})+s(s( \boldsymbol{1}))$$.
+
+
+### Fórmulas
+
+!!!def:# Fórmulas en LPO
+   Las **fórmulas** son las expresiones que se identifican con afirmaciones sobre los objetos del mundo, y tendrán (cuando veamos la semántica) la posibilidad de ser evaluadas como verdaderas o falsas. Están formadas a partir de predicados sobre términos (que son las fórmulas más sencillas), y construcciones lógicas de estos predicados (conjunciones, implicaciones, cuantificaciones, etc.):
+   * **Átomos o Fórmulas atómicas**. Si $p$ es un símbolo de predicado de aridad $n$ y $t_1, … ,t_n$ son términos del lenguaje, entonces la expresión $p(t_1, t_2, … , t_n)$ es una fórmula del lenguaje (se llaman _atómicas_ porque no pueden descomponerse en fórmulas más sencillas).
+   * **Fórmulas no atómicas**. Corresponden a expresiones formadas a partir de fórmulas atómicas mediante el empleo de conectivas y/o cuantificadores.
+   * Si F y G son fórmulas del lenguaje, entonces $¬F$, $(F ∧ G)$, $(F ∨ G)$, $(F → G)$, $(F ↔ G)$, también son fórmulas del lenguaje.
+   * Si $x$ es una variable y $F$ es una fórmula del lenguaje, entonces $∃ x \, F$ y $∀ x \, F$ son también fórmulas del lenguaje.
+
+!!!ejemplo:#
+   Volviendo al lenguaje anterior, algunas posibles fórmulas del lenguaje $L_A$ podrían ser:
+   * _Fórmulas atómicas_: $<(x, \boldsymbol{0})$, $=(\boldsymbol{0}, \boldsymbol{1})$, $<(s(s(\boldsymbol{1})),y)$, ...
+
+      En algunos casos, se usa la notación infija con los predicados binarios, por ejemplo: 
+      $$x < \boldsymbol{0}, \boldsymbol{0}= \boldsymbol{1}, s(s(\boldsymbol{1})) < y, ...$$
+
+   * _Fórmulas no atómicas_: $∀ x ∃ y  \, (x < y)$, $∀ x (Par(x) → \left( (0 < x) ∧ (1 < x) \right))$, ...
+
+!!!note: Reducción de paréntesis
+   Al igual que hicimos en LP, definimos una serie de reglas que permiten reducir el número de paréntesis necesarios para escribir las fórmulas:
+
+   * Se omitirán los paréntesis más externos.
+   * Las prioridades de las conectivas lógicas siguen el mismo orden que el expuesto en LP: $¬, ∧, ∨, →, ↔$ (para la última se recomienda mantener los paréntesis).
+   * Los cuantificadores tienen prioridad sobre las conectivas lógicas.
+
+!!!code:# Julia
+   <details>
+   La librería de Lógica de Primer Orden del libro ([`FirstOrderLogic/src/syntax.jl`](../../Julia/Librerias/FirstOrderLogic/src/syntax.jl)) sigue exactamente esta definición: hay un tipo abstracto para los términos y otro para las fórmulas, y un tipo concreto para cada forma de construirlos (los comentarios de la librería están en inglés):
+
+   ~~~~Julia linenumbers
+   abstract type Term end
+   struct Var_FOL <: Term;   name::String; end
+   struct Const_FOL <: Term; name::String; end
+   struct Func_FOL <: Term                     # f(t₁, …, tₙ)
+       name::String
+       args::Vector{Term}
+   end
+
+   abstract type FOLFormula end
+   struct Predicate_FOL <: FOLFormula          # P(t₁, …, tₙ)
+       name::String
+       args::Vector{Term}
+   end
+   struct NotFOL <: FOLFormula; operand::FOLFormula; end
+   abstract type BinaryFOL <: FOLFormula end   # AndFOL, OrFOL, ImpliesFOL, IffFOL (left, right)
+   abstract type QuantifierFOL <: FOLFormula end
+   struct Forall <: QuantifierFOL              # ∀x φ
+       var::Var_FOL
+       body::FOLFormula
+   end
+   struct Exists <: QuantifierFOL              # ∃x φ
+       var::Var_FOL
+       body::FOLFormula
+   end
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Para escribir cómodamente, se declaran las variables, las constantes y los símbolos de función y de predicado (con su aridad), y después se usan como en la notación matemática. Por ejemplo, con el lenguaje $L_A$ de los ejemplos anteriores, sus términos:
+
+   ~~~~ Julia live
+   include("FirstOrderLogic.jl")
+   x, y = vars(:x, :y)
+   cero, uno = constants("0", "1")
+   s, suma = function_("s", 1), function_("+", 2)
+   Par, menor = predicate("Par", 1), predicate("<", 2)
+   s(cero), s(x), s(s(uno)), suma(x, uno), suma(s(cero), s(s(y)))
+   ~~~~
+
+   y algunas de sus fórmulas (las conectivas son `¬`, `∧`, `∨`, `→`, `↔`, y los cuantificadores, `∀(x, F)` y `∃(x, F)`):
+
+   ~~~~ Julia live
+   menor(x, cero), menor(s(s(uno)), y), ∀(x, ∃(y, menor(x, y))), ∀(x, Par(x) → (menor(cero, x) ∧ menor(uno, x)))
+   ~~~~
+
+   También se pueden leer desde un texto (en él, un nombre es variable si lo liga un cuantificador, y constante si no):
+
+   ~~~~ Julia live
+   parse_formula("∀x ∃y Menor(x, y)")
+   ~~~~
+
+### Árboles de Formación
+
+Al igual que en las fórmulas de LP, la definición de los términos y las fórmulas en LPO presenta una estructura recursiva.
+
+1. En el caso de los términos, los contructores básicos son las variables y constantes, y las operaciones constructivas se realizan por medio de la aplicación de funciones. 
+2. En el caso de las fórmulas, los constructores básicos son las fórmulas atómicas, y las operaciones constructivas se realizan por medio de la aplicación de las conectivas lógicas y los cuantificadores. 
+
+Por tanto, también se puede plasmar esta estructura recursiva en un grafo de tipo árbol (que es esencialmente único salvo orden), de forma que el nodo raíz corresponde a la fórmula/término completo y las hojas corresponden a los constructores básicos que participan en la expresión. 
+
+Al igual que en LP, toda fórmula que aparezca en cualquiera de los nodos del árbol (ya sea un nodo interno o una hoja) diremos que es **subfórmula** de la fórmula original.
+
+!!!ejemplo:#
+   Por ejemplo, para la fórmula $∀ x\ (R(x)  →  \left( L(x,  \boldsymbol{Cesar})  ∨ O(x,  \boldsymbol{Cesar})  \right)$, se tendría el Árbol de Formación asociado:
+
+   ~~~~ none julius
+   logic: FOL
+   tools: tree
+   formula: ∀x (R(x) → (L(x, Cesar) ∨ O(x, Cesar)))
+   ~~~~
+
+!!!code:# Pruébalo
+   En Julia, `formation_tree` muestra el árbol de formación de una fórmula, y `subformulas` devuelve sus subfórmulas. Con la fórmula del ejemplo anterior:
+
+   ~~~~ Julia live
+   R, L, O = predicates(:R => 1, :L => 2, :O => 2)
+   cesar = const_("Cesar")
+   F = ∀(x, R(x) → (L(x, cesar) ∨ O(x, cesar)))
+   formation_tree(F)
+   ~~~~
+
+   ~~~~ Julia live
+   subformulas(F)
+   ~~~~
+
+### Cuantificadores y variables
+
+Hemos estudiado la sintaxis formal de las fórmulas, pero aún faltan algunos detalles para establecer qué fórmulas están bien formadas y cuáles no. Para ello hemos de profundizar en el tratamiento de la cuantificación, concretamente, en analizar qué ocurrencias (estancias) de una variable están bajo la influencia de un cuantificador:
+
+!!!def:# Ocurrencias
+   Una ocurrencia de una variable está bajo la influencia de un cuantificador (se dice que es **ligada**) si la ocurrencia pertenece al subárbol que hay bajo el cuantificador en el árbol de formación. En otro caso diremos que es **libre**.
+
+!!!ejemplo:#
+   En el siguiente ejemplo:
+
+   $$  \underbrace{ ∀ x}_{1}  \,  \boxed{( P( \underbrace{x}_{ \begin{array}{c}  \textit{ocurr. de} \\  
+   \textit{x ligada} \end{array} },  \underbrace{y}_{ \begin{array}{c}  \textit{ocurr. de} \\  
+   \textit{y libre} \end{array} })  →  \underbrace{ ∃ y}_{2}  \,  \boxed{R( \underbrace{y}_{ \begin{array}{c}  \textit{ocurr. de} \\  
+   \textit{y ligada} \end{array} },  \underbrace{x}_{ \begin{array}{c}  \textit{ocurr. de} \\  
+   \textit{x ligada} \end{array} } ) }_{2} ) }_{1}$$
+
+   podemos ver que:
+   * El cuantificador $\forall x$ ($1$), afecta a toda la subfórmula siguiente (encuadrada con el índice $1$), por tanto, todas las ocurrencias de $x$ que aparezcan en esta subfórmula serán ligadas. 
+   
+   * Sin embargo, $P(x,y)$ no está afectado por ningún otro cuantificador, por tanto, la ocurrencia de $y$ en $P(x,y)$ es libre, ya que no está bajo la influencia de ningún cuantificador. 
+   
+   * Por otra parte, $R(y, x)$ sí está afectado por el cuantificador $\exists y$ (2), por tanto, las ocurrencias de $x$ e $y$ en $R(y, x)$ son ligadas (una bajo la influencia del primer cuantificador, y otra bajo la influencia del segundo).
+
+En general, se definen las variables _libres_ y _ligadas_ como:
+
+!!!def:# Variables libres y ligadas
+   * Una variable, $x$, se dice **libre** en una fórmula, $F$, si existe alguna ocurrencia libre de $x$ en $F$.
+   * Una variable, $x$, se dice **ligada** en una fórmula, $F$, si existe alguna ocurrencia ligada de $x$ en $F$.
+
+De forma que en una fórmula una variable puede ser al mismo tiempo _variable libre_ y _variable ligada_, porque puede aparecer como ligada en una parte de la fórmula y como libre en otra.
+
+!!!ejemplo:#
+   En el ejemplo anterior:
+   * $x$ es una variable _exclusivamente ligada_ (todas sus ocurrencias son ligadas), 
+   * $y$ es una variable _libre_ y _ligada_ (hay una ocurrencia libre y otra ligada).
+
+!!!code:# Julia
+   <details>
+   Las variables libres de una fórmula se calculan por recursión sobre su estructura; el único caso especial es el de los cuantificadores, que quitan su variable de las libres del cuerpo:
+
+   ~~~~Julia linenumbers
+   free_vars(t::Var_FOL)          = Set([t])
+   free_vars(t::Const_FOL)        = Set{Var_FOL}()
+   free_vars(t::Func_FOL)         = reduce(∪, (free_vars(a) for a in t.args); init = Set{Var_FOL}())
+   free_vars(f::Predicate_FOL)    = reduce(∪, (free_vars(a) for a in f.args); init = Set{Var_FOL}())
+   free_vars(f::NotFOL)           = free_vars(f.operand)
+   free_vars(f::BinaryFOL)        = free_vars(f.left) ∪ free_vars(f.right)
+   free_vars(f::QuantifierFOL)    = setdiff(free_vars(f.body), (f.var,))
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Con la fórmula del ejemplo, $∀x\ (P(x,y) → ∃y\ R(y,x))$, la única variable libre es $y$ (`is_sentence` comprueba si la fórmula es cerrada, que veremos un poco más abajo):
+
+   ~~~~ Julia live
+   P2, R2 = predicates(:P => 2, :R => 2)
+   G = ∀(x, P2(x, y) → ∃(y, R2(y, x)))
+   free_vars(G), is_sentence(G), is_sentence(∀(y, G))
+   ~~~~
+
+
+En base a lo anterior se definen los conceptos:
+
+!!!def:# Términos cerrados
+   Se dice que un **término** es **cerrado** si no contiene ninguna variable.
+
+Observa que en los términos no puede haber cuantificadores, por lo que si aparece una variable, ésta siempre es libre. 
+
+!!!ejemplo:#
+   Por ejemplo: $\boldsymbol{0}$, $s(\boldsymbol{1})$, $\boldsymbol{0}+ \boldsymbol{1}$ son términos cerrados en el lenguaje $L_A$ (no tiene variables libres).
+
+!!!def:# Fórmulas cerradas
+   Se dice que una **fórmula** es **cerrada** si no contiene variables libres, o equivalentemente si todas las estancias de todas las variables que aparecen son ligadas.
+
+!!!ejemplo:#
+   Por ejemplo, las fórmulas siguientes son cerradas:
+   $$ ∀ x\, (x <  \boldsymbol{1} ∨ x= \boldsymbol{0})$$
+   $$ ∀ x \, L(x, Cesar) →  ¬ ∃ y \, O(Cesar, y)$$
+   $$O(Cesar, Marco)$$
+   
+   Mientras que las fórmulas siguientes no lo son (las variables $x$ de las segundas subfórmulas son libres):
+   $$ ∀ x \, L(x, Cesar)  ∨ O(Cesar, x)$$
+   $$ ∀ x \, L(x, Cesar)  →  ¬ ∃ y \, IA(y, x)$$
+
+
+!!!def:# Fórmula abierta
+   Se dice que una fórmula es **abierta** si no contiene cuantificadores. En consecuencia, todas sus variables son, exclusivamente,_variables libres_.
+
+!!!ejemplo:#
+   Por ejemplo, son fórmulas abiertas: $P(x)$, $R(Cesar)$, $P(x) ↔ ¬IA(f(x), Marco)$.
+
+!!!note
+   Ten en cuenta que los conceptos de fórmula abierta y fórmula cerrada no son opuestos, por lo que pueden existir fórmulas que son abiertas y cerradas a la vez. 
+!!!ejemplo:#
+   Para dar un ejemplo de ello basta buscar fórmulas que no usen cuantificadores y, simultáneamente, no tengan variables libres (ambas condiciones a la vez implican que no puede tener variables). Por ejemplo:
+     $$(\boldsymbol{0}< \boldsymbol{1}) → (s( \boldsymbol{0}) < s( \boldsymbol{1}))$$
+
+Incidiremos más en este aspecto cuando veamos la semántica en LPO.
+
+
+Aunque las fórmulas estén bien escritas sintácticamente, incluso aunque sean cerradas, es posible que su interpretación sea ambigua, esta ambigüedad suele venir dada por un mal uso de los cuantificadores y las variables.
+
+!!!ejemplo:#
+   Por ejemplo, en la fórmula:
+     $$∀ z \, ∀ x \, ∃ y \, \left( P \left(x, y \right) →  \left( P \left(x, z \right)  ∨  ∃ z \, \left( P \left(y,  \boxed{z} \right)  ∧ P \left(x, y \right)  \right)  \right)  \right)$$
+   la ocurrencia de $z$ señalada, es claramente ligada, pero ¿bajo la influencia de qué cuantificador? 
+   
+Para evitar esta ambigüedad restringiremos las fórmulas bien formadas a aquellas que no presentan este tipo de problemas, y en caso necesario realizaremos un renombramiento de las variables, manteniendo el sentido original de las fórmulas.
+
+!!!ejemplo:#
+   La fórmula anterior podríamos renombrarla mejor como:
+   $$∀ z_1 \, ∀ x \, ∃ y \, \left( P \left(x, y \right) → \left( P \left(x, z_1 \right)  ∨ ∃ z_2 \, \left( P \left(y, z_2 \right) ∧ P \left(x, y \right)  \right)  \right)  \right)$$
+
+No es el único caso en el que es necesario renombrar las variables, por ejemplo, si en una fórmula aparece una variable que a la vez se usa como libre y como ligada, aunque sea en distintas subfórmulas, las renombraremos para que no haya confusión. 
+
+!!!ejemplo:#
+   Por ejemplo, en la fórmula:
+   $$∀ x \, ∃ y \, \left( P \left(x, y \right) → \left( P(x, \boxed{z})  ∨ ∃ z \, \left( P(y,  \boxed{z}) ∧ P \left(x, y \right)  \right)  \right)  \right)$$
+   la primera ocurrencia de $z$ señalada es libre y la segunda es ligada, por lo que claramente el mismo símbolo de variable representa objetos distintos, lo que produce cierta ambigüedad en la fórmula. 
+
+   Para evitar problemas, podemos renombrar la fórmula como:
+   $$∀ x \, ∃ y \, \left( P \left(x, y \right) → \left( P \left(x, z \right) ∨ ∃ z_1 \, \left( P \left(y, z_1 \right) ∧ P \left(x, y \right)  \right)  \right)  \right)$$
+
+### Sustituciones
+
+!!!def:# Sustituciones
+   Una **sustitución**, **$θ$**, corresponde a una función que asigna a un conjunto finito de variables, $dom(θ)= \{x_1, … ,x_n \}$, un conjunto finito de términos, $θ(x_i)=t_i  \, (i=1, … , n)$. 
+   
+   Escribiremos $θ = \{x_1/t_1,  … , x_n/t_n \}$, o también por $θ = \{(x_1,t_1),  … , (x_n,t_n) \}$.
+
+La forma en que se aplican las sustituciones en las expresiones del lenguaje es la natural (aunque pueda parecer más complicado al escribirlo formalmente).
+
+En los términos consiste simplemente en cambiar la aparición de las variables que intervienen en la sustitución por los términos correspondientes.
+
+!!!def:# Sustitución de términos
+   Si $t$ es un término del lenguaje, entonces la sustitución aplicando $\theta$, que se denota por $θ(t)$ (o también $t \{x_1/t_1, … , x_n/t_n \}$) es, formalmente:   
+   $$ θ(t) =  \left \lbrace  \begin{array}{lll}  
+   θ(x_i) & \text{si }  t=x_i & [t \text{ es una variable}]\\
+   f(θ(t_1), … , θ(t_m)) & \text{si }  t=f(t_1, … , t_m) & [t  \text{ es una función de aridad } m ]  
+   \end{array} \right.$$
+
+!!!ejemplo:#
+   Por ejemplo, si tenemos la sustitución $θ =  \{x/(x+y), z/ \boldsymbol{0}, u/ \boldsymbol{1} \}$ y el término $t=(x+y)+z$, entonces:
+   $$ θ(t)=((x+y) + y) + \boldsymbol{0}$$
+
+Nótese el carácter simultáneo de la sustitución, por lo que la sustitución de una variable, $x_i$ por un término en el que intervenga otra variable, $x_j$ no está afectado por la sustitución de $x_j$.
+
+En las fórmulas el mecanismo es el mismo, pero se realiza solo sobre las ocurrencias **libres** de las variables que aparecen en la sustitución.
+
+!!!def:# Sustitución de fórmulas
+   Si $F$ es una fórmula del lenguaje, entonces la sustitución aplicando $θ$, que se denota por $θ(F)$ (o también $F \{x_1/t_1, … , x_n/t_n \}$) es, formalmente:
+
+   $$ θ(F) ≡  \left \lbrace  \begin{array}{ll} 
+   P( θ(t_1),  … ,  θ(t_n)) & \text{si }  \, F ≡ P(t_1,  … , t_n) \\  
+   ¬θ(G) & \text{si }  \, F  ≡  ¬G  \\  
+   θ(G) ∧ θ( H) & \text{si }  \, F  ≡ G  ∧ H  \\  
+   θ(G) ∨ θ( H) & \text{si }  \, F  ≡ G  ∨ H  \\  
+   θ(G) → θ( H) & \text{si }  \, F  ≡ G  → H  \\  
+   θ(G) ↔ θ( H) & \text{si }  \, F  ≡ G  ↔ H  \\   
+   ∃ x  \, G \{x_i/t_i : x_i  ≠ x \} & \text{si }  \, F  ≡  ∃ x  \, G  \\  
+   ∀ x  \, G \{x_i/t_i : x_i  ≠ x \} & \text{si }  \, F  ≡  ∀ x  \, G
+   \end{array} \right.$$
+
+Sin embargo, no todas las sustitución son **admisibles** para una fórmula.
+
+!!!ejemplo:#
+   Por ejemplo, la acción directa de la sustitución $\theta =  \{y/x \}$ sobre la fórmula $F  ≡  ∃ x  \,  \neg(x=y)$ daría como resultado $\theta(F) =  ∃ x  ¬(x=x)$. 
+   
+   Claramente, el sentido de la fórmula ha cambiado profundamente: mientras que en la primera fórmula se establece que debe haber, al menos, dos objetos distintos, en la segunda se tiene que existe al menos un objeto que es distinto de sí mismo (que no puede ser cierto nunca).
+
+!!!code:# Pruébalo
+   En Julia, una sustitución es un diccionario de variables a términos, y `apply_substitution` la aplica de forma simultánea. Con el ejemplo de la sustitución de términos:
+
+   ~~~~ Julia live
+   z = var(:z)
+   θ = Substitution(x => suma(x, y), z => cero)
+   t = suma(suma(x, y), z)
+   apply_substitution(t, θ)
+   ~~~~
+
+   En las fórmulas, la librería solo sustituye las ocurrencias libres y, para evitar el problema del ejemplo anterior, cuando un término quedaría capturado por un cuantificador, **renombra la variable ligada** (lo que no cambia el significado de la fórmula). Así, con $θ = \{y/x\}$ y $F ≡ ∃x\ ¬(x=y)$ (la igualdad se escribe `≐`):
+
+   ~~~~ Julia live
+   H = ∃(x, ¬(x ≐ y))
+   H, apply_substitution(H, Substitution(y => x))
+   ~~~~
+
+Para evitar estos casos, definimos cuándo una variable de una sustitución es, de hecho, sustituible en una fórmula de la siguiente forma:
+
+!!!def:# Variables sustituibles
+   Dada una fórmula $F$ del lenguaje y una sustitución $θ$, una variable $x_i ∈ dom(θ)$ es **sustituible** por el término correspondiente, $t_i$, en $F$ si y sólo si la aplicación de la sustitución, $θ(F)$, no produce nuevas ocurrencias de variables ligadas.
+
+!!!teorema:Proposición
+   En cada posible caso de construcción de $F$, una variable $x_i$ de $F$ es sustituible por $t_i$ si se da alguna de las siguientes condiciones:
+   
+   1.  $F$ es atómica.
+   2.  $F  ≡  ¬G$ y $x_i$ es sustituible por $t_i$ en $G$.
+   3.  $F  ≡ G  \left( ∧ | ∨ | → | ↔ \right) H$ y $x_i$ es sustituible por $t_i$ en $G$ y en $H$.
+   4.  $F  ≡  (∃ | ∀) x\, G$ tal que o bien $x=x_i$ (porque en este caso la sustitución no realiza ningún cambio ya que $x_i$ no es libre en $F$), o bien $x ≠ x_i$, $x$ no ocurre en $t_i$ y $x_i$ es sustituible en $G$.
+
+En lo que sigue, cuando escribamos $F \{x/t \}$ supondremos que $x$ es sustituible por $t$ en $F$.
+
+**NOTA**: Si en una fórmula $F(x_1, … , x_n)$ el orden de las variables está claro, escribiremos más compactamente $F \{x_1/t_1, …, x_n/t_n \}$ por $F(t_1, … , t_n)$, aprovechando el orden de las variables.
+
+
+## Semántica de LPO
+
+Como en el resto de lenguajes formales, el objetivo de la semántica es dotar de significado a los términos y fórmulas de un Lenguaje de Primer Orden. Para ello vamos a ver los elementos que conforman la semántica:
+
+### Interpretación de símbolos
+
+!!!side:#
+   Si $n=0$, entonces el símbolo está asociado directamente con un valor de verdad, por eso podemos identificar los predicados $0$-arios con las variables proposicionales.
+!!!def:# $L$-estructura
+   Sea $L$ un lenguaje de primer orden. Una **$L$-estructura** (o $interpretación$) corresponde a un par $\mathcal{M}= (M, I)$ donde $M$ es un conjunto no vacío, llamado **universo** (o dominio) de la $L$-estructura, e $I$ es una aplicación que:
+    
+   1. Para cada constante de $c ∈ L_C$, asocia un objeto $c^{ \mathcal{M} } \in M$.
+   2. Para cada símbolo de función $n$-ario de $f ∈ L_F$, asocia una función $n$-aria: $f^{ \mathcal{M} } : M^{n}  ⟶ M$.
+   3. Para cada símbolo de predicado $n$-ario de $P ∈ L_P$, asocia un predicado $n$-ario $^#$: $P^{\mathcal{M} } : M^{n}  ⟶  \{0,1 \}$, o equivalente, un conjunto $P^{\mathcal{M}} ⊆ M^{n}$.
+   
+   En caso de trabajar con la igualdad, su interpretación siempre será: $=^{ \mathcal{M} }:  \{(a,a): a  ∈ M \}$.
+
+!!!att
+   Hay que tener en cuenta que un lenguaje es únicamente un sistema formal de escritura, pero sin significado. Lo que, esencialmente, hace una $L$-estructura es asignar un significado concreto a los símbolos del lenguaje, de forma que _interpreta_ su valor en el dominio concreto en el que queramos trabajar.
+
+!!!ejemplo:# Ejemplos de $L$-estructuras
+   Por ejemplo, para el lenguaje $LA = \{\underbrace{\boldsymbol{0}, \boldsymbol{1}}_{const.}, \overbrace{<^{2}, =^{2} }^{pred.}, \underbrace{·^{2}, +^{2} }_{func.}\}$, podemos dar distintas estructuras para _interpretar_ sus símbolos sobre distintos dominios:
+   
+   1. $\mathcal{M_1} =  \left \lbrace \begin{array}{l} 
+   M_1 =  ℕ  \\  
+   \boldsymbol{0}^{M_1} = 0;  \boldsymbol{1}^{M_1} = 1 \\ 
+   +^{M_1} :  \mathbb{N^2}  ⟶  ℕ,  \ +^{M_1}(n_1, n_2) = n_1 + n_2  \\ 
+   ·^{M_1} :  \mathbb{N^2}  ⟶  ℕ,  \ ·^{M_1}(n_1, n_2) = n_1 · n_2  \\ 
+   <^{M_1} :  \mathbb{N^2}  ⟶  Bool,  \ <^{M_1} =  \{(i,j): (i,j)  ∈  ℕ^2   ∧ (i < j) \}  \\ 
+   =^{M_1} :  \mathbb{N^2}  ⟶  Bool, \ =^{M_1} =  \{(i,i) : i  ∈  ℕ \}  \\  
+   \end{array} \right.$
+
+   2. $\mathcal{M_2} =  \left \lbrace \begin{array}{l} M_2 =  ℚ \\  
+   \boldsymbol{0}^{M_2} =  \frac{1}{2};  \boldsymbol{1}^{M_2} = 2 \\ 
+   +^{M_2} :  \mathbb{Q}^2  ⟶  ℚ,  \ +^{M_2}(n_1, n_2) = | n_1 - n_2 |  \\ 
+   ·^{M_2} :  \mathbb{Q}^2  ⟶  ℚ,  \ ·^{M_2}(n_1, n_2) = n_1  \\ 
+   <^{M_2} :  \mathbb{Q}^2  ⟶  Bool,  \ <^{M_2} =  \{(i,j): (i,j)  ∈  ℚ^2  ∧ (i < j) \}  \\ 
+   =^{M_2} :  \mathbb{Q^2}  ⟶  Bool, \ =^{M_2} =  \{(i,i) : i  ∈  ℚ \}  \\  
+   \end{array} \right.$
+
+Recordemos que el predicado de igualdad es invariante en cualquier $L$-estructura y expresa la igualdad entre objetos.
+
+### Interpretación de términos y fórmulas
+
+Al igual que en LP extendimos los valores de verdad de las variables proposicionales (cuya semántica venía dada por las valoraciones) a las expresiones válidas del lenguaje (las fórmulas), en LPO podemos extender la interpretación de los símbolos básicos del lenguaje a las construcciones que podemos hacer en él: términos y fórmulas. La única restricción es que los términos no deben contener variables (cuya interpretación no está definida), y las fórmulas deben ser cerradas (o, en caso contrario, se trabaja con su cierre universal).
+
+!!!def:# Interpretación de términos sin variables
+   Dada una $L$-estructura, $\mathcal{M}$, a cada término $t$ **sin variables** de $L$ le corresponde un objeto o elemento de $M$, que viene dado por la interpretación de la $L$-estructura ($t^{\mathcal{M}}$), de forma que: 
+   $$t^{\mathcal{M} } =  \left \lbrace  \begin{array}{ll} 
+   c^{\mathcal{M} } &  \textrm{si } t  ≡ c  \, (\textrm{con } c=cte)  \\ 
+   f^{\mathcal{M} }(t_1^{\mathcal{M} },  …, t_n^{\mathcal{M} }) &  \textrm{si } t  ≡ f(t_1,  …, t_n)  
+   \end{array} \right.$$
+   
+!!!note
+   Es decir, consiste, simplemente, en ir aplicando de forma sucesiva las interpretaciones de los elementos que forman el término (subiendo por el árbol de formación del término).
+
+Y, haciendo uso de cómo interpretar los términos, podemos extender de forma similar las interpretaciones sobre las fórmulas para hablar de su satisfacción en $\mathcal{M}$:
+
+!!!def:# Interpretación de Fórmulas cerradas
+   Dada una $L$-estructura $\mathcal{M}$ y una fórmula **cerrada**, $F$, de $L$, la interpretación de $F$ en $\mathcal{M}$ se define, según la estructura de $F$, como:
+
+   1. Si $F ≡ P(t_1,  …, t_n)$, entonces, $F^{ \mathcal{M} } = P^{ \mathcal{M} }(t_1^{\mathcal{M}},  …, t_n^{\mathcal{M}})$.
+   2. Si $F ≡ ¬F_1$, entonces $F^{ \mathcal{M} } = H_{\neg}(F_1^{ \mathcal{M} })$.
+   3. Si $F ≡ F_1 * F_2$, con $*∈\{∧,∨,→,↔\}$, entonces $F^{ \mathcal{M} } =H_{*}(F_1^{ \mathcal{M} }, F_2^{ \mathcal{M} })$.
+   4. Si $F ≡ ∃ x \, F_1$, entonces $F^{ \mathcal{M} } = 1$ si y sólo si hay algún elemento $e ∈ M$ (representado por el término $\boldsymbol{e}$) tal que $(F_1 \{x/ \boldsymbol{e} \})^{\mathcal{M}} = 1$.
+   5.  Si $F  ≡  ∀ x  \, F_1$, entonces $F^{ \mathcal{M} } = 1$ si y sólo si todo elemento $e  ∈ M$ (representado por el término $\boldsymbol{e}$) verifica $(F_1 \{x/ \boldsymbol{e} \})^{\mathcal{M}} = 1$.
+
+!!!ejemplo:# Interpretación de expresiones
+   En las estructuras que vimos antes para $LA$, vemos que las interpretaciones para $\mathcal{M}_1$ son las naturales (es decir, se interpretan como normalmente lo hacemos), pero $\mathcal{M}_2$ da interpretaciones básicas completamente distintas, por lo que produce una semántica diferente y, por ejemplo:
+   
+   $$\begin{array}{lcl} 
+   ((\mathbf{0}  ⋅  \mathbf{1})+ \mathbf{1})^{M_1} & = & \mathbf{1} \\
+   & & \\
+   ((\mathbf{0}  ⋅  \mathbf{1})+ \mathbf{1})^{M_2} & = & (( \mathbf{0}  ⋅  \mathbf{1})^{M_2}+^{M_2} \mathbf{1}^{M_2}) \\  
+   & = & | ( \mathbf{0}^{M_2} ⋅^{M_2} \mathbf{1}^{M_2})-2 |  \\
+   & = & | ( \frac{1}{2} ⋅^{M_2} 2)-2 |  \\
+   & = &  | \frac{1}{2}-2 | \\
+   & = & \frac{3}{2}  \\
+   \end{array} $$
+
+### La evaluación como un juego
+
+Los dos últimos casos de la definición anterior, los de los cuantificadores, se pueden leer de una forma muy intuitiva: para convencer a alguien de que $∃x\, F_1$ es verdadera hay que **encontrar un testigo**, un elemento que la haga verdadera; y para convencerle de que $∀x\, F_1$ es falsa, hay que **encontrar un contraejemplo**. Cuando los cuantificadores se anidan, testigos y contraejemplos dependen unos de otros, y la evaluación se convierte en un **juego** entre dos jugadores, propuesto por el lógico Jaakko Hintikka:
+
+!!!def:# Juego de evaluación
+   Dada una $L$-estructura $\mathcal{M}$ y una fórmula cerrada $F$, el **juego de evaluación** lo juegan dos jugadores: el **verificador**, que defiende que $F$ es verdadera en $\mathcal{M}$, y el **falsador**, que defiende que es falsa. Las jugadas dependen de la forma de la fórmula:
+
+   * En $F_1 ∨ F_2$ y en $∃x\, F_1$, el verificador elige una de las dos subfórmulas, o un elemento $e ∈ M$ para $x$, y el juego sigue con la fórmula elegida (con $x$ sustituida por $\boldsymbol{e}$).
+   * En $F_1 ∧ F_2$ y en $∀x\, F_1$, es el falsador quien elige.
+   * En $¬F_1$, los jugadores intercambian sus papeles y el juego sigue con $F_1$.
+   * Cuando se llega a una fórmula atómica, gana el verificador si es verdadera en $\mathcal{M}$, y el falsador en otro caso.
+
+   (Las conectivas $→$ y $↔$ se reescriben antes con $¬$, $∧$ y $∨$).
+
+!!!teorema:#
+   $F^{\mathcal{M}} = 1$ si y solo si el verificador tiene una **estrategia ganadora** en el juego de evaluación de $F$ en $\mathcal{M}$, es decir, una forma de jugar con la que gana elija lo que elija el falsador.
+
+La demostración es una inducción sobre la estructura de $F$ que sigue, caso por caso, la definición de interpretación: por ejemplo, el verificador gana $∃x\, F_1$ si y solo si hay un $e$ con el que gana $F_1\{x/\boldsymbol{e}\}$, es decir, si y solo si $∃x\, F_1$ es verdadera.
+
+!!!ejemplo:#
+   Sea $\mathcal{M}$ la estructura con universo $M = \{1, 2, 3\}$ y $R^{\mathcal{M}} = \{(1, 2), (2, 3), (3, 1)\}$ (un ciclo de tres elementos), y consideremos las sentencias $∀x ∃y\, R(x, y)$ y $∃y ∀x\, R(x, y)$, que solo se diferencian en el orden de los cuantificadores:
+
+   * En $∀x ∃y\, R(x, y)$, el falsador elige primero un $x$ y después el verificador elige un $y$. El verificador gana siempre con la estrategia «responder con el siguiente del ciclo»: si $x = 1$, $y = 2$; si $x = 2$, $y = 3$; si $x = 3$, $y = 1$. La sentencia es **verdadera**.
+   * En $∃y ∀x\, R(x, y)$, el verificador elige primero un $y$, y después el falsador un $x$. Elija lo que elija el verificador, el falsador gana respondiendo con $x = y$, porque ningún elemento está relacionado consigo mismo. La sentencia es **falsa**.
+
+   La diferencia está en quién juega primero: en la primera, el verificador conoce la elección del falsador antes de responder (su respuesta puede *depender* de $x$); en la segunda, tiene que comprometerse con un $y$ que valga para todos los $x$.
+
+   ~~~~ none julius
+   logic: FOL
+   tools: structure
+   formula: ∀x ∃y R(x, y); ∃y ∀x R(x, y)
+   structure: universe = {1, 2, 3}; R = {(1, 2), (2, 3), (3, 1)}
+   ~~~~
+
+!!!side:#
+   Esa dependencia es exactamente lo que recogerán las **funciones de Skolem** del capítulo de [Formas Normales: Prenex y Skolem](../PrenexSkolemLPO/index.html): la estrategia ganadora del verificador en $∀x ∃y\, R(x, y)$ es una función que, a cada $x$, le asigna su $y$.
+Con JuLIus en marcha, el **explorador de la semántica** permite jugar contra el ordenador $^#$: se elige una sentencia, se afirma que es verdadera (o falsa) y JuLIus juega el papel contrario de forma perfecta, así que solo se puede ganar si la afirmación es correcta. También explica la evaluación paso a paso y permite modificar la estructura con el ratón:
+
+~~~~ none julius
+guided: semantics
+structure: universe = {1, 2, 3}; R = {(1, 2), (2, 3), (3, 1)}
+formula: ∀x ∃y R(x, y); ∃y ∀x R(x, y)
+~~~~
+
+### Modelos, Satisfactibilidad y Validez
+
+Ahora que tenemos una forma de interpretar los términos y las fórmulas, podemos definir cuándo una fórmula se satisface en una $L$-estructura, $\mathcal{M}$.
+
+!!!def:# Satisfacción
+   Dada una $L$-estructura $\mathcal{M}$ decimos que una fórmula cerrada, $F$, de $L$, se **satisface** en $\mathcal{M}$ (o que $\mathcal{M}$ es modelo de $F$, y se denota por $\mathcal{M} ⊧ F$) si $F^{ \mathcal{M} } = 1$, es decir, si la interpretación de $F$ en $\mathcal{M}$ es verdadera.
+
+!!!def:# Cierre Universal
+   En caso de que $F$ no sea cerrada trabajaremos con lo se conoce como su **cierre universal**, es decir:
+   
+   Si $F(x_1, \dots,x_n)$ tiene variables libres $\{x_1, \dots,x_n \}$ entonces diremos que $F$ se satisface en $\mathcal{M}$ (o que $\mathcal{M}$ es modelo de $F$, y se denota por $\mathcal{M}  ⊧ F$) si:
+   
+   $$\mathcal{M}  ⊧  ∀ x_1 … ∀ x_n \ F(x_1,  …, x_n)$$
+
+!!!ejemplo:#
+   En virtud de la interpretación de los términos que vimos en el ejemplo anterior, tenemos que:
+
+   $$\mathcal{M}_1  \models  (( \mathbf{0}  ⋅  \mathbf{1})+ \mathbf{1}) = \mathbf{1}$$
+
+   (el término vale $1$, como $\mathbf{1}$), pero
+
+   $$\mathcal{M}_2  \not \models  (( \mathbf{0}  ⋅  \mathbf{1})+ \mathbf{1}) = \mathbf{1}$$
+
+   (el término vale $\frac{3}{2}$ y $\mathbf{1}^{M_2} = 2$).
+
+!!!code:# Julia
+   <details>
+   La librería ([`FirstOrderLogic/src/semantics.jl`](../../Julia/Librerias/FirstOrderLogic/src/semantics.jl)) trabaja con $L$-estructuras de universo **finito**: el universo, la extensión de cada predicado (el conjunto de tuplas que lo hacen cierto), la tabla de cada función y el valor de cada constante. La interpretación de una fórmula sigue la definición recursiva; en los cuantificadores se recorre el universo, dando a la variable cada uno de sus valores (en `σ`, la asignación de las variables libres):
+
+   ~~~~Julia linenumbers
+   _sat(f::NotFOL, M, σ)     = !_sat(f.operand, M, σ)
+   _sat(f::AndFOL, M, σ)     = _sat(f.left, M, σ) && _sat(f.right, M, σ)
+   _sat(f::OrFOL, M, σ)      = _sat(f.left, M, σ) || _sat(f.right, M, σ)
+   _sat(f::ImpliesFOL, M, σ) = !_sat(f.left, M, σ) || _sat(f.right, M, σ)
+   _sat(f::IffFOL, M, σ)     = _sat(f.left, M, σ) == _sat(f.right, M, σ)
+   _sat(f::Forall, M, σ)     = all(_sat(f.body, M, merge(σ, Assignment(f.var.name => e))) for e in M.universe)
+   _sat(f::Exists, M, σ)     = any(_sat(f.body, M, merge(σ, Assignment(f.var.name => e))) for e in M.universe)
+   ~~~~
+   </details>
+
+!!!code:# Pruébalo
+   Las estructuras $\mathcal{M}_1$ y $\mathcal{M}_2$ de los ejemplos tienen universos infinitos, pero podemos dar una finita para $LA$: la aritmética módulo $3$ (universo $\{0,1,2\}$, suma y producto módulo $3$, y $<$ el orden habitual). En ella, $((\mathbf{0} ⋅ \mathbf{1})+ \mathbf{1})$ vale $1$, se satisface $\mathbf{0} < ((\mathbf{0} ⋅ \mathbf{1})+ \mathbf{1})$, y no se satisface $∀x ∃y\ (x < y)$ (para $x = 2$ no hay ningún $y$ mayor):
+
+   ~~~~ Julia live
+   M = LStructure(Set([0, 1, 2]),
+                  Dict("<" => Set([(i, j) for i in 0:2 for j in 0:2 if i < j])),
+                  Dict("+" => Dict((i, j) => mod(i + j, 3) for i in 0:2, j in 0:2),
+                       "*" => Dict((i, j) => mod(i * j, 3) for i in 0:2, j in 0:2)),
+                  Dict("0" => 0, "1" => 1))
+   prod = function_("*", 2)
+   t = suma(prod(cero, uno), uno)
+   eval_term(t, M), is_model_of(M, menor(cero, t)), is_model_of(M, ∀(x, ∃(y, menor(x, y))))
+   ~~~~
+
+   La misma estructura en JuLIus, que da el valor de cada fórmula en ella; puedes cambiar la estructura (por ejemplo, la tabla de `suma`) o las fórmulas:
+
+   ~~~~ none julius
+   logic: FOL
+   tools: structure
+   formula: menor(cero, suma(prod(cero, uno), uno)); ∀x ∃y menor(x, y)
+   structure: universe = {0, 1, 2}; cero = 0; uno = 1; menor = {(0, 1), (0, 2), (1, 2)}; suma(0, 0) = 0; suma(0, 1) = 1; suma(0, 2) = 2; suma(1, 0) = 1; suma(1, 1) = 2; suma(1, 2) = 0; suma(2, 0) = 2; suma(2, 1) = 0; suma(2, 2) = 1; prod(0, 0) = 0; prod(0, 1) = 0; prod(0, 2) = 0; prod(1, 0) = 0; prod(1, 1) = 1; prod(1, 2) = 2; prod(2, 0) = 0; prod(2, 1) = 2; prod(2, 2) = 1
+   ~~~~
+
+Así que vemos que, claramente, la veracidad de una fórmula concreta de un lenguaje LPO no depende solo de la fórmula y del universo, sino de la interpretación concreta de los símbolos del lenguaje en dicho universo.
+
+
+Podemos extender los conceptos de **satisfactibilidad**, **validez** y **consecuencia lógica** de forma similar a como se dieron en LP:
+
+!!!def:# Satisfactibilidad, Consistencia y Validez
+   En LPO se dice que una fórmula es **satisfactible** si existe, al menos, un modelo para dicha fórmula, esto es, si existe una $L$-estructura, $\mathcal{M}$, que verifica $\mathcal{M}  ⊧ F$.
+   
+   Un conjunto de fórmulas, $Σ$, del lenguaje es **consistente** si existe una $L$-estructura, $\mathcal{M}$, que es modelo de todas las fórmulas de $Σ$, simultáneamente.
+
+   Una fórmula se dice **lógicamente válida** (**tautología**) si para toda $L$-estructura, $\mathcal{M}$, se tiene $\mathcal{M}  ⊧ F$.
+
+   Por último, en LPO se tiene que una fórmula $F$ es **consecuencia lógica** de un conjunto de fórmulas $Σ$ (y se denota por $Σ  ⊧ F$) si para toda $L$-estructura, $\mathcal{M}$, que verifique $\mathcal{M}  ⊧  Σ$ se tiene que $\mathcal{M}  ⊧ F$.
+
+!!!note
+   Podemos definir las mismas colecciones de problemas que vimos en LP, pero bajo las definiciones y restricciones que hemos visto en LPO, y que notaremos igual, porque por contexto sabremos dónde estamos trabajando: **SAT**, **TAUT**, etc.
+
+   Además, muchos de los resultados que vimos en LP se mantienen de forma natural en LPO, por ejemplo: 
+   $$F ∈ TAUT ⟺ ¬F ∉ SAT$$
+ 
+
+
+Obviamente, los Lenguajes de Primer Orden son mucho más expresivos que los proposicionales, pero hay que pagar algo a cambio. Al contrario que en LP, en el que existían algoritmos correctos y completos (aunque ineficientes) que permitían determinar los problemas de consistencia, validez y consecuencia lógica (es decir, estos problemas son **decidibles**), en LPO estos mismos problemas **no son decidibles**, es decir, no existen algoritmos que permitan decidir, de forma completa y correcta, ninguno de ellos.
+
+!!!att:Comparativa LP vs. LPO
+   Hay algo que es importante señalar: mientras que, fijada una fórmula de LP, el problema de determinar si es satisfactible o no es un problema finito (debido al número de posibles modelos, que son una cantidad finita de combinaciones de valores de verdad), el mismo problema en LPO se enfrenta a un problema más complejo, ya que no solo el número de posibles modelos (estructuras) es infinito, sino que no siguen un patrón reconocible de forma trivial, ya que cada estructura puede tener un universo distinto y una interpretación distinta de los símbolos del lenguaje.
+   
+   Esto hace que el problema de la satisfactibilidad en LPO sea, no solo cuantitativamente más complejo, sino cualitativamente distinto, ya que no se puede aplicar un algoritmo de forma general para resolverlo.
+
+Durante los siguientes temas estudiaremos extensiones de los algoritmos que vimos para LP y que tratarán de resolver el problema, aunque solo puedan ser soluciones parciales.
+
+## Representación en LPO
+
+Pero, antes de meternos en el estudio de los algoritmos, vamos a ver ejemplos de cómo los lenguajes de primer orden pueden representar distintos problemas de forma mucho más potente que lo que conseguíamos en proposicional. Observa que, frente a la flexibilidad que ofrece, también se complica el proceso de formalización, ya que hay que tener en cuenta los distintos elementos que ofrece el lenguaje y que pueden servir para representar adecuadamente el problema.
+
+:::tabs
+   :::tab:Ejemplo 1
+      !!!ejemplo
+         Todas las plantas tienen flores. Los helechos no tienen flores. Por tanto, los helechos no son plantas.
+         
+         **Solución**:
+            * $P(x)$ : $x$ es una planta
+            * $F(x)$ : $x$ tiene flores
+            * $H(x)$ : $x$ es un helecho
+         
+         $$\{∀ x\, (P(x) → F(x)), ∀ x\, (H(x) → ¬F(x))\} \models ∀ x(H(x) → ¬P(x))$$
+   :::tab:Ejemplo 2
+      !!!ejemplo
+         Todos los ingleses hablan inglés. Los españoles no son ingleses. Algunos españoles hablan inglés. Por tanto, algunos que hablan inglés no son ingleses.
+
+         **Solución**: 
+            * $I(x)$ : $x$ es inglés
+            * $E(x)$ : $x$ habla inglés
+            * $S(x)$ : $x$ es español
+         
+         $$\{∀ x\, (I(x) → E(x)), ∀ x\, (S(x) → ¬I(x)), ∃ x\, (S(x) ∧ E(x))\} \models ∃ x\, (E(x) ∧ ¬I(x))$$
+   :::tab:Ejemplo 3
+      !!!ejemplo
+         Las aves que vuelan son ligeras y tienen alas grandes. El Pato Donald es un ave. Las alas del Pato Donald son pequeñas. Algunas aves son pesadas y tienen las alas grandes. Por tanto, algunas aves no vuelan.
+
+         **Solución**:
+            * $A(x)$ : $x$ es un ave
+            * $V(x)$ : $x$ vuela
+            * $L(x)$ : $x$ es ligera
+            * $G(x)$ : $x$ tiene alas grandes
+            * $a$ : Pato Donald
+         
+         $$\begin{array}{lll}
+         \{& ∀ x\, (A(x) ∧ V(x) → L(x) ∧ G(x)), A(a), ¬G(a), &\\
+            & ∃ x\, (A(x) ∧ ¬L(x) ∧ G(x)) & \} \models ∃ x\, (A(x) ∧ ¬V(x))
+         \end{array}
+         $$
+
+         ~~~~ none julius
+         logic: FOL
+         tools: consequence
+         premises: ∀x ((A(x) ∧ V(x)) → (L(x) ∧ G(x))); A(a); ¬G(a); ∃x (A(x) ∧ ¬L(x) ∧ G(x))
+         conclusion: ∃x (A(x) ∧ ¬V(x))
+         ~~~~
+   :::tab:Ejemplo 4
+      !!!ejemplo
+         Algunos hipopótamos son amigos de los pájaros. Cualquier hipopótamo explota a algún pájaro. Cualquiera que explota a un amigo es un impresentable. Por tanto, algunos impresentables son hipopótamos.
+            
+            **Solución**:
+               * $H(x)$ : $x$ es un hipopótamo
+               * $E(x, y)$ : $x$ explota a $y$
+               * $P(x)$ : $x$ es un pájaro
+               * $F(x, y)$ : $x$ es amigo de $y$
+               * $I(x)$ : $x$ es impresentable
+
+            $$\begin{array}{lll}
+            \{& ∃ x\, (H(x) ∧ ∀ y\, (P(y) → F(x, y))),\ ∀ x\, (H(x) → ∃ y\, (P(y) ∧ E(x, y))), & \\
+              & ∀ x\, (∃ y\, (F(x, y) ∧ E(x, y)) → I(x)) & \} \models ∃ x\, (I(x) ∧ H(x))
+            \end{array}$$
+   :::tab:Ejemplo 5
+     !!!ejemplo
+         Todos los perros persiguen algún gato. Hay gatos que persiguen algún perro. Un gato bien educado jamás persigue perros. A los perseguidores de gatos no les gustan los gatos mal educados. Por tanto, algunos gatos no gustan a ningún perro.
+            
+            **Solución**:
+               * $G(x)$ : $x$ es un gato
+               * $P(x, y)$ : $x$ persigue a $y$
+               * $D(x)$ : $x$ es un perro
+               * $L(x, y)$ : a $x$ le gusta $y$
+               * $E(x)$ : $x$ es bien educado
+            
+            $$\begin{array}{lll}
+            \{ & ∀ x\, (D(x) → ∃ y\, (G(y) ∧ P(x, y))),& \\
+               & ∃ x∃ y\, (G(x) ∧ D(y) ∧ P(x, y)), & \\
+               & ∀ x\, (G(x) ∧ E(x) → ∀ y\, (D(y) → ¬ P(x, y))), & \\
+               & ∀ x\, (∃ y\, (P(x, y) ∧ G(y)) → ∀ z\, (G(z) ∧ ¬E(z) → ¬L(x, z))) \} & \\
+               & \models ∃ x\, (G(x) ∧ ∀ y\, (D(y) → ¬L(x, y)))
+            \end{array}$$
+   :::tab:Ejemplo 6
+     !!!ejemplo
+         Formaliza las siguiente sentencias:            
+            1.  Todo número racional es un número real
+            2.  Algunos números reales son racionales
+            3.  No todo número real es un número racional
+            4.  Entre dos números reales siempre hay un racional
+         **Solución**: $\Sigma = \{R(1), Q(1), M(2)\}$
+            * $R(x)$ : $x$ es un número real
+            * $Q(x)$ : $x$ es un número racional
+            * $M(x, y)$ : $x$ es estrictamente menor que $y$
+         Las formalizaciones de cada sentencia quedan:
+            1.  $∀ x\, (Q(x) → R(x))$
+            2.  $∃ x\, (R(x) ∧ Q(x))$
+            3.  $¬ ∀ x (R(x) → Q(x))$
+            4.  $∀ x\, ∀ y\, (R(x) ∧ R(y) ∧ M(x, y) → ∃ z\, (Q(z) ∧ M(x, z) ∧ M(z, y)))$
+
+:::tabs
+     :::tab:Ejemplo 7
+         !!!ejemplo
+            (Lewis Carroll) Todos los colibríes tienen vivos colores. Ningún pájaro de gran tamaño se alimenta de miel. Los pájaros que no se alimentan de miel tienen colores apagados. Ningún colibrí es grande.
+    
+            **Solución**:
+               * $C(x)$ : $x$ es un colibrí
+               * $V(x)$ : $x$ tiene vivos colores
+               * $G(x)$ : $x$ es de gran tamaño
+               * $M(x)$ : $x$ se alimenta de miel
+
+            $$\{∀ x\, (C(x) → V(x)),\ ¬∃ x\, (G(x) ∧ M(x)),\ ∀ x\, (¬M(x) → ¬V(x))\} \models ¬∃ x\, (C(x) ∧ G(x))$$
+     :::tab: Ejemplo 8
+         !!!ejemplo
+            (Lewis Carroll) Todos los animales que no cocean son tranquilos. Los asnos no tienen cuernos. Cualquier búfalo puede lanzarlo a uno contra una puerta. Ningún animal que cocea es fácil de engullir. Ningún animal sin cuernos puede lanzarlo a uno contra una puerta. Todos los animales son nerviosos excepto los búfalos. Los asnos no son fáciles de engullir.
+               
+            **Solución**:
+               * $C(x)$ : $x$ cocea
+               * $T(x)$ : $x$ es tranquilo
+               * $A(x)$ : $x$ es un asno
+               * $M(x)$ : $x$ tiene cuernos
+               * $B(x)$ : $x$ es un búfalo
+               * $L(x)$ : $x$ puede lanzarlo a uno contra una puerta
+               * $E(x)$ : $x$ es fácil de engullir
+
+               $$\begin{array}{lll}
+               \{ & ∀ x\, (¬C(x) → T(x)),\ ∀ x\, (A(x) → ¬M(x)),\ ∀ x\, (B(x) → L(x)), & \\ 
+                  & ¬∃ x\, (C(x) ∧ E(x)),\ ¬∃ x\, (¬M(x) ∧ L(x)),\ ∀ x\, (¬B(x) → ¬T(x)) & \} \models ∀ x\, (A(x) → ¬E(x))
+               \end{array}$$
+     :::tab:Ejemplo 9
+         !!!ejemplo
+            Laura quiere a Javier. Laura se dedica a la Informática. Ningún médico se dedica a la Informática. Sólo los médicos quieren a los enfermos. Javier no está enfermo.
+               
+            **Solución**: 
+               * $I(x)$ : $x$ se dedica a la Informática
+               * $Q(x, y)$ : $x$ quiere a $y$
+               * $M(x)$ : $x$ es médico
+               * $E(x)$ : $x$ está enfermo
+               * $a$ : Laura
+               * $b$ : Javier
+
+            $$\{Q(a, b),\ I(a),\ ¬∃ x\, (M(x) ∧ I(x)),\ ∀ x∀ y\, (E(x) ∧ Q(y, x) → M(y))\}\models ¬E(b)$$
+      :::tab:Ejemplo 10
+         !!!ejemplo
+            Formaliza:
+               1. Los 3 axiomas que definen una relación de equivalencia: $R$ es de equivalencia $⇔$ es reflexiva, simétrica y transitiva.
+               2. Los 3 axiomas que definen una relación de orden $R$ es de orden $⇔$ es reflexiva, antisimétrica y transitiva.
+            **Solución**:               
+               1.  Reflexiva: $∀ x\, R(x, x)$
+               2.  Simétrica: $∀ x∀ y\, (R(x, y) → R(y, x))$
+               3.  Transitiva: $∀ x∀ y∀ z\, (R(x, y) ∧ R(y, z) → R(x, z))$
+               4.  Antisimétrica: $∀ x∀ y\, (R(x, y) ∧ R(y, x) → x = y)$
+      :::tab:Ejemplo 11
+         !!!ejemplo
+            Formaliza las siguientes sentencias:
+               1.  Toda recta pasa al menos por dos puntos distintos.
+               2.  Por dos puntos distintos siempre pasa una recta.
+               3.  Por dos puntos distintos pasa una sola recta.
+               
+            **Solución**: Usaremos el predicado de igualdad y los predicados: 
+               * $P(x)$ : $x$ es un punto
+               * $L(x)$ : $x$ es una recta
+               * $R(x, y, z)$ : la recta $z$ pasa por los puntos $x$ e $y$
+            Por lo que la formalización de las sentencia queda:
+               1.  $∀ x\, (L(x) → ∃ y∃ z\, (P(y) ∧ P(z) ∧ ¬y = z ∧ R(y, z, x)))$
+               2.  $∀ x∀ y\, (P(x) ∧ P(y) ∧ ¬ x = y → ∃ z\, (L(z) ∧ R(x, y, z)))$
+               3.  $∀ x∀ y\, (P(x) ∧ P(y) ∧ ¬ x = y → ∃ z\, (L(z) ∧ R(x, y, z) ∧ ∀ u\, (L(u) ∧ R(x, y, u) → u = z)))$
+      :::tab:Ejemplo 12
+         !!!ejemplo
+            En el siglo XIX un demócrata podía ser tanto liberal como socialista. Los liberales aceptaban la revolución industrial y defendían la institución de la propiedad privada de los medios de producción, el establecimiento de una economía de mercado autorregulada y la conversión del trabajo en mercancía. Los socialistas aceptaban también la revolución industrial, pero rechazaban esos tres puntos de la ideología liberal. Los conservadores, por su parte, rechazaban la revolución industrial. De ello se desprende que ni los liberales ni los socialistas eran conservadores, que ningún liberal era socialista y que ningún conservador era demócrata.
+            
+            **Solución**: 
+               * $D(x)$ : $x$ es demócrata
+               * $C(x)$ : $x$ es conservador
+               * $L(x)$ : $x$ es liberal 
+               * $S(x)$ : $x$ es socialista
+               * $R(x)$ : $x$ acepta la revolución industrial
+               * $T(x)$ : $x$ defiende los tres puntos de la ideología liberal. Consideramos que los tres puntos de la ideología liberal se refieren a la institución de la propiedad privada de los medios de producción, el establecimiento de una economía de mercado autorregulada y la conversión del trabajo en mercancía.
+           
+            $$\begin{array}{lll}
+            \{ & ∀ x\, (D(x) → L(x) ∨ S(x)),\ ∀ x\, (L(x) → R(x) ∧ T(x)), & \\ 
+               & ∀ x\, (S(x) → R(x) ∧ ¬T(x)),\ ∀ x\, (C(x) → ¬R(x)) & \} \\ 
+               & \models ∀ x\, (L(x) ∨ S(x) → ¬C(x)) ∧ ∀ x\, (L(x) → ¬S(x)) ∧ ∀ x\, (C(x) → ¬D(x))
+            \end{array}$$
+
+!!!note: Ejercicios
+   Los ejercicios de este capítulo están en la [hoja de Ejercicios](../../Compl/Ejercicios/index.html), junto con los del resto del libro.
+
+   La práctica de programación de este capítulo es la **P6 · Lógica de primer orden: formalización y semántica**: una hoja de ejercicios (unos resueltos y otros propuestos) que se abre en el [Cuaderno de JuLIus](http://127.0.0.1:8000/notebook?practice=P6) (con JuLIus en marcha; ver el capítulo [JuLIus](../JuLIus/index.html)) o, en Julia, con el fichero `Julia/Practicas/SintaxisSemanticaLPO/P6_sintaxis_semantica_FOL.jl` del paquete de prácticas.

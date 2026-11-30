@@ -1,0 +1,69 @@
+# libro.toml — LA CONFIGURACIÓN DE ESTE LIBRO
+#
+# Todo lo que es propio de este libro y no del sistema que lo mantiene: lo leen el servidor del libro, el panel y las
+# herramientas. Va en git y en el paquete de prácticas, así que NUNCA lleva claves: el servidor de modelos de lenguaje
+# y su clave están en llm.toml, que es de cada persona (ver llm.toml.ejemplo).
+#
+# Se edita en el panel (página «Configuración»). Lo que tiene que estar escrito en ficheros estáticos (el título en
+# md/tema.js y en la portada, el autor, las licencias del pie) lo escribe desde aquí la tarea «Aplicar la configuración
+# del libro» (herramientas/configuracion/aplicar.jl).
+
+[libro]
+titulo = "Lógica Informática"
+# (se muestra bajo el título de la portada; puede llevar HTML sencillo)
+subtitulo = "Un recorrido por la Lógica Computacional, desde los fundamentos hasta la implementación efectiva de sus algoritmos en Julia."
+autor = "Fernando Sancho Caparrini"
+autor_url = "https://www.cs.us.es/~fsancho/"
+# (el año del © en el pie de las páginas)
+anio = "2026"
+afiliacion = "Dpt. Ciencias de la Computación e Inteligencia Artificial, Universidad de Sevilla"
+idioma = "es"
+# nombre en clave del proyecto: el del paquete de prácticas (carpeta y .zip)
+nombre_clave = "LogicaJulia"
+licencia_textos = "CC BY-NC-SA 4.0"
+licencia_codigo = "MIT"
+# (en el manifiesto libro.json)
+edicion = "2026"
+
+[web]
+# dónde se publica el libro (el paquete de prácticas abre esta web al arrancar el servidor)
+url = "https://fsancho.github.io/Logica-Informatica/"
+# webs a las que el servidor del libro permite ejecutar código (además de él mismo)
+origenes = ["https://fsancho.github.io"]
+# lo que NO se publica, además de lo que nunca se publica (herramientas, notas de trabajo, entorno…): comodines desde la raíz
+excluir = ["Soluciones/*"]
+# scripts propios del libro, que md/tema.js carga en todas las páginas (rutas desde la raíz): los widgets de JuLIus
+# (md/julius/, copia de JuLIus/embed) y su adaptador a markdeep 2
+scripts = ["md/julius/julius-embed.js", "md/libro/julius-libro.js"]
+publicar_en = "https://github.com/fsancho/Logica-Informatica"
+
+[codigo]
+lenguaje = "julia"
+librerias = "Julia/Librerias"
+practicas = "Julia/Practicas"
+proyectos = "Julia/Proyectos"
+
+[modelos]
+# el modelo de lenguaje de cada herramienta; vacío = el de tu llm.toml
+generar = ""
+juez = ""
+pegamento = ""
+asistente = ""
+
+[asistente]
+# cómo se presenta el libro en las instrucciones del asistente: «Eres el asistente del libro «<título>», <esto>.»
+descripcion = "un libro con librerías propias en Julia"
+lectores = "Interesados en aprender los fundamentos de la Lógica con conocimientos en programación"
+
+# SERVIDORES ACOMPAÑANTES (Julia/Servidor/src/acompanantes.jl): arrancar.jl (también desde el panel) lanza JuLIus en
+# segundo plano y lo cierra al parar, así el lector arranca una sola cosa; empaquetar.jl mete en el paquete la versión de
+# JuLIus para alumnos (sin soluciones ni generador de ejercicios), que prepara su propio distribucion/crear_zip.jl
+[[servidores]]
+nombre = "JuLIus"
+descripcion = "los widgets y la aplicación web de lógica"
+carpeta = "JuLIus"
+orden = ["julia", "--startup-file=no", "web/start.jl"]
+entorno = { JULIUS_NO_BROWSER = "1", JULIUS_ORIGINS = "{web}" }
+salud = "http://127.0.0.1:8000/api/health"
+espera = 900
+paquete = { orden = ["julia", "--startup-file=no", "distribucion/crear_zip.jl", "--destino", "{destino}"] }

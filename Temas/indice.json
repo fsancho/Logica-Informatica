@@ -1,0 +1,104 @@
+{
+ "descripcion": "El ÍNDICE del libro: partes y capítulos, en orden. La sección «Contenido» de la portada se genera desde aquí (herramientas/indice/indice.jl; en el panel, página «Índice»).",
+ "partes": [
+  {
+   "titulo": "Introducción",
+   "banda": true,
+   "capitulos": [
+    {
+     "carpeta": "Historia",
+     "titulo": "Historia de la Lógica",
+     "descripcion": "Del Trivium al Quadrivium: los orígenes de la lógica",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Lógica Proposicional",
+   "capitulos": [
+    {
+     "carpeta": "SintaxisSemanticaLP",
+     "titulo": "Sintaxis y Semántica",
+     "descripcion": "Fórmulas, valoraciones, modelos y consecuencia lógica",
+     "numerado": true
+    },
+    {
+     "carpeta": "TablerosSemanticosLP",
+     "titulo": "Tableros Semánticos",
+     "descripcion": "Decidir satisfactibilidad construyendo un árbol",
+     "numerado": true
+    },
+    {
+     "carpeta": "FormasNormalesLP",
+     "titulo": "Equivalencias y Formas Normales",
+     "descripcion": "Equivalencia lógica, FNC y FND",
+     "numerado": true
+    },
+    {
+     "carpeta": "FormasClausalesDPLLResolucion",
+     "titulo": "Formas Clausales, DPLL y Resolución",
+     "descripcion": "Cláusulas, el algoritmo DPLL y la regla de resolución",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Lógica de Primer Orden",
+   "capitulos": [
+    {
+     "carpeta": "SintaxisSemanticaLPO",
+     "titulo": "Sintaxis y Semántica",
+     "descripcion": "Términos, fórmulas, estructuras e interpretaciones",
+     "numerado": true
+    },
+    {
+     "carpeta": "TablerosSemanticosLPO",
+     "titulo": "Tableros Semánticos",
+     "descripcion": "Clasificación de fórmulas y tableros con cuantificadores",
+     "numerado": true
+    },
+    {
+     "carpeta": "PrenexSkolemLPO",
+     "titulo": "Formas Normales: Prenex y Skolem",
+     "descripcion": "Forma prenexa, skolemización y forma clausal",
+     "numerado": true
+    },
+    {
+     "carpeta": "ResolucionLPO",
+     "titulo": "Resolución",
+     "descripcion": "Unificación y resolución en primer orden",
+     "numerado": true
+    }
+   ]
+  },
+  {
+   "titulo": "Aplicaciones y herramientas",
+   "capitulos": [
+    {
+     "carpeta": "Aplicaciones",
+     "titulo": "Aplicaciones de la LP",
+     "descripcion": "La lógica en la informática",
+     "numerado": true
+    },
+    {
+     "carpeta": "AplicacionesLPO",
+     "titulo": "Aplicaciones de la LPO",
+     "descripcion": "Bases de conocimiento, grafos y taxonomías",
+     "numerado": true
+    },
+    {
+     "carpeta": "JuLIus",
+     "titulo": "JuLIus",
+     "descripcion": "La herramienta del libro: widgets, aplicación web y librerías",
+     "numerado": true
+    },
+    {
+     "carpeta": "Julia",
+     "titulo": "Lógica en Julia",
+     "descripcion": "Instalación de Julia y las librerías del libro",
+     "numerado": false
+    }
+   ]
+  }
+ ]
+}

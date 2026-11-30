@@ -1,0 +1,1666 @@
+<meta charset="utf-8" lang="es"><script>markdeepPlusOptions = {formales: ['ejercicio'], reiniciar: 2};</script><script src="../../md/tema.js" markdeep="2"></script><plaintext>
+<!-- ORIGINAL de los ejercicios del libro (desde el 26-11-2026; antes se generaba desde los capítulos, que ya no los
+     tienen). Un ejercicio nuevo se escribe AQUÍ, en el capítulo y la sección que le corresponden, con la etiqueta
+     «carpeta del capítulo»-«n»; la numeración la pone markdeep-plus (reinicia en cada capítulo). -->
+# Ejercicios
+
+Los ejercicios propuestos del libro, por capítulo y por sección. Cada sección enlaza con el lugar del capítulo donde se explica lo que hace falta para resolverlos.
+
+## Sintaxis y Semántica de la Lógica Proposicional
+
+Del capítulo [Sintaxis y Semántica de la Lógica Proposicional](../../Temas/SintaxisSemanticaLP/index.html).
+
+### Árboles de Formación
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#sintaxis_de_lp/%C3%A1rboles_de_formaci%C3%B3n)
+
+!!!ejercicio:#SintaxisSemanticaLP-1
+   Construyendo previamente el árbol de formación, determina todas las subfórmulas de:
+   $$((¬p ∨ q) ∧ (q → r))\qquad,\qquad (¬(¬(¬p ∨ p) ∨ p) ∨ q)$$
+   Comprueba los resultados obtenidos manualmente con los que devuelve la función `subformulas` de la librería en Julia.
+
+!!!ejercicio:#SintaxisSemanticaLP-2
+   Mira cómo está implementada la función `subformulas` en el fichero [`PropositionalLogic/src/syntax.jl`](../../Julia/Librerias/PropositionalLogic/src/syntax.jl) de la librería y explica cómo funciona.
+
+### Reducción de Paréntesis
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#sintaxis_de_lp/reducci%C3%B3n_de_par%C3%A9ntesis)
+
+!!!ejercicio:#SintaxisSemanticaLP-3
+    * Simplifica las siguientes fórmulas eliminando todos los paréntesis posibles: 
+        $$(((p → q) ∨ r) → (p ∧ ¬p)) \qquad,\qquad (¬(p ∧ q) → (q ∧ r))$$
+        $$((p → (q ∧ r)) → (¬¬p ∧ q)) \qquad,\qquad ¬((p ∧ p) ∧ (p ∧ p))$$
+        $$(((p ∨ q) ∨ (r ∨ s)) → ¬p) \qquad,\qquad (p → ((q ↔ s) → p))$$
+
+    * Añade los paréntesis que faltan a las siguientes fórmulas para que sean formalmente correctas:
+        $$p ↔ (q ↔ (r ∨ s)) \qquad,\qquad q ↔ (¬ p ∨ (r ∨ s))$$
+        $$(p ∨ q) ↔ (¬r ∨ s) \qquad,\qquad (q ∧ ¬q) ∨ (p ↔ r)$$
+
+### Principio de Inducción sobre fórmulas
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#sintaxis_de_lp/principio_de_inducci%C3%B3n_sobre_f%C3%B3rmulas)
+
+!!!ejercicio:#SintaxisSemanticaLP-4
+   Definir por recursión sobre fórmulas las siguientes funciones:
+   * $\operatorname{np}(F)$ que calcula el número de paréntesis de la fórmula $F$. Por ejemplo, $$\operatorname{np}\Big((p → (¬q ∨ p))\Big) = 4$$
+   * $\operatorname{Subf}(F)$ que calcula el conjunto de las subfórmulas de $F$. Por ejemplo, $$\operatorname{Subf}\Big((p → (¬q ∨ p))\Big) = \{p → (¬q ∨ p),\ p,\ ¬q ∨ p,\ ¬q,\ q \}$$
+
+!!!ejercicio:#SintaxisSemanticaLP-5
+   Demostrar por inducción que todas las fórmulas proposicionales tienen un número par de paréntesis.
+
+!!!ejercicio:#SintaxisSemanticaLP-6
+   Dada una fórmula proposicional $F$, sea $s(F)$ el número de estancias de variables proposicionales en $F$ y $b(F)$ el número de estancias de  conectivas binarias  en $F$. Prueba que: 
+   $$\forall\ F\in PROP\ \Big(s(F) = b(F) + 1\Big)$$
+
+!!!ejercicio:#SintaxisSemanticaLP-7
+   Prueba que existe una única función $L$ que a cada fórmula proposicional, $F$, le asocia un número natural, $L(F)$, como sigue:
+   * $L(p) = 1$, si $p \in VP$.
+   * $L(¬F) = L(F) + 1$.
+   * $L((F \star G)) = L(F) + L(G) + 3$, si $\star$ es cualquier conectiva binaria.
+
+   ¿Qué información proporciona $L(F)$ sobre la fórmula $F$?
+
+### Modelos, Satisfactibilidad y Validez
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#sem%C3%A1ntica_de_lp/modelos_satisfactibilidad_y_validez)
+
+!!!ejercicio:#SintaxisSemanticaLP-8
+    Para cada una de las siguientes fórmulas, determina todos sus modelos e indica si son satisfactibles, insatisfactibles o tautologías.
+    $$p → (q → r ∧ q) \qquad,\qquad q → (p ∧ ¬ p) → r$$
+    $$(p ↔ q) ∧ (p → ¬ q) ∧ p \qquad,\qquad (p ∧ r) ∨ (¬ p ∧ q) → ¬ q$$
+    Hazlo manualmente y comprueba posteriormente tus resultados con las funciones adecuadas de la librería de Julia.
+
+### Consecuencia Lógica
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#sem%C3%A1ntica_de_lp/consecuencia_l%C3%B3gica)
+
+!!!ejercicio:#SintaxisSemanticaLP-9
+   Determina cuáles de las siguientes fórmulas son consecuencia lógica de la fórmula $A ∧ B$ y cuáles de $A ∨ ¬B$:
+      $$A,\quad ¬B → A,\quad ¬A ∨ B,\quad B → ¬A$$
+   Razónalo manualmente y comprueba posteriormente tus resultados con las funciones adecuadas de la librería de Julia.
+
+!!!ejercicio:#SintaxisSemanticaLP-10
+   Decide cuáles de las siguientes afirmaciones son verdaderas: 
+   1. $\{p ∨ q \} \models p → r$
+   2. $\{ p → q,\ q → p∧ r\} \models p → (p → q) → r$
+   3. $\{ p ∧ ¬p\} \models r → r ∨ q$
+   4. $\{ p ∧ q ∧ r\} \models r → ¬p$
+   Razónalo manualmente y comprueba posteriormente tus resultados con las funciones adecuadas de la librería de Julia.
+
+!!!ejercicio:#SintaxisSemanticaLP-11
+   Decide razonadamente si los siguientes enunciados son verdaderos o falsos:
+   1. Si $F$ y $G$ son fórmulas consistentes, entonces $\{ F,\ G \}$ es consistente.
+   2. Si $F$ es una tautología y $G$ es consistente, entonces $\{ F,\ G \}$ es consistente.
+   3. Si $G$ es una contradicción, entonces $F → G → F$ es una tautología.
+   4. Si $F$ es satisfactible, todas sus subfórmulas también lo son.
+   5. $F$ es satisfactible si, y sólo si, todas sus consecuencias lógicas también lo son.
+   6. Si $\{ F,\ G,\ H \}$ es inconsistente, entonces $F \models ¬G ∨ ¬H$.
+   7. $\{ F,\ G \}$ es consistente si y sólo si $\{ ¬F,\ ¬G\}$ es inconsistente.
+   8. Si $U$ es un conjunto de fórmulas tal que $U \not \models F$, entonces $U \models ¬ F$.
+   9. Si $U$ es un conjunto de fórmulas tal que $U \models F$, entonces $U \not \models ¬ F$.
+   10. Si $F → G$ y $F$ son satisfactibles, entonces $G$ es satisfactible.
+
+
+!!!att
+   Observa que son resultados generales, por tanto: **si es cierto, debes ofrecer una demostración, y si no lo es, debes mostrar un contraejemplo**.
+!!!ejercicio:#SintaxisSemanticaLP-12
+   Para cada caso, encuentra fórmulas $F$ y $G$ tales que:
+   1. $¬F → G$ es una contradicción.
+   2. $F$ y $F → G$ son satisfactibles, pero $G$ es una contradicción.
+   3. $F \not \models G$ y $F \not \models ¬G$.
+   4. $F \models G$ y $F \models ¬G$.
+
+!!!ejercicio:#SintaxisSemanticaLP-13
+   Demostrar o refutar las siguientes afirmaciones:
+   1. Para todo conjunto de fórmulas $S$, $S \models S$.
+   2. Para todo conjunto  $S_1$ y toda fórmula $F$, si $S_1 \models F$ y $S_1 ⊆ S_2$, entonces $S_2 \models F$.
+   3. Para todo conjunto  $S_1$ y  fórmulas $F, G$, si $S \models F$ y $\{F\} \models G$, entonces $S \models G$.
+
+
+!!!att
+   Observa que son resultados generales, por tanto: **si es cierto, debes ofrecer una demostración, y si no lo es, debes mostrar un contraejemplo**.
+!!!ejercicio:#SintaxisSemanticaLP-14
+   Demostrar las siguientes propiedades:
+   1. Si $F ∉ SAT$ y $G ∉ SAT$, entonces $F ≡ G$.
+   2. Si $F ∈ TAUT$ y $G ∈ TAUT$, entonces $F ≡ G$.
+   3. Si $F ∈ TAUT$ y $G ∈ TAUT$, entonces $F*G ∈ TAUT$, donde $* ∈ \{ ∧, ∨, →, ↔\}$
+   4. Si $F ∉ SAT$, entonces $F → G ∈ TAUT$.
+
+### Representación en LP
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLP/index.html#representaci%C3%B3n_en_lp)
+
+!!!ejercicio:#SintaxisSemanticaLP-15
+   Expresa mediante fórmulas proposicionales las siguientes afimaciones. En cada caso, indica el significado que se asigna a las variables ($p$, $q$, etc.) utilizadas.
+
+   1. Si el sol brilla hoy, entonces no brillará mañana.
+   2. O Roberto tiene celos de Chari o no está de buen humor hoy.
+   3. Cuando la presión atmosférica baja, entonces llueve o nieva.
+   4. Si has leído los apuntes y has hecho los ejercicios, estás preparado para el examen. En caso contrario, tienes un problema.
+   5. Si Pablo se encontró con Chari ayer, entonces tomaron café juntos o pasearon por el parque.
+   6. Juan duerme muchas horas y muy profundamente.
+   7. Mi hermana tiene un gato blanco y negro.
+
+!!!ejercicio:#SintaxisSemanticaLP-16
+   Determina si los siguientes argumentos son lógicamente correctos:
+
+   1. Si Juan es comunista, entonces es ateo. Juan es ateo. Por tanto, Juan es comunista.
+   2. Cuando tanto la temperatura como la presión atmosférica permanecen contantes, no llueve. La temperatura permanece constante. En consecuencia, en caso de que llueva, la presión atmosférica no permanece constante.
+   3. Siempre que un número $x$ es divisible por $10$, acaba en $0$. El número $x$ no acaba en $0$. Luego, $x$ no es divisible por $10$.
+   4. Para que un número $x$ sea divisible por $5$, es necesario que el número acabe en $0$. El número $x$ no acaba en $0$. Luego, $x$ no es divisible por $5$.
+   5. El número $y$ es negativo si $x$ es positivo. Cuando $z$ es negativo, $y$ también lo es. Por tanto, $y$ es negativo siempre que o bien $x$ sea positivo o bien $z$ sea negativo.
+
+!!!ejercicio:#SintaxisSemanticaLP-17
+   Se sabe que:
+   1. Los animales con pelo o que dan leche son mamíferos.
+   2. Los mamíferos que tienen pezuñas o que rumian son ungulados.
+   3. Los ungulados de cuello largo son jirafas.
+   4. Los ungulados con rayas negras son cebras.
+
+   Se observa un animal que tiene pelos, pezuñas y rayas negras. Por consiguiente, se concluye que el animal es una cebra. 
+
+   ¿Es correcto el razonamiento? Justifícalo.
+
+!!!ejercicio:#SintaxisSemanticaLP-18
+   En una isla hay dos tribus, la de los veraces, que siempre dicen la verdad, y la de los mentirosos, que siempre mienten. Un visitante de la isla se encuentra con tres isleños $A$, $B$ y $C$ sin saber a qué tribu pertenecen y que tras, una breve conversación, le dan la siguiente información:
+   1. $A$ dice: *$B$ y $C$ son veraces si y solo si $C$ es veraz*.
+   2. $B$ dice: *Si $A$ y $C$ son veraces, entonces $B$ y $C$ son veraces y $A$ es mentiroso*.
+   3. $C$ dice: *$B$ es mentiroso si y solo si o $A$ o $B$ es veraz*.
+
+   Decide a qué tribu pertenece cada isleño.
+
+!!!ejercicio:#SintaxisSemanticaLP-19
+   En una isla habitan dos tribus de nativos: una que siempre dice la verdad, y otra que siempre miente. Llegamos a esta isla siguiendo una antigua leyenda que dice que en la isla hay un tesoro y le preguntamos a un nativo que encontramos si la leyenda es cierta, a lo que nos responde:
+
+   <center>*Hay un tesoro en la isla si y sólo si yo siempre digo la verdad*</center>
+
+   ¿Hay un tesoro en la isla? ¿Podemos determinar a qué tribu pertenece el nativo que nos respondió?
+
+!!!ejercicio:#SintaxisSemanticaLP-20
+   Tres políticos, Santiago, Alberto y Pedro, son investigados por un fitrado de información a la prensa acerca de un caso de corrupción. Al preguntarles si alguno de ellos era responsable, respondieron lo siguiente:
+   1. Santiago: *Alberto lo hizo, Pedro es inocente*.
+   2. Alberto: *Si Santiago lo filtró, entonces Pedro es inocente*.
+   3. Pedro: *Yo no lo hice, pero uno de los otros dos sí lo filtró*.
+   Responde a las siguientes preguntas:
+   * ¿Son consistentes las declaraciones anteriores?
+   * Si se comprueba que ninguno de ellos filtró la información, ¿quiénes han mentido?
+   * Si se asume que todos dicen la verdad, ¿quién  hizo la filtración?
+
+!!!ejercicio:#SintaxisSemanticaLP-21
+   Los estudiantes Ana, Benito y Carlos usan las líneas de TUSSAM $34$, $2$ y $3$ para ir a la universidad, pero con las siguientes condiciones:
+   1. Cuando Benito viaja en el $34$, ni Ana ni Carlos lo hacen.
+   2. Cuando Ana viaja en el $2$, Carlos no lo hace.
+   3. Si Ana y Carlos usan el mismo autobús, es el $3$.
+   4. Carlos nunca viaja en el $3$.
+   5. Solo uno de los estudiantes puede viajar en el $34$, y ese estudiante nunca viaja en el $2$.
+
+   Formaliza las restricciones del problema, y decide si son compatibles entre sí.
+
+## Tableros Semánticos en Lógica Proposicional
+
+Del capítulo [Tableros Semánticos en Lógica Proposicional](../../Temas/TablerosSemanticosLP/index.html).
+
+### Construcción de Tableros
+
+[→ En el capítulo](../../Temas/TablerosSemanticosLP/index.html#construcci%C3%B3n_de_tableros)
+
+!!!ejercicio:#TablerosSemanticosLP-1
+   Sea $F:\,p ∧ q \, ↔ \, ¬ p ∨ r$.
+
+   * Escribe un tablero completo para $F$ y otro para $¬ F$.
+   * Describe **todos los modelos** y **todos los contramodelos** de $F$.
+   * Usando los tableros previamente calculados, ¿cuáles serían los modelos de $¬ F → F$?
+
+   Puedes hacer el primer tablero en el tablero guiado de JuLIus, que comprueba cada paso (para el de $¬ F$, cambia la fórmula):
+
+   ~~~~ none julius
+   guided: tableau
+   formula: (p ∧ q) ↔ (¬p ∨ r)
+   level: 2
+   ~~~~
+
+!!!ejercicio:#TablerosSemanticosLP-2
+   Demuestra que $S=\{p→ q,\ ¬ s ∧ r → q,\ ¬ q,\ q ↔ r ∧ s\}$ es satisfactible utilizando tableros semánticos.
+
+   ~~~~ none julius
+   guided: tableau
+   premises: p → q; (¬s ∧ r) → q; ¬q; q ↔ (r ∧ s)
+   level: 1
+   ~~~~
+
+!!!ejercicio:#TablerosSemanticosLP-3
+   Usando tableros semánticos, decide si las siguientes fórmulas son tautologías:
+   $$(p → q) ↔ (q ↔ (q ∨ q)) \quad ,\quad p ↔ (p ∨ p)$$
+   $$(p ∧ q) ↔ p \quad ,\quad p → (p → ¬ p)$$
+
+!!!ejercicio:#TablerosSemanticosLP-4
+   Decide **razonadamente** si las siguientes afirmaciones son verdaderas o falsas:
+   * Si existe un tablero completo cerrado con raíz la fórmula proposicional $F$, entonces todo tablero completo para $F$ es cerrado.
+   * Si existe un tablero completo abierto con raíz la fórmula proposicional $F$, entonces todo tablero completo para $F$ es abierto.
+   * Si $F$ es una tautología, cualquier hoja de un tablero completo para $F$ es abierta.
+   * Si existe un tablero completo para $F$ con todas sus hojas son abiertas, $F$ es una tautología.
+   * Si existe un tablero completo para $F$ con una hoja cerrada, entonces $F$ no es tautología.
+
+### Ejemplos
+
+[→ En el capítulo](../../Temas/TablerosSemanticosLP/index.html#ejemplos)
+
+!!!ejercicio:#TablerosSemanticosLP-5
+   Responde a las siguientes preguntas usando tableros semánticos:
+   * ¿Es $(p ∨ q → r) ∧ (t → ¬ r) ∧ ¬(¬ t → q)$ satisfactible?
+   * ¿Es $(p ∨ q → r) → (¬ r → ¬ p)$ una tautología?
+   * ¿$\{ p → q , \, q → r\} \models p → r$?
+   * ¿$p ∧ q → r \, ≡ \, q → p ∨ r$?
+   * ¿Es $p → r ∨ q$ contingente?
+
+!!!ejercicio:#TablerosSemanticosLP-6
+   Sea $U= \{ p → (q ↔ r), \, r \}$. Decide, mediante tableros semánticos, cuáles de las siguientes fórmulas son consecuencia lógica de $U$:
+   $$r → (p ∧ q) \quad,\quad (r ∧ p) → q \quad,\quad  (s ∨ p) ∧ (s → q) → q$$
+
+   Con el tablero guiado de JuLIus (para la primera; cambia la conclusión para las otras):
+
+   ~~~~ none julius
+   guided: tableau
+   premises: p → (q ↔ r); r
+   conclusion: r → (p ∧ q)
+   level: 2
+   ~~~~
+
+!!!ejercicio:#TablerosSemanticosLP-7
+   Sean $A$, $B$, $C$ y $D$ fórmulas proposicionales. Usando los teoremas de correción y completitud para tableros semánticos, demuestra que:
+   *  Si cada uno de los conjuntos  $U_1=\{A,\, ¬ B\}$ y $U_2=\{B,\, ¬ C\}$ admite un tablero completo cerrado, entonces la fórmula $¬ (A → C)$ admite un tablero completo cerrado.
+   * Si cada uno de los conjuntos   $U_1=\{A,\, ¬ B,\, ¬ C\}$, $U_2=\{B, ¬ D\}$ y $U_3=\{C,\, ¬ D\}$ admite un tablero completo cerrado, entonces la fórmula $¬ (A → D)$ también.
+   * Si $A\models B$, entonces  los conjuntos  $U_1=\{A,\, ¬ B\}$ y $U_2=\{B,\, ¬ C\}$ admiten un tablero completo cerrado. ¿Es cierto el recíproco?
+
+!!!ejercicio:#TablerosSemanticosLP-8
+   Dadas las fórmulas $A: (s → p) ∨ (t → q)$ y $B: (s → q) ∨ (t → p)$, se pide:
+   * Probar que $A \models B$, mediante tableros semánticos.
+   * Describir, razonadamente, todos los modelos de $A$ y, a continuación, probar nuevamente que $A \models B$, utilizando la definición de consecuencia lógica. 
+
+!!!ejercicio:#TablerosSemanticosLP-9
+   Se pide:
+   * Probar $E → (F → G) \not\models (E → F) → G$ mediante tableros semánticos. 
+   * Describir todos los modelos de $E → (F → G)$ que no son modelos de $(E → F) → G$.
+   * La fórmula $(E → (F → G)) → (E → F) → G$, ¿es una tautología? Razona la respuesta. 
+
+## Equivalencias y Formas Normales
+
+Del capítulo [Equivalencias y Formas Normales](../../Temas/FormasNormalesLP/index.html).
+
+### Equivalencias
+
+[→ En el capítulo](../../Temas/FormasNormalesLP/index.html#equivalencias)
+
+!!!ejercicio:#FormasNormalesLP-1
+    Demuestra las siguientes equivalencias:
+    * $A → B ≡ ¬ B → ¬ A$ 
+    * $A → B ≡ ¬ (A ∧ ¬ B)$ 
+    * $A ∧ B ≡ ¬ (A → ¬ B)$
+    * $A ∧ (B → A) ≡ A$
+
+!!!ejercicio:#FormasNormalesLP-2
+   Para cada uno de los siguientes pares de fórmulas, decide si son equivalentes:
+   * $A → B → C \overset{?}{≡} A ∧ B → C$ 
+   * $A → (B ∧ ¬ C) \overset{?}{≡} A → B → C$ 
+   * $¬ (A ↔ B) \overset{?}{≡} A ↔ ¬ B$
+   * Si $A ≡ B$ entonces $A → B \overset{?}{≡} B → (B ∨ A)$.
+
+### Formas normales
+
+[→ En el capítulo](../../Temas/FormasNormalesLP/index.html#formas_normales_conjuntiva_y_disyuntiva/formas_normales)
+
+!!!ejercicio:#FormasNormalesLP-3
+   Para cada una de las siguientes fórmulas, determina si están en FNC, en FND, en ambas, o en ninguna de las dos.
+   $$\begin{array}{lccl} 
+   (p ∨ q ) ∧ (r ∨ ¬p) ∧ s & &  \quad \hspace{1.5cm}\ & p ∨ q ∨ s  \\
+   p ∧ (¬p ∨ q) ∧ (p ⟶ s) & & \quad \ & t ∨ q ∨ r ∧ s\\
+   \end{array}$$
+
+!!!ejercicio:#FormasNormalesLP-4
+   Una tabla de verdad para una fórmula proposicional $F$ es la siguiente:
+
+   $$\begin{array}{|c|c|c||c|}
+   \hline
+   p & q & r & F \\
+   \hline
+   1&1 &1 &  0\\
+   1& 1& 0&  0\\
+   1& 0& 1&  1\\
+   1& 0& 0&  1\\
+   0& 1& 1&  1\\
+   0& 1& 0&  0\\
+   0& 0& 1&  1\\
+   0& 0& 0&  1\\ \hline
+   \end{array}$$
+
+   Determina una FNC y una FND de la fórmula $F$.
+
+!!!ejercicio:#FormasNormalesLP-5
+   Para cada una de las siguientes fórmulas
+   $$
+   \begin{array}{ccl}
+      F1 & ≡ & ¬ (p ↔ q  → r) \\
+      F2 & ≡ & ¬ (p ∧ q ∧ r) ∨ (p ∧ q ∨ r)\\
+      F3 & ≡  & (p → r ∨ s) ∧ (r → s) ∧ ¬ (p → s)\\
+   \end{array}
+   $$
+
+   * Calcula una FNC, decide si es o no una tautología y determina todos sus contramodelos si no lo es.
+   * Calcula una FND, decide si es o no satisfactible y determina todos sus modelos.
+
+!!!ejercicio:#FormasNormalesLP-6
+   Empleando la forma normal que consideres más adecuada, decide cu\'ales de las siguientes afirmaciones son verdaderas:
+   * $\{ p ↔ q , \, q ∨ s \} \models s → p$
+   * $p → q \, ≡ ¬ q → ¬ p$
+
+!!!ejercicio:#FormasNormalesLP-7
+   Usando formas normales, decide si las siguientes fórmulas son o no tautologías y si son o no satisfactibles.
+   $$F1 ≡ p → (p ∨ p), \quad  F2 ≡ (p ↔ q) ∨ p, \quad
+   F3 ≡ p → p → q → p, \quad F4 ≡ p → r ∨ q → r → r$$
+
+!!!ejercicio:#FormasNormalesLP-8
+   Para cada una de las siguientes fórmulas proposicionales, obtén una fórmula equivalente en FND y determina todos los modelos de la fórmula:
+   * $(p ↔ q) ∧ r$
+   * $((p ∧ q) ∨ r) ∧ (\neg ((p ∨ r) ∧ (q ∨ r)))$
+   * $\neg (p ∧ q ∧ r) ∨ ((p ∧ q) ∨ r)$
+
+   ¿Cuáles de las fórmulas anteriores son satisfactibles? ¿Cuáles son tautologías?
+
+   Puedes hacer la transformación en el ejercicio guiado de JuLIus, que comprueba cada paso (cambia la fórmula para las otras dos):
+
+   ~~~~ none julius
+   guided: normalforms
+   formula: (p ↔ q) ∧ r
+   goal: dnf
+   level: 1
+   ~~~~
+
+!!!ejercicio:#FormasNormalesLP-9
+   Consideremos la fórmula
+
+   $$F = (((a → ¬ b) ↔ ¬ c) ∧ (c ∨ d)) ∧ (a ↔ d)$$
+
+   * Obtén una FNC para $F$.
+   * Indique FND de $F$.
+   * ¿Es $F$ una tautología?
+   * ¿Es $F$ una contradicción?
+
+   ~~~~ none julius
+   guided: normalforms
+   formula: (((a → ¬b) ↔ ¬c) ∧ (c ∨ d)) ∧ (a ↔ d)
+   goal: cnf
+   level: 2
+   ~~~~
+
+### Tableros Completos y Formas Normales
+
+[→ En el capítulo](../../Temas/FormasNormalesLP/index.html#tableros_completos_y_formas_normales)
+
+!!!ejercicio:#FormasNormalesLP-10
+   Repite algunos de los ejercicios anteriores, pero usando Tableros Semánticos para calcular las formas normales.
+
+## Métodos basados en Cláusulas: DPLL y Resolución
+
+Del capítulo [Métodos basados en Cláusulas: DPLL y Resolución](../../Temas/FormasClausalesDPLLResolucion/index.html).
+
+### Formas clausales equisatisfactibles
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#forma_clausal/formas_clausales_equisatisfactibles_la_transformaci%C3%B3n_de_tseitin)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-27
+   Aplica la transformación de Tseitin a $F = (p ∧ ¬q) ∨ (q ∧ r) ∨ ¬(p ∨ r)$ (lleva antes las negaciones a los átomos). Cuenta las cláusulas y compáralas con las de `to_CF(F)`. Comprueba con DPLL que las dos formas clausales son equisatisfactibles y que los modelos de la de Tseitin, restringidos a $p$, $q$ y $r$, son los modelos de $F$.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-28
+   1. Da dos fórmulas equisatisfactibles que no sean equivalentes, distintas de las del capítulo.
+   2. ¿Se puede usar la forma clausal de Tseitin de $F$ para decidir si $F$ es una **tautología**? (Piensa en qué hay que pasar a forma clausal para estudiar la validez de $F$ por refutación).
+   3. Escribe las cláusulas de Tseitin para $x ↔ (A → B)$ y para $x ↔ ¬A$.
+
+### Ejemplos
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#algoritmo_dpll/ejemplos)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-1
+   Consideremos el conjunto de fórmulas $$U=\{r ↔ p ∨ q,\, s → p,\,¬ s∧ ¬r → s ∨ t\}$$
+
+   * Obtén una forma clausal de $U$.
+   * Prueba, mediante DPLL, que  $U \not\models p$. ¿Qué modelo proporciona el algoritmo?
+   * Prueba, mediante DPLL, que $U\models ¬ p → (q ∨ t)$.
+   * Prueba, usando los apartados anteriores, que $U \not\models ¬q ∧ ¬t$.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-2
+   Consideremos las fórmulas $F_1 = A ∧ (B ∨ Q)$, y $F_2 = (A ∧ B) ∨ (A ∧ Q)$. Decide usando DPLL si $F_1 \models F_2$ y/o $F_2 \models F_1$.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-3
+   Para los siguientes conjuntos de formulas, obtén todos los modelos de $S$ por medio de DPLL:
+   * $S=\{p → q,\ ¬s ∧ r → q,\ ¬q,\ q ↔ r∧ s\}$
+   * $S=\{p ∨ q → m,\ m ∧ (s ∨ r) → u,\ u ∧ w → j,\ u ∧ r → v,\ p ∧ s ∧ r → v, \ ¬v\}$
+   * $S= \{ \{A, B\}, \{B, C\}, \{¬A, ¬ X, Y\},  \{¬A, X, Z\}, \{¬A, ¬Y, Z\}, \{¬A, X, ¬Z\}, \{¬A, ¬Y, ¬Z\}\}$
+   * $S=\{ P ∨ Q,\ P ∨ ¬Q,\ ¬P ∨ Q,\ ¬P ∨ ¬R\}$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-4
+   Decide, usando DPLL, si $(p ∧ q) ∨ r ≡ (p → ¬q) → r$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-5
+   Decide, usando el algoritmo DPLL, si  el siguiente conjunto de cláusula es satisfactible. Y, en caso de que lo sea, explicita un modelo que se encuentra al aplicar el algoritmo.
+   $$\begin{array}{lcccccccccc}
+   1.-  & p   & ∨ & ¬ q & ∨ & r   & ∨ & ¬ s & ∨ & ¬ t\\
+   2.-  & p   & ∨ &     &   & r   & ∨ & s   & ∨ & t  \\
+   3.-  & p   & ∨ &     &   & ¬ r & ∨ & s   &   &    \\
+   4.-  & p   & ∨ &     &   & r   & ∨ & ¬ s & ∨ & t  \\
+   5.-  & p   & ∨ &     &   & ¬ r & ∨ & ¬ s &   &    \\
+   6.-  & ¬ p & ∨ & ¬ q &   &     &   &     &   &    \\
+   7.-  &     &   & ¬ q & ∨ & r   & ∨ & s   & ∨ & ¬ t\\
+   8.-  &     &   &     &   &     &   & s   & ∨ & ¬ t\\
+   \end{array}
+   $$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-6
+   Pinocho, Quasimodo y Romeo están cantando en un coro. Deciden que:
+   * Si Pinocho no canta, entonces Quasimodo lo hará.
+   * Si Quasimodo canta, entonces también lo harán Pinocho y Romeo.
+   * Si Romeo canta, entonces al menos uno de Quasimodo o Pinocho no cantará.
+   Se pide:
+   * Formaliza las condiciones anteriores
+   * Usando DPLL, determina si Pinocho cantará
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-7
+   El detective Clouseau  afronta una investigación de asesinato. Ha conseguido reunir la siguiente información:
+   * Si John no se encontró con Peter la otra noche, entonces Peter es el asesino o John es un mentiroso.
+   * Si Peter no es el asesino, entonces John no se encontró con Peter la otra noche y el crimen ocurrió después de medianoche.
+   * Si el crimen ocurrió después de medianoche, entonces Peter es el asesino o John es un mentiroso.
+   Clouseau concluye que Peter es el asesino. ¿Es correcta su deducción? Usa DPLL para responder.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-8
+   Tenemos $N$ ciudades, cada una con una emisora de radio local. Hay que asignar una frecuencia de radio de entre las $Q$ disponibles a cada emisora pero, para evitar interferencias, las ciudades situadas a menos de $20$ km no pueden utilizar la misma frecuencia. Tenemos una función $d(i, j)$ que indica la distancia entre la ciudad $i$ y la $j$.  
+
+   Expresa en FNC la  posibilidad de asignar las frecuencias. ¿Cómo podrías dar un método correcto para asignar frecuencias válidas a las ciudades?
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-9
+   Los cuatro Beatles,  Ringo, Paul, John y George están decidiendo quién tocará qué instrumento, y cada uno expresa sus preferencias:
+   * Paul dijo: «Si Ringo no toca la guitarra, entonces yo tocaré el bajo y John la guitarra».
+   * Georges dijo: «Tocaré la guitarra si, y sólo si, John también la toca».
+   * John dijo: «Si Paul toca el bajo, entonces Georges tocará la guitarra».
+   * Ringo dijo: «Tocaré la batería y, por tanto, no la guitarra».
+   Usando el algoritmo DPLL  encuentra una distribución de instrumentos que respete las preferencias de todos los músicos ¿Existe más de una solución?
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-10
+   El principio del palomar $P_{n,m}$ dice: 
+
+   <center>*Podemos distribuir $n$ palomas en $m$ palomares, de modo que haya a lo sumo una paloma en cada uno*. </center>
+
+   Aplica DPLL para decidir la consistencia de $P_{2,2}$.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-11
+   Alice, Bob y Carol se van a sentar en 3 sillas, con algunas restricciones: 
+   * Alice no puede sentarse cerca de Carol.
+   * Bob no puede sentarse cerca de Alice.
+   Usando DPLL, responde a las siguientes cuestiones:
+   1. ¿Hay alguna disposición posible?
+   2. ¿Cuántas disposiciones posibles hay en total?
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-12
+   Consideremos el grafo no dirigido $G = (V,E)$, donde $V = \{ 1,2,3,4\}$ es el conjunto de nodos, y $E=\{ \{1,2\}, \{2,3\}, \{3,4\}, \{4,1\}\}$ es el conjunto de aristas.
+
+   Disponemos de tres colores, $C = \{1,2,3\}$, con los que queremos comprobar si hay una coloración válida de $G$ (cada nodo tiene asignado un color, y nodos adyacentes tienen colores distintos):
+   * Expresa el problema de coloración de $G$ usando las variables proposicionales $c_{ij}$, que expresan que el nodo $i$ tiene asignado el color $j$.
+   * Usa DPLL para decidir si es resoluble, ofreciendo si es así una coloración válida.
+   * Da una expresión general del problema para cualquier grafo y cualquier conjunto de colores.
+
+### La complejidad de SAT
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#algoritmo_dpll/la_complejidad_de_sat)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-26
+   1. Explica por qué comprobar que una valoración es modelo de un conjunto de cláusulas lleva un tiempo proporcional al tamaño del conjunto, y por qué eso pone SAT en la clase NP.
+   2. Un conjunto de cláusulas de Horn se puede decidir solo con propagación de cláusulas unitarias. Aplícalo a $\{p,\ ¬p ∨ q,\ ¬q ∨ ¬r ∨ s,\ r,\ ¬s ∨ ¬p\}$ y justifica por qué, si la propagación termina sin conflicto, dar el valor $0$ a las variables restantes da un modelo.
+   3. Repite el experimento de la transición de fase del capítulo con $n = 15$ y con $n = 35$. ¿Cómo cambian la anchura de la transición y el pico de decisiones?
+
+### Más allá de DPLL: CDCL
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#algoritmo_dpll/m%C3%A1s_all%C3%A1_de_dpll_cdcl)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-24
+    Para el conjunto $S=\{p ∨ q,\ p ∨ ¬q ∨ r,\ p ∨ ¬r,\ ¬p ∨ s,\ ¬p ∨ ¬s ∨ t,\ ¬s ∨ ¬t\}$:
+    1. Aplica CDCL a mano, decidiendo primero $p = 0$: anota en cada paso el nivel y la razón de cada asignación y, en el primer conflicto, obtén la cláusula aprendida sustituyendo literales por los de su razón hasta que quede uno solo del último nivel. ¿A qué nivel se salta?
+    2. Termina la ejecución y comprueba tu resultado con `CDCL(S; verbose = true)` o con la herramienta CDCL de JuLIus.
+    3. ¿Cuántas decisiones necesita DPLL con el mismo conjunto? Explica la diferencia.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-25
+    La cláusula aprendida en un conflicto es consecuencia lógica de las cláusulas del conjunto.
+    1. Justifícalo para el ejemplo del capítulo ($S_1$, cláusula aprendida $q$), comprobando con la definición de consecuencia lógica que $S_1 \models q$.
+    2. Explica por qué, en general, añadir la cláusula aprendida no cambia los modelos del conjunto.
+    3. Usando el principio del palomar (con $n = 3, \ldots, 7$), compara el número de decisiones de DPLL con el número de conflictos de CDCL. ¿Crecen de forma distinta? Relaciónalo con la nota del capítulo sobre los problemas difíciles para estos algoritmos.
+
+### Resolución
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#resoluci%C3%B3n)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-13
+   Decide en cuáles de los siguientes ejemplos se ha aplicado correctamente la regla de resolución proposicional y en cuáles no y si es posible, escribe las resolventes correctas:
+   $$
+   \begin{array}{ccc}
+   \displaystyle{\frac{\{ p,q,r\},\ \{p,q,s\}}{\{ p,q,r,s\}}}&\qquad & \displaystyle{\frac{\{p, ¬q\},\ \{ ¬q\}}{\{ p\}}} \\
+   &\\
+   \displaystyle{\frac{\{ p,¬q,¬r\},\ \{ ¬p,q,r\}}{\Box}} & & \displaystyle{\frac{\{ r,¬r\},\ \{ r,¬r\}}{\{ r, ¬r\}}}
+   \end{array}
+   $$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-14
+   Demostrar o refutar los siguientes asertos:
+   * Existen cláusulas $C_1$,$C_2$ y $D$ tales que $D$ es una resolvente de $C_1$ y $C_2$, $D ⊆ C_1$ y $D≠C_1$.
+   * Existen cláusulas $C_1, C_2$ y $D$ tales que $D$ es una resolvente de $C_1$ y $C_2$ y $D = C_1$.
+   * Existen cláusulas $C_1, C_2$ y $D$ tales que $D$ es una resolvente de $C_1$ y $C_2$, $C_1 ⊆  D$ y $C_2$ no es una tautología.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-15
+   Determina la consistencia de los siguientes conjuntos de cláusulas por refutación:
+   $$\begin{array}{lcl}
+   {(1)}\ \{p ∨ ¬q, \ p ∨ q, \ ¬p ∨ ¬q, \ ¬p ∨ q\} & &
+   {(2)}\ \{ ¬r, \ q, \ p ∨ ¬q, \ ¬p ∨ r \} \\
+   {(3)}\ \{ p ∨ q ∨ r, \ ¬p ∨ q, \ ¬q ∨ r, \ ¬r, \ p ∨ r \} & &
+   {(4)}\ \{p, \ ¬p ∨ q, \ r \} \\
+   \end{array}$$
+
+   Puedes hacer las refutaciones en la resolución guiada de JuLIus, que comprueba cada paso (aquí, el conjunto (1); cámbialo para los demás):
+
+   ~~~~ none julius
+   guided: resolution
+   premises: p ∨ ¬q; p ∨ q; ¬p ∨ ¬q; ¬p ∨ q
+   level: 1
+   ~~~~
+
+### Resolución por Saturación
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#resoluci%C3%B3n/resoluci%C3%B3n_por_saturaci%C3%B3n)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-16
+   Usando resolución por saturación (y pasando previamente las fórmulas a forma clausal), demuestra que:
+   * $(p ↔ q → r) ∧ (p ↔ q) ∧ (p → ¬r)$ es una contradicción.
+   * $\{p → q, \, q → p ∧ r \} \models p → (p → q) → r$.
+
+### Resolución Regular
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#resoluci%C3%B3n/resoluci%C3%B3n_regular)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-17
+   Usando resolución regular, determina la consistencia de:
+   $$\begin{array}{lcl}
+   {(1)}\ \{p ∨ ¬q, \ p ∨ q, \ ¬p ∨ ¬q, \ ¬p ∨ q\} & &
+   {(2)}\ \{ ¬r, \ q, \ p ∨ ¬q, \ ¬p ∨ r \} \\
+   {(3)}\ \{ p ∨ q ∨ r, \ ¬p ∨ q, ¬q ∨ r, \ ¬r, \ p ∨ r \} & &
+   {(4)}\ \{p, \ ¬p ∨ q, \ r \} \\
+   \end{array}$$
+
+### Estrategias de resolución
+
+[→ En el capítulo](../../Temas/FormasClausalesDPLLResolucion/index.html#resoluci%C3%B3n/estrategias_de_resoluci%C3%B3n)
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-18
+   Demuestra, utilizando resolución por entradas, la inconsistencia del conjunto de cláusulas 
+   $$\{ ¬p ∨ ¬q ∨ r, \ ¬s ∨ t, \ ¬t ∨ p, \ s, \ ¬s ∨ u, \ ¬u ∨ q, \ ¬r \}$$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-19
+   Determina la inconsistencia del conjunto 
+   $$\{ p ∨ q, \ q ∨ r, \ r ∨ w, \ ¬r ∨ ¬p, \ ¬w ∨ ¬q, \ ¬q ∨ ¬r \}$$ 
+   mediante (1) resolución lineal, (2) resolución positiva, y (3) resolución negativa.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-20
+   Determina la inconsistencia del conjunto 
+   $$\{ ¬A ∨ ¬B ∨ C, \ ¬A ∨ ¬G ∨ H, \ ¬A ∨ ¬H ∨ F, \ ¬G ∨ B, \ G, \ A, \ ¬F \}$$ 
+   mediante: (1) resolución lineal, (2) resolución positiva, (3) resolución negativa, (4)  resolución por entradas, y (5) resolución unidad.
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-21
+   Decide usando resolución la verdad o falsedad de las siguientes afirmaciones:
+   * $\{p → (q → r), \ r → q\} \models r ↔ q$
+   * $\{p → q, \ q → (p ∧ q), \ p → r\} \models q → r$
+
+   ~~~~ none julius
+   guided: resolution
+   premises: p → (q → r); r → q
+   conclusion: r ↔ q
+   level: 2
+   ~~~~
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-22
+   Sea $F$ la fórmula proposicional 
+   $$(p ∨ q ↔ ¬ r)∧ (¬p → s)∧ (¬t → q) ∧ (s ∧ t → u)$$
+
+   * Prueba que $F$ es satisfactible. 
+   * Prueba por resolución proposicional que $$\{p ∨ q ↔ ¬ r,\,¬p → s,\,¬t → q,\, s ∧ t → u\} \models r → u$$
+
+!!!ejercicio:#FormasClausalesDPLLResolucion-23
+   Ash, Misty y Brock han organizado una batalla entre sus *Pokemon*. Se conocen los siguientes datos al respecto:
+
+   * Uno, y sólo uno, de los siguientes *Pokemon* fue el vencedor: Pikachu, Bulbasaur, Togepi, Starmie, Vulpix y Onix.
+   * Ash ganó la batalla si el Pokemon vencedor fue Pikachu o Bulbasaur.
+   * Si o bien Togepi o bien Starmie fue el vencedor, Misty ganó la batalla.
+   * Brock ganó la batalla si el vencedor fue Onix o Vulpix.
+   * Si Onix fue derrotado, Starmie también.
+   * Bulbasaur fue derrotado.
+   * Si Pikachu fue derrotado, entonces Ash no ganó la batalla.
+   * Brock no ganó la batalla si Bulbasaur fue derrotado.
+   * Si Vulpix fue derrotado, Togepi y Onix también corrieron la misma suerte.
+   Se pide:
+   1. Formaliza los datos anteriores en el lenguaje de la lógica proposicional.
+   2. Para cada fórmula obtenida, escribe un conjunto de cláusulas equivalente.
+   3. Usando resolución proposicional, demuestra que Ash fue el ganador.
+
+## Sintaxis y Semántica de la Lógica de Primer Orden
+
+Del capítulo [Sintaxis y Semántica de la Lógica de Primer Orden](../../Temas/SintaxisSemanticaLPO/index.html).
+
+### Sintaxis de LPO
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLPO/index.html#sintaxis_de_lpo)
+
+!!!ejercicio:#SintaxisSemanticaLPO-1
+   Consideremos el lenguaje de primer orden 
+   $$LRP'=\{HJ, HR, SB, T, PD, MD, {\bf a}, {\bf b}\}$$
+   Escribe fórmulas en este lenguaje que expresen las siguientes afirmaciones:
+   1. Todo el que tiene un padre tiene una madre.
+   2. Todo hermano de un tío de Pedro  es tío de Pedro o es su padre.
+   3. Todo el mundo tiene abuela.
+   4. Pedro y Ana son primos.
+   5. Todo hijo de un hermano de Pedro es su sobrino.
+   6. Si dos personas tienen una abuela en común entonces son primos o bien son hermanos.
+   7. No todo el mundo tiene hijos.
+
+   Supóngase que $HJ(x,y)$ expresa *$x$ es hijo/a de $y$*; $HR(x,y)$: *$x$ es hermano/a de $y$*; $SB(x,y)$: *$x$ es sobrino/a de $y$*; $T(x,y)$: *$x$ es tío/a de $y$*; $PD(x,y)$: *$x$ es padre de $y$*; $MD(x,y)$: *$x$ es madre de $y$*; y que las constantes ${\bf a}$ y ${\bf b}$ denotan, respectivamente, a Ana y a Pedro.
+
+!!!ejercicio:#SintaxisSemanticaLPO-2
+   ¿Cuál de las siguientes fórmulas expresa *Cervantes escribió una novela más larga que cualquiera escrita por Baroja*?, donde, ${\bf c}$ y ${\bf b}$ denotan a Cervantes y a Baroja, respectivamente; $E(x,y)$ expresa *$x$ escribió $y$*;  $N(x)$ expresa *$x$ es una novela*; $L(x,y)$ expresa *$x$ es más larga que $y$*:
+   1. $∀ x (E({\bf c},x) → L(x, {\bf b}))$
+   2. $∀ x ∃ y\,(L(x,y) → E({\bf c},y) ∧ E({\bf b},y))$
+   3. $∀ x∀ y\, (E({\bf c},x) ∧ E({\bf b},y) → L(x,y))$
+   4. $∃ x\, (N(x) ∧ E({\bf c},x) ∧ ∀ y\, (N(y) ∧ E({\bf b},y) → L(x,y)))$
+   5. $∃ x∀ y\, (E({\bf c},x) → E({\bf b},y) ∧ L(x,y))$
+
+!!!ejercicio:#SintaxisSemanticaLPO-3
+   Formaliza los siguientes argumentos en Lógica de Primer Orden (si es necesario, con igualdad):
+   1. Existe una persona en la Feria tal que si dicha persona paga, entonces todas las personas pagan.
+   2. Sócrates es un hombre. Los hombres son mortales. Luego, Sócrates es mortal.
+   3. Hay estudiantes inteligentes y hay estudiantes trabajadores. Por tanto, hay estudiantes inteligentes y trabajadores.
+   4. Todos los participantes son vencedores. Hay como máximo un vencedor. Hay como máximo un participante. Por lo tanto, hay exactamente un participante.
+   5. Juan teme a María. Pedro es temido por Juan. Luego, alguien teme a María y a Pedro.
+   6. Los hermanos tienen el mismo padre. Juan es hermano de Luis. Jorge es padre de Luis. Por tanto, Jorge es padre de Juan.
+   7. Los aficionados al fútbol aplauden a cualquier futbolista extranjero. Juanito no aplaude a futbolistas extranjeros. Por tanto, si hay algún futbolista extranjero nacionalizado español, Juanito no es aficionado al fútbol.
+   8. Toda persona pobre tiene un padre rico. Por tanto, existe una persona rica con abuelo rico.
+   9. Todo lo existente tiene una causa. Luego hay una causa de todo lo existente.
+   10. Todos los robots obedecen a los amigos del programador jefe.  Alvaro es amigo del programador jefe, pero Benito no le obedece.  Por tanto, Benito no es un robot.
+   11. Supongamos conocidos los siguientes hechos acerca del número de aprobados de dos asignaturas A y B:
+      * Si todos los alumnos aprueban la asignatura A, entonces todos aprueban B.
+      * Si algún delegado de la clase aprueba A y B, entonces todos los alumnos aprueban A.
+      * Si nadie aprueba B, entonces ningún delegado aprueba A.
+      * Si Manuel no aprueba B, entonces nadie aprueba B.
+   12. Por tanto, si Manuel es un delegado y aprueba la asignatura A, entonces todos los alumnos aprueban las asignaturas A y B.
+   13. Carlos afeita a todos los habitantes de Sevilla que no se afeitan a sí mismo y sólo a ellos. Carlos es un habitante de Sevilla. Por consiguiente, Carlos no afeita a nadie.
+
+### Cuantificadores y variables
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLPO/index.html#sintaxis_de_lpo/cuantificadores_y_variables)
+
+!!!ejercicio:#SintaxisSemanticaLPO-4
+   Determina las variables libres y ligadas de las siguientes fórmulas:
+   1. $∀ x ∃ y [p(x,y) → p(x,z) ∨ ∃ z (p(y,z) ∧ p(x,y))]$
+   2. $∃ x ∃ z [p(x,y) → p(x,z) ∧ ∃ x (p(y,z) ∧ p(x,y))]$
+   3. $∀ x ∃ z [p(x,y) → p(x,z) → ∃ y (p(y,z) ∧ p(x,y))]$
+
+!!!ejercicio:#SintaxisSemanticaLPO-5
+   Calcula el conjunto de variables libres y el conjunto de variables ligadas de:
+   1. $∀ x (P(x) → R(x,y)) → (∃ y P(y) → R(x,z))$
+   2. $∀ x (P(x) → ∃ y R(x, y))$
+   3. $∀ z (P(x) → R(x, y))$
+
+!!!ejercicio:#SintaxisSemanticaLPO-6
+   Determinar si las siguientes fórmulas son abiertas o cerradas:
+   1. $∀ x (P(x) → ∃ y R(x, y))$
+   2. $∃ x R(x,y) ∨ ∀ y P(y)$
+
+### Sustituciones
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLPO/index.html#sintaxis_de_lpo/sustituciones)
+
+!!!ejercicio:#SintaxisSemanticaLPO-7
+   Determina, en cada caso, si la variable que se indica es sustituible por el término propuesto en la siguiente fórmula del lenguaje de la Aritmética $LA=\{{\bf 0},\, {\bf 1},\,+,\,
+   \cdot,\, <\}$:
+   $$∀ w\, (x=(y+ z)\cdot w)\land (\le x\,(x=z+{\bf 0})\lor \le y\, (w+x=y\cdot z))$$
+   $$\begin{array}{llcllcllcll}
+   1. & w \mbox{ por } x+z & & 3. & w \mbox{ por } z+{\bf 1} & & 5. & x \mbox{ por }
+   x+y & & 7. & y \mbox{ por } x+y\\
+   2. & y \mbox{ por } z+(w+{\bf 1}) & & 4. & y \mbox{ por } z+{\bf 1} & & 6. & w
+   \mbox{ por } z+w & & 8. & x \mbox{ por }z+(w+{\bf 1}) \\ 
+   \end{array}$$
+
+### La evaluación como un juego
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLPO/index.html#sem%C3%A1ntica_de_lpo/la_evaluaci%C3%B3n_como_un_juego)
+
+!!!ejercicio:#SintaxisSemanticaLPO-15
+   En la estructura con universo $\{1, 2, 3\}$ y $R = \{(1, 1), (1, 2), (2, 3)\}$, describe una estrategia ganadora para el jugador que corresponda en el juego de evaluación de cada sentencia (y di cuál de los dos gana):
+   1. $∀x ∃y\, R(x, y)$
+   2. $∃x ∀y\, (R(x, y) ∨ R(y, x))$
+   3. $∀x\, (R(x, x) → ∃y\, (R(x, y) ∧ ¬R(y, y)))$
+   4. $¬∃x ∀y\, R(y, x)$
+
+   Comprueba tus respuestas jugando con el explorador de la semántica de JuLIus.
+
+!!!ejercicio:#SintaxisSemanticaLPO-16
+   1. En el juego de evaluación de $∀x ∃y\, F(x, y)$, una estrategia ganadora del verificador es una función que a cada $x$ le asigna un $y$. ¿Qué es una estrategia ganadora del falsador en $∃y ∀x\, F(x, y)$?
+   2. Construye una estructura en la que $∀x ∃y\, R(x, y)$ sea verdadera y la única estrategia ganadora del verificador sea una función constante. ¿Qué puedes decir entonces de $∃y ∀x\, R(x, y)$?
+
+### Modelos, Satisfactibilidad y Validez
+
+[→ En el capítulo](../../Temas/SintaxisSemanticaLPO/index.html#sem%C3%A1ntica_de_lpo/modelos_satisfactibilidad_y_validez)
+
+!!!ejercicio:#SintaxisSemanticaLPO-8
+   Sea $L$ un lenguaje de primer orden con dos símbolos de predicado, $P$ (de aridad 1) y $Q$ (de aridad 2) y un símbolo de función, $f$, de aridad 1. Sea $M$ la $L$--estructura con universo $|M|=\{a,b,c,d\}$ e interpretaciones:
+   $$P^M=\{a,b\},\ Q^M=\{(a,b),\, (b,b),\, (c,b)\},\ 
+   f^M(a)= b,\, f^M(b)=b,\, f^M(c)=a\mbox{ y }f^M(d)=c$$
+   Decide cuáles de las siguientes fórmulas de $L$ se satisfacen en $M$:
+   $$U=\{∀ x\, (P(x) → ∃ y\, Q(y,x)),\ 
+      ∀ x\, Q(f(x),x),\ 
+      ∀ x\, (Q(f(x),x) → Q(x,x)),$$ 
+   $$	∀ x\, ∀ y\,(Q(x,y) → P(x)),\
+      ∀ x∃ y\, (Q(x,y)\lor Q(y,x))\}$$
+
+   En el explorador de semántica de JuLIus puedes ver la estructura dibujada, evaluar cada fórmula paso a paso y jugar el juego de evaluación:
+
+   ~~~~ none julius
+   guided: semantics
+   structure: universe = {a, b, c, d}; P = {a, b}; Q = {(a, b), (b, b), (c, b)}; f(a) = b; f(b) = b; f(c) = a; f(d) = c
+   formula: ∀x (P(x) → ∃y Q(y, x)); ∀x Q(f(x), x); ∀x (Q(f(x), x) → Q(x, x)); ∀x ∀y (Q(x, y) → P(x)); ∀x ∃y (Q(x, y) ∨ Q(y, x))
+   ~~~~
+
+!!!ejercicio:#SintaxisSemanticaLPO-9
+   Demostrar o refutar los siguientes asertos:
+   1. $F$ es válida si y solo si $\lnot F$ es insatisfactible.
+   2. Si $F$ es válida, entonces $F$ es satisfactible.
+   3. Si $F$ es satisfactible, entonces $¬F$ es insatisfactible.
+   4. Sea $F$ una fórmula de $L$ y $x_1,\dots,x_n$ las variables libres de $F$. Entonces, $F$ es válida si y solo si $∀ x_1 …  ∀ x_n F$ es válida.
+   5. Sea $F$ una fórmula de $L$ y $x_1,…,x_n$ las variables libres de $F$. Entonces, $F$ es satisfactible si y solo si $∃ x_1 … ∃ x_n F$ es satisfactible.
+
+!!!ejercicio:#SintaxisSemanticaLPO-10
+   Consideremos el lenguaje  $L=\{A,\, F, \,P,\,c\}$, siendo $A$ y $F$ predicados de aridad 1, $P$ un predicado binario y $c$ una constante. Sea $U$ el siguiente conjunto de fórmulas:
+   $$U=\{A(c) → ∃ y\,(A(y) ∧ P(y,c))),\, ∀ x\,(F(x) → ¬∃ y\,(A(y) ∧ P(x,y))),\, F(c) \}$$
+   Sea $\mathcal{M}$ la $L$--estructura con universo $M=\{0,1,2,3\}$ e interpretaciones:  
+   $$c^\mathcal{M}=0, \quad A^\mathcal{M}=\{0,1,2\},\quad F^\mathcal{M}=\{0,1,3\}, \quad y \quad P^\mathcal{M}=\{(0,3),\,(1,0),\,(1,2),\, (2,3)\}.$$
+
+   1. Decide razonadamente qué fórmulas de $U$ son válidas en 	$\mathcal{M}$ y cuáles no lo son.
+   2. Modifica razonadamente la interpretación $F^\mathcal{M}$ para que $\mathcal{M}\models U$.
+
+   En el explorador de semántica puedes editar la estructura (también con el ratón, sobre el dibujo) para el segundo apartado:
+
+   ~~~~ none julius
+   guided: semantics
+   structure: universe = {0, 1, 2, 3}; c = 0; A = {0, 1, 2}; F = {0, 1, 3}; P = {(0, 3), (1, 0), (1, 2), (2, 3)}
+   formula: A(c) → ∃y (A(y) ∧ P(y, c)); ∀x (F(x) → ¬∃y (A(y) ∧ P(x, y))); F(c)
+   ~~~~
+
+!!!ejercicio:#SintaxisSemanticaLPO-11
+   ¿Cuáles de los siguientes conjuntos de fórmulas son consistentes? (en cada caso, suponemos que $P$, $Q$ y $R$ son predicados de la aridad correcta):
+   1. $\{ ∃ x\, Q(x),\, ∀ x\, (Q(x) → R(x)),\, ∀ x ¬R(x)\}$
+   2. $\{ ∃ y ∀ x\,P(x,y),\, ∀ x ¬P(x,x)\}$
+   3. $\{∀ x ∀ y\,(P(x,y) → P(y,x)),\, ∀ x ¬P(x,x),\, ∃ x ∃ y\,P(x,y)\}$
+   4. $\{∀ x ∃ y\, P(x,y),\, ∀ x ¬P(x,x)\}$
+   5. $\{∃ x\,Q(x),\, ∀ x ¬Q(x)\}$
+
+!!!ejercicio:#SintaxisSemanticaLPO-12
+   Decide si son correctas o no las siguientes afirmaciones:
+   1. $\{ ∀ x\, (P(x) ∨ Q(x))\}\models ∀ x\,P(x) ∨ ∀ x\, Q(x)$
+   2. $\{ ∀ x\, (P(x) → Q(x))\}\models ∀ x\,P(x) → ∀ x\, Q(x)$
+   3. $\{ ∀ x\,P(x) → ∀ x\, Q(x)\}\models ∀ x\, (P(x) → Q(x))$
+   4. $\{¬∀ x\, (P(x) ∧ Q(x))\}\models ∀ x ¬P(x) ∧ ∀ x ¬Q(x)$
+   5. $\{ ∀ x\,P(x) ∧ ∀ x\,Q(x)\}\models ∀ x\,(P(x) ∧ Q(x))$
+   6. $\{ ∀ x\,(P(x) ∨ Q(f(x)))\}\models ∀ x\,(P(x) ∨ Q(x))$
+
+!!!ejercicio:#SintaxisSemanticaLPO-13
+   Decidir si se verifican las siguientes relaciones de consecuencia lógica:
+   1. $∀ x P(x) \models P(y)$
+   2. $P(y) \models ∀ x P(x)$
+   3. $\{∀ x (P(x) → Q(x)), \ P(c) \} \models Q(c)$
+   4. $\{∀ x (P(x) → Q(x)), \ Q(c) \} \models P(c)$
+   5. $\{∀ x (P(x) → Q(x)), \ ¬Q(c) \} \models ¬ P(c)$
+   6. $\{P(c), \ ¬P(d)\} \models c \not= d$
+
+!!!ejercicio:#SintaxisSemanticaLPO-14
+   Sea el lenguaje de primer orden $L = \{ C, T, E, IZQ, DER, {\bf a}, {\bf b} \}$, donde $C,\,T,\,E$ son símbolos de predicado de aridad 1, $IZQ,\, DER$ son símbolos de predicado de aridad 2, y ${\bf a}$, ${\bf b}$ son símbolos de constante.
+
+   En este ejercicio, una **cinta** es una estructura para el lenguaje $L$ cuyo universo puede ser descrito  por una lista (posiblemente infinita) de figuras (cuadrados, triángulos y estrellas) y la interpretación de los símbolos de predicado es la natural si suponemos que $C(x)$ expresa *$x$ es un cuadrado*, $T(x)$ expresa *$x$ es un triángulo*, $E(x)$ expresa *$x$ es una estrella*, $IZQ (x,y)$ expresa *$x$ está a la izquierda de $y$* y $DER (x,y)$ expresa *$x$ está a la derecha de $y$*.
+
+   Consideramos las tres *cintas* siguientes:
+
+      $$\begin{array}{lccccccc} \hline
+         M1 & & & \square & \square & \bigstar & \triangle & \square
+         \\ \hline & & & {\bf a} & & & {\bf b} & \\
+      \end{array}$$
+
+      $$\begin{array}{lcccccccc} \hline
+         M2 & & & \triangle & \bigstar & \triangle & \square & \triangle
+         \\ \hline & & & & & & {\bf b} & {\bf a} \\
+      \end{array}$$
+
+      $$\begin{array}{lcccccc} \hline
+         M3 & & & \square & \square & \square & \square \\ \hline
+         & & & &{\bf a}  & &  \\
+         & & & &{\bf b}  & &  \\
+      \end{array}$$
+
+   1. Estudia la validez de las siguientes fórmulas en cada una de las *cintas* anteriores:
+         $$\begin{array}{ll}
+         \psi_1: & ∀ x \ [E(x) → ∃ y \ (C(y) ∧ IZQ(x,y))] \\
+         \psi_2: & ∃ x \ [¬T(x) ∧ IZQ (x,{\bf a}) ∧ DER({\bf b},x)] \\
+         \psi_3: & ∃ x \ [C(x) ∧ (∃ y \ (T(y) ∧ DER (y,x)) ↔ ∀ y \ (T(y) → DER (y,x)))] \\
+         \psi_4: & ∀ x \ ∃ y \ IZQ (x,y)\\
+         \end{array}$$
+
+   2. Para cada una de las siguientes fórmulas, describe una *cinta* en la que sea válida:
+
+      $$\begin{array}{ll}
+      \varphi_1: & C({\bf a}) ∨ [¬E({\bf b}) ∧ (T({\bf b}) → ∃ x\, C(x))] \\
+      \varphi_2: & ∀ x \ [C(x) → ∃ y \ (T(y) ∧ IZQ (y,x))] \\
+      \varphi_3: & ∀ x \ [T(x) ↔ (∃ y \ (E(y) ∧ IZQ (y,x))] \\
+      \varphi_4: & ∃ x \ [E(x) ∧ ∀ y \ (C(y) → ¬DER (y,x))] 
+      \end{array}
+      $$
+
+   3. Describe, si es posible, una *cinta* en la que sean válidas todas las fórmulas del apartado anterior. ¿Es consistente  el conjunto $U = \{ \varphi_1, \varphi_2, \varphi_3, \varphi_4 \}$?
+
+## Tableros Semánticos en Lógica de Primer Orden
+
+Del capítulo [Tableros Semánticos en Lógica de Primer Orden](../../Temas/TablerosSemanticosLPO/index.html).
+
+### Tableros que buscan modelos finitos
+
+[→ En el capítulo](../../Temas/TablerosSemanticosLPO/index.html#b%C3%BAsqueda_de_modelos/tableros_que_buscan_modelos_finitos)
+
+!!!ejercicio:#TablerosSemanticosLPO-11
+   Construye a mano, con la regla $δ$ con reutilización, un tablero para $\{∀x ∃y\, P(x, y),\ ∀x\, ¬P(x, x),\ ∀x∀y\, (P(x, y) → P(y, x))\}$ y obtén de una rama abierta un modelo finito. ¿Cuántos elementos tiene? Compáralo con lo que da `one_model(TS_FOL(…; finite_models = true))`.
+
+!!!ejercicio:#TablerosSemanticosLPO-12
+   ¿Tiene modelos finitos el conjunto $\{∀x ∃y\, P(x, y),\ ∀x\, ¬P(x, x),\ ∀x∀y∀z\, (P(x, y) ∧ P(y, z) → P(x, z))\}$? ¿Y si se quita la última fórmula? Explica, en cada caso, qué ocurre al construir el tablero con la regla $δ$ con reutilización.
+
+### Consecuencia lógica
+
+[→ En el capítulo](../../Temas/TablerosSemanticosLPO/index.html#consecuencia_l%C3%B3gica)
+
+!!!ejercicio:#TablerosSemanticosLPO-1
+   Demuestra, usando tableros, que las siguientes reglas de inferencia son válidas:
+
+   * $\displaystyle \frac{ C(x) \lor D(x), \lnot  C(x) \lor F(x)}{ D(x) \lor F(x)}$
+
+   * $\displaystyle \frac{ \forall x (C(x) \to D(x)),  \exists x C(x)}{\exists x D(x)}$
+
+   * $\displaystyle \frac{\exists x \forall y [C(x) \land \neg A(x, y)], \ \forall x \exists y [A(x, y) \lor B(x)]}{\exists x [B(x) \land C(x)]}$
+
+   Con el tablero guiado de JuLIus, que comprueba cada paso (aquí, la segunda regla; cambia las premisas y la conclusión para la tercera):
+
+   ~~~~ none julius
+   guided: tableau
+   logic: FOL
+   premises: ∀x (C(x) → D(x)); ∃x C(x)
+   conclusion: ∃x D(x)
+   level: 2
+   ~~~~
+
+!!!ejercicio:#TablerosSemanticosLPO-2
+   Decide, usando tableros semánticos, si el siguiente conjunto de fórmulas es satisfacttible:
+   $$\{ P(c), \ \neg P(x) \lor Q(x), \  \neg Q(x) \lor R(x), \ \neg P(x) \lor \neg R(x)\} $$
+
+!!!ejercicio:#TablerosSemanticosLPO-3
+   Decide con tableros semánticos cuáles de las siguientes fórmulas son lógicamente válidas y cuáles insatisfactibles (en cada caso, $P$ y $Q$ de aridad adecuada):
+   1. $\forall x \forall y (P(x) \lor Q(y))\lor \exists x \exists y (\lnot P(x) \land  \lnot Q(y))$
+   5. $\lnot \exists x \exists y P(x,y) \lor \exists x P(x,x)$
+   2. $\exists x \exists y P(x,y) \lor \lnot \exists x P(x,x)$
+   6. $\forall x \forall y (P(x,y) \lor \lnot P(y,x))$
+   3. $\forall x P(x,x) → \exists x \forall y (P(x,y) → P(y,x))$
+   7. $\forall x P(x,x) → \forall x \exists y (P(x,y) → P(y,x))$
+   4. $\exists x \forall y (P(x,y) ↔  \lnot P(y,y))$
+   8. $\exists x \forall y (P(x,y) ↔ \lnot \exists z(P(y,z)\land P(z,y)))$
+
+!!!ejercicio:#TablerosSemanticosLPO-4
+   Decide, utilizando tableros semánticos, cuáles de los siguientes conjuntos de fórmulas son consistentes ($P$, $Q$ y $R$ son predicados de la aridad correcta):   
+   1. $\{ \exists x\, Q(x),\, \forall x\, (Q(x) → R(x)),\, \forall x\lnot R(x)\}$
+   2. $\{ \exists y\forall x\,P(x,y),\, \forall x\lnot P(x,x)\}$
+   3. $\{\forall x\forall y\,(P(x,y) → P(y,x)),\, \forall x\lnot P(x,x),\, \exists x\exists y\,P(x,y)\}$
+   3. $\{\forall x\exists y\, P(x,y),\, \forall x \lnot P(x,x)\}$
+
+!!!ejercicio:#TablerosSemanticosLPO-5
+   Decide mediante tableros si son correctas las siguientes afirmaciones ($a$ símbolo de constante): 
+   1. $\{ \forall x\, (P(x) → Q(x))\}\models \forall x\,P(x) → \forall x\, Q(x)$
+   2. $\{ \forall x\,P(x) → \forall x\, Q(x)\}\models \forall x\, (P(x) → Q(x))$
+   3. $\{\lnot \forall x\, (P(x)\land Q(x))\}\models \exists x\lnot P(x)\land \exists x\lnot Q(x)$
+   4. $\{\forall x\,(P(x)\lor Q(f(x)))\}\models \forall x\,(P(x)\lor Q(x))$
+   5. $\models \exists x P(x) → P(a)$
+   6. $\{\forall x\,(P(x)\to Q(x)),\, \forall y\,(Q(a)\lor R(y) \to S(a))\}\models \forall x\,(P(x)\to S(a))$
+   7. $\{\forall x (P(x) \to Q(x) \to R(x)) \} \models \forall x (Q(x) \to R(x))$
+
+!!!ejercicio:#TablerosSemanticosLPO-6
+   Prueba mediante tableros semánticos:
+   1. $\forall x\, (P(x) \land Q(x))\equiv \forall x\, P(x) \land \forall x\,Q(x)$
+   2. $\exists x (P(x) \lor Q(x))\equiv \exists x P(x) \lor \exists x Q(x)$
+   3. $\forall x (P(x) \lor Q(x))\not \equiv \forall x P(x) \lor \forall x Q(x)$
+   4. $\exists x (P(x) \land Q(x))\not\equiv \exists x P(x) \land \exists x Q(x)$
+
+!!!ejercicio:#TablerosSemanticosLPO-7
+   Decide mediante tableros si el siguiente conjunto de fórmulas es consistente: 
+   $$\{
+      \exists x P(x), \ 
+      \forall x (\neg P(x) \lor Q(x)), \
+      \forall x(\neg Q(x) \lor R(x)), \ 
+      \forall x (\neg P(x) \lor \neg R(x)) \}$$
+
+   ~~~~ none julius
+   guided: tableau
+   logic: FOL
+   premises: ∃x P(x); ∀x (¬P(x) ∨ Q(x)); ∀x (¬Q(x) ∨ R(x)); ∀x (¬P(x) ∨ ¬R(x))
+   level: 1
+   ~~~~
+
+### Tratamiento de la Igualdad
+
+[→ En el capítulo](../../Temas/TablerosSemanticosLPO/index.html#tratamiento_de_la_igualdad)
+
+!!!ejercicio:#TablerosSemanticosLPO-8
+   Decide si:
+   1. $\forall x \exists y \, (x < y  \land \neg (x = y)) \models \exists x \forall y \, (y < x  \lor x = y)$
+   2. $\{ \forall x \forall y ( (x\in y \land  y \in a ) \to x \in a) \} \models \forall x (x \in a)$
+
+!!!ejercicio:#TablerosSemanticosLPO-9
+   Prueba mediante tableros semánticos que:
+   1. $\{\forall x\,\exists y\, (f(y)=x),\, \forall x\, (g(f(x))=x)\}\models \forall y\, (f(g(y))=y)$
+   2. $\{\forall x\,\lnot (S(x)=0),\, \forall x\,\forall y\,(S(x)=S(y)\to x=y)\}\models \lnot (S(S(S(0)))=S(0))$
+   3.  $\{\forall x\,(x+0=x),\, \forall x\,\forall y\,(x+S(y)=S(x+y))\}\models S(0)+ S(S(0))=S(S(S(0)))$
+
+!!!ejercicio:#TablerosSemanticosLPO-10
+   Para representar propiedades sobre grafos usaremos el predicado $A(x,y)$ para denotar que existe una arista entre el nodo  $x$ y el nodo $y$, y el predicado $C(x,y)$ para denotar que existe un camino entre ellos:
+   1. Representa en el lenguaje anterior con igualdad las siguientes propiedades:
+      * $F_1$: No existe una arista que conecte un nodo consigo mismo.
+      * $F_2$:  Si existe un camino de un nodo a otro, entonces existe una arista entre ellos o existe un nodo distinto del segundo que está conectado por una arista al primero y por un camino  al segundo.
+   2. Decide si es consecuencia lógica de las fórmulas anteriores el siguiente hecho: \emph{Si no existe una arista entre dos nodos pero sí un camino, entonces existe un nodo distinto de los dos}.
+
+## Formas Prenex, de Skolem y Teorema de Herbrand
+
+Del capítulo [Formas Prenex, de Skolem y Teorema de Herbrand](../../Temas/PrenexSkolemLPO/index.html).
+
+### Forma Prenex
+
+[→ En el capítulo](../../Temas/PrenexSkolemLPO/index.html#formas_normales_en_lpo/forma_prenex)
+
+!!!ejercicio:#PrenexSkolemLPO-1 Propuesta
+   Es interesante, y se deja como ejercicio, ver cómo actúan las operaciones prenex sobre el árbol de formación de la fórmula, porque eso explica claramente qué está permitido y qué no a la hora de extraer los cuantificadores a la cabeza de la fórmula (que sería llevarlos a la raíz del árbol).
+
+!!!ejercicio:#PrenexSkolemLPO-2
+   Calcula una forma prenexa de las siguientes fórmulas:
+   * $∃x\ (∀y\ ∃z\ p(x,y,z) ∧ ∃z\ ∀y\ ¬p(x,y,z))$
+   * $∀x\ (∃y\ q(x,y) ∨ ∀y\ ∃z\ p(x,y,z))$
+   * $∀x\ ¬∃y\ p(x,y) → ∃x\ q(x,x)$
+   * $∀x\ [P(x) → P(x)]$
+   * $(¬∀x\ P(x)) → ∃x\ ¬P(x)$ 
+   * $¬ ∀x\ [P(x) → [∀y\ [P(y) → P(f(x,y))] ∧ ¬∀y\ [Q(x,y) → P(y)]]]$ 
+   * $∀x\ ∃y\ (P(x,y) → Q(y,x)] ∧ (Q(x,y) → S(x,y))) → ∃x\ ∀y\ (P(x,y) → S(x,y))$
+   * $∀x\ ∃v\ ∀u\ \left[ Q(u,x) → (∃y\, P(u,y) → ∃y\,(Q(y,v) ∧ P(u,y)))\right]$
+
+!!!ejercicio:#PrenexSkolemLPO-3
+   Para cada una de las siguientes fórmulas, encuentra una forma prenexa con matriz en FND y otra en FNC:
+   * $∀x\, ∃y\, (x + y = 0) ∧ ∃u\, ∀x\, (x + u = x ∧ u + u = 0) ∧ ∀x\, (¬(x = u) → x + x = x)$
+   * $∀x\, (¬(x = 0) → ∀y\, (x + y = 0 → ¬(x = y)))$
+   * $∀x\, (x + y = y → ∀y\, ∀x\, (x + y = x))$
+
+!!!ejercicio:#PrenexSkolemLPO-16
+   Para cada fórmula, calcula todas sus formas prenex y, para cada una, su forma de Skolem; indica cuál da símbolos de Skolem de menor aridad y si su universo de Herbrand es finito. Comprueba el resultado con `prenex_forms_sorted`:
+   1. $∀x\, P(x) ∧ ∃y\, Q(y)$
+   2. $∃x\, ∀y\, R(x, y) ∨ ∀z\, ∃w\, R(w, z)$
+   3. $(∀x\, P(x) → ∃y\, Q(y))$
+
+### Forma Clausal
+
+[→ En el capítulo](../../Temas/PrenexSkolemLPO/index.html#formas_normales_en_lpo/forma_clausal)
+
+!!!ejercicio:#PrenexSkolemLPO-4
+   Obtener formas clausales de las siguientes fórmulas:
+   * $∀x \ (P(x) → P(x))$
+   * $¬∀x\, P(x) → ∃x\, ¬P(x)$ 
+   * $¬∀x\ (P(x) → (∀y\ (P(y) → P(f(x,y))) ∧ ¬∀y\ (Q(x,y) → P(y))))$ 
+   * $∀x\,∃y\, ((P(x,y) → Q(y,x)) ∧ (Q(x,y) → S(x,y)))	→  ∃x\,∀y (P(x,y) → S(x,y))$
+
+!!!ejercicio:#PrenexSkolemLPO-5
+   Obtener formas prenex, de Skolem y clausal de la fórmula:
+   $$∀x\,∃v\,∀u \left( Q(u,x) → (∃y\, P(u,y) → ∃y\,(Q(y,v) ∧ P(u,y)))\right)$$
+
+!!!ejercicio:#PrenexSkolemLPO-6
+   Demostrar o refutar las siguientes afirmaciones:
+   1. Para toda fórmula $F$ se tiene que si $G$ es una forma de Skolem de F entonces $\models F ↔ G$.
+   2. Si $G$ es una forma de Skolem de $\neg F$ es inconsistente entonces $F$ es una tautología.
+
+### Teorema de Herbrand
+
+[→ En el capítulo](../../Temas/PrenexSkolemLPO/index.html#teorema_de_herbrand)
+
+!!!ejercicio:#PrenexSkolemLPO-7
+   Introduciendo la notación apropiada, escribir las sentencias de los siguientes razonamientos como fórmulas de primer orden  y decidir si la conclusión es consecuencia lógica de las premisas, utilizando para ello formas clausales:
+   1. Todos los científicos están locos. No existen vegetarianos locos. Por tanto, no existen científicos vegetarianos.
+   2. Todos los hombres son animales. Algunos animales son carnívoros. Por tanto, algún hombre es carnívoro.
+   3. Todo barbero de esta ciudad afeita exactamente a los hombres que no se afeitan a si mismos. Por tanto, no existen barberos en esta ciudad.
+   4. Para cualesquiera $x$ e $y$, si $x>y$ e $y>z$, entonces $x>z$. Además, $x>x$ es falso para cualquier $x$. Por tanto, para cualesquiera $x$ e $y$, si $x>y$, entonces no es posible que $y>x$.
+
+!!!ejercicio:#PrenexSkolemLPO-8
+   Para cada una de las siguientes fórmulas, encontrar una forma de Skolem y un subconjunto finito  de su extensión de Herbrand que sea inconsistente:
+   1. $∃x\, ∀y\, (p(x,y) ↔ ¬ p(y,y))$
+   2. $∃x\, ∀y\, [p(x,y) ↔  ¬ ∃z\, (p(y,z) ∧ p(z,y))]$
+
+!!!ejercicio:#PrenexSkolemLPO-9
+   Consideremos las  siguientes fórmulas:
+   $$F_1: ∀x\, [p(c) ∧ ¬ p(f(c)) ∧ p(f(f(f(c)))) ∧ (¬ p(x) ∨ p(f(f(x))))]$$
+   $$F_2: ∀x\, [p(c) ∧ ¬ p(f(c)) ∧ ¬ p(f(f(f(f(c))))) ∧ (¬ p(x) ∨ p(f(f(x))))]$$       
+   1. Probar que $F_1$ es satisfactible.
+   2. Probar que $F_2$ es insatisfactible. Dar un conjunto de la extensión de Herbrand de su  matriz que sea inconsistente.
+
+!!!ejercicio:#PrenexSkolemLPO-10
+   En el lenguaje con igualdad $L=\{ a, f\}$, siendo $f$ un símbolo de función de aridad $1$ y $a$ una constante, se consideran las siguientes fórmulas:
+   $$F_1: ∀x\, (f(x) ≠ a)$$
+   $$F_2: ∀x\, ∀y\, (f(x) = f(y) → x = y)$$
+   $$F_3: ∀x\, (x ≠ a → ∃y\, (f(y) = x))$$
+   Probar que ninguna de estas fórmulas es consecuencia lógica de las demás mediante el teorema de Herbrand.
+
+!!!ejercicio:#PrenexSkolemLPO-11
+   Determinar  si son ciertas las siguientes afirmaciones, utilizando en ambos casos el teorema de Herbrand:
+   1. $\models ∃x\, P(x) → P(a),\quad \text{($a$ símbolo de constante)}$
+   2. $\{∀x\,(P(x) → Q(x)),\, ∀y\,(Q(a) ∨ R(y) → S(a))\}\models ∀x\,(P(x) → S(a))$
+
+!!!ejercicio:#PrenexSkolemLPO-12
+   Mediante el procedimiento de semidecisión basado en el teorema de Herbrand, decidir la inconsistencia de los siguientes conjuntos de cláusulas:
+   1. $S_1 = \{\{¬P(x), Q(x)\}, \{P(a)\}, \{¬ Q(z)\}\}$
+   2. $S_2 = \{\{¬P(x), Q(x)\}, \{¬ Q(y), R(y)\}, \{P(a)\}, \{¬ R(a)\}\}$
+   3. $S_3 = \{\{P(x)\}, \{¬P(f(x))\}\}$
+
+!!!ejercicio:#PrenexSkolemLPO-13
+   Sea $S$ el conjunto de cláusulas 
+   $$\{\{¬P(x), Q(f(x),x)\}, \{P(g(b))\}, \{¬Q(y,z)\}\}$$
+   Encuentra un subconjunto finito de la extensión de Herbrand de $S$ que sea
+   inconsistente.
+
+### El procedimiento de Gilmore
+
+[→ En el capítulo](../../Temas/PrenexSkolemLPO/index.html#teorema_de_herbrand/el_procedimiento_de_gilmore)
+
+!!!ejercicio:#PrenexSkolemLPO-14
+   Aplica el procedimiento de Gilmore al conjunto $\{∀x\, (P(x) → Q(f(x))),\ P(a),\ ∀x\, ¬Q(f(f(x))),\ ∀x\, (Q(x) → P(f(x)))\}$: calcula a mano $G_0$, $G_1$ y $G_2$ y decide, con el método de LP que prefieras, en cuál se vuelve insatisfactible su esqueleto proposicional. Comprueba el resultado con `gilmore(…; verbose = true)` o con la herramienta Herbrand de JuLIus.
+
+!!!ejercicio:#PrenexSkolemLPO-15
+   1. Explica por qué el procedimiento de Gilmore no termina con el conjunto $\{P(a),\ ∀x\, (P(x) → P(f(x)))\}$, y qué responde JuLIus si limitas la profundidad (`max_depth`).
+   2. ¿Qué cambia si quitamos el símbolo de función, $\{P(a),\ P(b),\ ∀x\, (P(x) → Q(x))\}$? Justifica que, sin símbolos de función, el procedimiento termina siempre.
+   3. ¿Contradice el primer apartado que la LPO sea completa? Relaciónalo con la diferencia entre completitud y decidibilidad.
+
+## Resolución y Unificación
+
+Del capítulo [Resolución y Unificación](../../Temas/ResolucionLPO/index.html).
+
+### Resolución no Restringida
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#resoluci%C3%B3n_no_restringida)
+
+!!!ejercicio:#ResolucionLPO-1
+   Sea $\Sigma$ el conjunto de fórmulas (donde $a$ y $b$ son símbolos de constante):
+   $$\{ \forall x\,(P(x,f(x))\rightarrow \neg P(x,b)), \forall x\,(P(x,a)\rightarrow P(x,b)), \forall x\,(\neg \exists z\,P(x,z)\lor  P(x,f(x)))\}$$
+   Decide, mediante resolución, si:
+   1. $\Sigma\models \neg \exists x\,\exists z\,(P(x,z)\land P(x,a))$
+   2.	$\Sigma\models  P(x,z)\land P(x,a)$
+
+!!!ejercicio:#ResolucionLPO-2
+   Determina si existe una refutación a partir de los siguientes conjuntos de cláusulas, y si no es posible, justifícalo:
+   1. $\{p(x,x),\, \neg p(x,f(x)),\,  p(x,f(x))\lor \lnot p(f(x),y),\, p(x,y)\lor \neg p(x,z)\lor \neg p(y,z)\}$
+   2. $\{p(x,x),\, \neg p(x,f(x)),\, p(x,f(x))\lor \lnot p(f(x),y),\, \neg p(x,y)\lor p(x,z)\lor  p(y,z)\}$
+
+!!!ejercicio:#ResolucionLPO-3
+   Sea $\Sigma=\{ p(x,0,x), p(x,y,z)\rightarrow p(x,s(y),s(z))\}$.  Usando resolución, prueba que:
+   1. $\Sigma\models p(s(s(0)), s(0),s(s(s(0))))$
+   2. $\Sigma\not\!\models p(0,x,x)$
+
+!!!ejercicio:#ResolucionLPO-4
+   Sea $\Sigma$ el conjunto formado por las siguientes fórmulas:
+   $$\begin{array}{ll}
+   {\bf (1)}\ P({\bf a})\land \forall x\, (P(x)\rightarrow Q(f(x),x)) & \quad{\bf (3)}\ \forall x\,(P(x)\lor R(x)) \\
+   {\bf (2)}\ Q(x,y)\rightarrow [R(f(x))\land \neg R(f(f(x)))] & \quad {\bf (4)}\ \forall x\neg (P(x)\land R(x))\\
+   \end{array}$$
+
+   1. Prueba mediante resolución que $\Sigma\models P(f(f(f({\bf a}))))$.
+   2. Prueba, utilizando el teorema de Herbrand, que $\Sigma\not\models Q(f(x),x)\rightarrow P(x)$.
+   3. Prueba, por inducción en $n$, que para todo $n\in \mathbb{N}$, $\Sigma\models R(f^{3n+2}({\bf a}))\land P(f^{3n}({\bf a}))$.
+
+### Unificación
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#unificaci%C3%B3n)
+
+!!!ejercicio:#ResolucionLPO-5
+   Aplica el algoritmo de unificación a los siguientes conjuntos:
+   1. $\{ p(x,y), p(y,f(z))\}$
+   2. $\{p(x,g(x),y), p(z,u,g(u))\}$
+   3. $\{ p(c,y,f(y)), p(z,z,u)\}$
+   4. $\{ p(g(x),y),p(y,y), p(u,f(w))\}$
+   5. $\{ p(x,g(x)), p(y,y)\}$
+   6. $\{ p(x,f(y),z), p(g(w), u,g(w)), p(v,v,g(w))\}$
+
+!!!ejercicio:#ResolucionLPO-6
+   Encuentra, si existe, un unificador para cada conjunto de expresiones (como siempre, las últimas letras del alfabeto son símbolos de variables y las primeras, de constantes):
+   1. $\{ P(x,z,y), P(w,u,w), P(a,u,u) \}$
+   2. $\{P(f(x,x),a), P(f(y,f(y,a)),a) \}$
+   3. $\{ \neg P(a), P(x) \}$
+   4. $\{ P(f(a),x), P(x,a) \}$
+   5. $\{ P(f(f(x)),z), \ P(f(u),f(v))\}$
+   6. $\{ P(f(x),x), P(u,f(u)) \}$
+   7. $\{ Q(f(x),a,y), \ Q(u,f(v),b) \}$
+   8. $\{ Q(f(x),y,z), \ Q(f(u),a,f(a)) \}$
+
+!!!ejercicio:#ResolucionLPO-7
+   Sean $t_1$ y $t_2$ dos términos. Diremos que $t_1$ es más general que $t_2$ si existe una sustitución $\theta$ tal que $t_2=t_1\theta$. Decide, en los siguientes casos, si el primer término es más general que el segundo:
+   1. $x, f(x,y)$
+   2. $h(h(x,y),x), h(z,x)$
+   3. $f(g(y),y), f(g(x),a)$
+   4. $h(x,y), h(g(y),y)$
+   5. $f(x,x), f(x,y)$
+
+### Lógica Predicativa
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#l%C3%B3gica_predicativa)
+
+!!!ejercicio:#ResolucionLPO-8
+   Determina, por resolución, la validez de las fórmulas:
+   1. $∃ x\, ((P(x) → P(a)) ∧ (P(x) → P(b)))$
+   2. $∀ z\,(Q(z) → P(z)) → (∃ x\,[Q(x) → P(a)) ∧ (Q(x) → P(b))$
+   3. $∃ x\,∃ y\,((P(f(x)) ∧ Q(f(b))) → (P(f(a)) ∧ P(y) ∧ Q(y)))$
+   4. $∃ x\,∀ y\, P(x,y) → ∀ y\,∃ x\,P(x,y)$
+   5. $∀ x\,(P(x) ∧ (Q(a) ∨ Q(b))) → ∃ x\,(P(x) ∧ Q(x))$
+
+!!!ejercicio:#ResolucionLPO-9
+   Decide la consistencia de los conjuntos de cláusulas (en lógica predicativa):
+   1. $\{ Q(u) ∨ P(a), \ ¬Q(w) ∨ P(w), \ ¬Q(x) ∨ ¬P(x) \}$
+   2. $\{ Q(u) ∨ P(a), \ ¬Q(w) ∨ P(w), \ ¬Q(x) ∨ ¬P(x), \ Q(y) ∨ ¬P(y) \}$ 
+   3. $\{ I(a), \ ¬R(x) ∨ L(x), \ ¬D(y) ∨ ¬L(y), \ D(a) \}$
+   4. $\{ I(a), \ ¬R(x) ∨ L(x), \ ¬D(y) ∨ ¬L(y), \ D(a), \ ¬I(z) ∨ R(z) \}$
+   5. $\{ ¬P(x,y) ∨ ¬P(y,z) ∨ P(x,z), \ P(a,x),\ P(x,b), \ P(x,f(x)) \}$
+
+   Con la resolución guiada de JuLIus, que comprueba cada paso (aquí, el conjunto 1, con sus variables cuantificadas; cámbialo para los demás):
+
+   ~~~~ none julius
+   guided: resolution
+   logic: FOL
+   premises: ∀u (Q(u) ∨ P(a)); ∀w (¬Q(w) ∨ P(w)); ∀x (¬Q(x) ∨ ¬P(x))
+   level: 1
+   ~~~~
+
+!!!ejercicio:#ResolucionLPO-10
+   Estudia la consistencia de 
+   $$\{ M(a,s(c),s(b)), \ P(a), \ M(x,x,s(x)), \ ¬M(x,y,z) ∨ D(x,z), \ ¬P(x) ∨ ¬M(y,z,u) ∨ ¬D(x,u) ∨ D(x,y), \ ¬D(a,b) \}$$
+
+!!!ejercicio:#ResolucionLPO-11
+   Decide la validez de los siguientes asertos sobre consecuencia lógica:
+   1. $\{ ∀ x\,(P(x) → ∃ y (R(y) ∧ Q(x,y))), \ ∃ x\,P(x) \} \models ∃ x\,∃ y\, Q(x,y)$
+
+      ~~~~ none julius
+      guided: resolution
+      logic: FOL
+      premises: ∀x (P(x) → ∃y (R(y) ∧ Q(x, y))); ∃x P(x)
+      conclusion: ∃x ∃y Q(x, y)
+      level: 2
+      ~~~~
+
+   2. $\begin{array}{ll}
+   \{ ¬A(x) ∨ F(x) ∨ G(f(x)), \ ¬F(x) ∨ B(x), \ ¬F(x) ∨ C(x), \ ¬G(x) ∨ B(x), &\\ 
+      \ ¬G(x) ∨ D(x), \ A(g(x)) ∨ F(h(x))  &\}\models ∃ x\,∃ y\,((B(x) ∧ C(x)) ∨ (D(y) ∧ B(y)))
+      \end{array}$
+
+   3. $\{ ∃ x\,∀ y\, ¬P(y,x), \ ∀ z\,∃ y\,∀ x\,(P(x,y) ↔ (P(x,z) ∧ ¬P(x,y))) \} \models ∀ x\,∀ y\, ¬P(y,x)$
+
+   4. $\{ ∃ x\,∀ y\, P(x,y), \ ∀ x\,∀ y\,(P(x,y) → ¬P(y,x)) \} \models ∀ x\,∃ y\, P(x,y)$
+
+   5. $\{ ∀ x\, ∀ y\, ∀ z\, ∀ u\, ∀ v\, ∀ w\, (P(x,y,u) ∧ P(y,z,v) ∧ P(x,v,w) → P(u,z,w)), ∀ x\, ∀ y\, ∃ z\, P(z,x,y), \ ∀ x\, ∀ y\, ∃ z\, P(x,z,y) \} \models ∃ x\, ∀ y\, P(y,x,y)$
+
+### Extensiones
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#extensiones)
+
+!!!ejercicio:#ResolucionLPO-12
+   Sabemos que:
+   1. Existen pacientes a quienes les gustan todos los médicos.
+   2. A ningún paciente le gusta ningún curandero.
+   Con los predicados $P(x)$ = $x$ es un paciente, $M(x)$ = $x$ es un médico, $C(x)$ = $x$ es un curandero, y $G(x,y)$ = a $x$ le gusta $y$, expresar los conocimientos anteriores en forma de cláusulas y, por resolución, demostrar que ningún médico es curandero.
+
+!!!ejercicio:#ResolucionLPO-13
+   Sabemos que: 
+   1. Los aficionados a la música son cultos.
+   2. A algunos cultos les gusta el fútbol.
+   3. Los aficionados a todo no son cultos.
+   4. Los aficionados al fútbol, pero no a la música, no son cultos.
+   Con los predicados $AF(x,y)$ = $x$ es aficionado a $y$ y $CU(x)$ = $x$ es culto, prueba por resolución que hay a quien le gusta la música y el fútbol.
+
+!!!ejercicio:#ResolucionLPO-14
+   Sabemos que:
+   1. Todos los pasajeros que no eran VIP's fueron registrados por algún aduanero.
+   2. Algunos pasajeros eran narcotraficantes, y fueron registrados sólo por narcotraficantes.
+   3. Ningún narcotraficante era VIP. 
+   Con los predicados $P(x)$ = $x$ es pasajero, $V(x)$ = $x$ es VIP, $A(x)$ = $x$ es aduanero, $N(x)$ = $x$ es narcotraficante, y $R(x,y)$ = $x$ es registrado por $y$, expresa el conocimiento en forma de cláusulas y, por resolución, demuestra que algún aduanero es narcotraficante.
+
+!!!ejercicio:#ResolucionLPO-15
+   Sabemos que: 
+   1. Pepe tiene dinero: $DI(Pepe)$.
+   2. La librería Lib tiene el libro Sistemas Expertos: $TL(Lib,SE)$.
+   3. Pepe quiere ese libro: $Q(Pepe,SE)$.
+   4. Si una librería L envía el libro $l$ a un cliente $c$, $ENV(L,l,c)$, entonces el cliente recibe el libro: $R(c,l)$.
+   5. Si una librería $L$ tiene un libro $l$, y un cliente $c$ le envía un cheque, $CH(c,L)$, entonces la librería $L$ envía el libro $l$ al cliente $c$.
+   6. Si un cliente quiere un libro, y tiene dinero, entonces puede enviar un cheque a una librería.
+   Expresa estos conocimientos en forma de cláusulas y, por resolución, determinar si Pepe recibirá el libro Sistemas Expertos.
+
+!!!ejercicio:#ResolucionLPO-16
+   Sabemos que:
+   1. Marco era pompeyano.
+   2. Todos los pompeyanos eran romanos.
+   3. Cada romano, o era leal a César, o le odiaba.
+   4. Todo el mundo es leal a alguien.
+   5. La gente sólo intenta asesinar a quienes no es leal.
+   6. Marco intentó asesinar a César.
+   Usando los predicados $P(x)$ = $x$ es pompeyano, $R(x)$ = $x$ es romano, $L(x,y)$ = $x$ es leal a $y$, $O(x,y)$ = $x$ odia a $y$, y $IA(x,y)$ = $x$ intentó asesinar a $y$, formaliza el conocimiento anterior y, por resolución, responde a las preguntas: ¿Era leal Marco a César? ¿Odiaba Marco a César?
+
+!!!ejercicio:#ResolucionLPO-17
+   Sabemos acerca de los gustos de dos personajes famosos lo siguiente:
+   1. Silvestre y Garfield son gatos.
+   2. A todos los gatos les gusta el queso o los ratones.
+   3. A nadie a quien le guste el queso, le gusta el vino.
+   4. A quienes les gustan los ratones, les gusta la cerveza.
+   5. A Garfield no le gusta lo que le gusta a Silvestre.
+   6. A Silvestre le gusta el vino y la cerveza.
+   Se pide:
+   1. Formaliza los enunciados anteriores en lenguaje de primer orden utilizando:
+      * **a**, **b**, **c**, **d**, como constantes para queso, ratones, vino y cerveza, respectivamente.
+      * **SIL** y **GAR** como constantes para Silvestre y Garfield, respectivamente.
+      * Los predicados: $G(x)$: $x$ es un gato, $GU(x,y)$: a $x$ le gusta $y$.
+   2. Obtén una forma clausal para el conjunto de fórmulas obtenido en el apartado anterior.
+   3. Prueba mediante resolución que a Garfield le gusta el queso y no le gusta el vino.
+
+!!!ejercicio:#ResolucionLPO-18
+   Demostrar mediante resolución que el siguiente argumento es correcto:
+
+   *Quien intente entrar en un país y no tenga pasaporte, encontrará algún aduanero que le impida el paso. A algunas personas motorizadas que intentan entrar en un país le impiden el paso únicamente personas motorizadas. Ninguna persona motorizada tiene pasaporte. Por tanto, ciertos aduaneros están motorizados.*
+
+!!!ejercicio:#ResolucionLPO-19
+   Se conocen los siguientes hechos:
+   1. Todos los ordenadores son máquinas.
+   2. El TX-150 es un ordenador.
+   3. Félix puede arreglar, o bien estropear, cualquier máquina.
+   4. Cada cosa puede ser arreglada por alguien.
+   5. Las cosas solamente desesperan a quienes no son capaces de arreglarlas.
+   6. El TX-150 desespera a Félix.
+   7. Ninguna máquina puede ser arreglada por sí misma.
+   Se pide:
+   1. Formaliza los hechos anteriores utilizando los siguientes símbolos de predicado: $O(x)$: $x$ es un ordenador, $M(x)$: $x$ es una máquina, $A(x,y)$: $x$ puede arreglar $y$, $E(x,y)$: $x$ estropea $y$ y $D(x,y)$: $x$ desespera a $y$. Y **a**, **b** como constantes para TX-150 y Félix, respectivamente.
+   2. Utilizando resolución no restringida responder a las siguientes preguntas: ¿Puede arreglar Félix el TX-150? ¿Estropea Félix el TX-150?
+
+### Paramodulación
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#extensiones/paramodulaci%C3%B3n)
+
+!!!ejercicio:#ResolucionLPO-20
+   Demuestra por resolución y paramodulación (sin las cláusulas de $EQ(L)$) que:
+   1. $\{a = b,\ P(f(a))\} \models P(f(b))$.
+   2. $\{∀x\, (f(x) = x),\ ∀x\, (P(x) → Q(f(x))),\ P(a)\} \models Q(a)$.
+   3. $\{a = b ∨ a = c,\ Q(b),\ Q(c)\} \models Q(a)$.
+
+   Indica en cada paso la regla aplicada y el unificador. Compara después con la refutación que da JuLIus (`RES_LC(…; verbose = true)`): ¿qué pasos hace por demodulación?
+
+!!!ejercicio:#ResolucionLPO-21
+   Escribe las cláusulas de $EQ(L)$ necesarias para el primer apartado del ejercicio anterior (lenguaje $L = \{a, b, f, P\}$) y obtén la refutación usándolas en lugar de la paramodulación. ¿Cuántos pasos necesitas en cada caso? Con `equality_axioms` y `RES_LC`, compara el número de cláusulas generadas con y sin los axiomas.
+
+### Los límites de la LPO
+
+[→ En el capítulo](../../Temas/ResolucionLPO/index.html#los_l%C3%ADmites_de_la_lpo_completitud_e_indecidibilidad)
+
+!!!ejercicio:#ResolucionLPO-22
+   Para cada uno de los siguientes conjuntos, decide si es satisfactible y, si lo es, si tiene algún modelo finito. Comprueba después qué responden la resolución y los tableros de JuLIus, y explica las respuestas «no se sabe»:
+   1. $\{∀x\, P(x, f(x)),\ ∀x\, ¬P(x, x)\}$.
+   2. $\{∀x ∃y\, R(x, y),\ ∀x\, ¬R(x, x),\ ∀x∀y\, (R(x,y) → ¬R(y,x))\}$.
+   3. $\{∀x\, (N(x) → N(s(x))),\ N(c),\ ∀x\, (N(x) → s(x) ≠ c),\ ∀x∀y\, (s(x) = s(y) → x = y)\}$.
+
+!!!ejercicio:#ResolucionLPO-23
+   Justifica, con el teorema de completitud y el de Church y Turing, que la satisfactibilidad en LPO no puede ser semidecidible. ¿Por qué esto no contradice que la búsqueda de modelos *finitos* sí lo sea? Pon un ejemplo de conjunto satisfactible que ninguno de los dos procedimientos (búsqueda de refutaciones y búsqueda de modelos finitos) puede reconocer.
+
+## Aplicaciones de la LP
+
+Del capítulo [Aplicaciones de la LP](../../Temas/Aplicaciones/index.html).
+
+### El problema de los rectángulos
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#primeros_ejercicios/el_problema_de_los_rect%C3%A1ngulos)
+
+!!!ejercicio:#Aplicaciones-1
+    ![](../../Temas/Aplicaciones/img/rect.jpg align=right)Un rectángulo se divide en seis rectángulos menores tal y como se indica en la figura adyacente. 
+
+    Demostrar que, si cada uno de los rectángulos menores tiene un lado (base o altura) cuya medida es un número entero, entonces la medida de alguno de los lados (base o altura) del rectángulo mayor (el formado por la unión de los rectángulos menores, y que los contiene) es un número entero.
+
+### Ejercicios de diagnóstico
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#primeros_ejercicios/ejercicios_de_diagn%C3%B3stico)
+
+!!!ejercicio:#Aplicaciones-2
+    ![](../../Temas/Aplicaciones/img/refrigerante.png align=right width=50%)Un enfriador industrial tiene varios componentes críticos, y conectamos a él dos elementos para ayudarnos a su mantenimiento: un sistema de control de errores, y un motor de inferencia que nos ayude a detectar qué problemas pueden surgir.
+
+    Nuestra experiencia en el mantenimiento de estos sistemas nos ha permitido identificar las siguientes relaciones entre los componentes del sistema y los posibles errores que pueden surgir:
+    * La bomba hace cicular el refrigerante.
+    * La válvula cerrada impide circulación.
+    * Si el refrigerante no circula, la temperatura sube fuera del rango.
+    * El sensor solo marca error cuando la temperatura se sale del rango.
+    * Los errores del sensor disparan la alarma.
+    * Si la alarma suena, no hay humo.
+    * La presencia de humo implica que la alarma no está sonando.
+    En un momento determinado, observamos que:
+    * La bomba no gira.
+    * La alarma está activada.
+    Responde a las siguientes preguntas:
+    1. ¿Qué componentes deben estar fallando necesariamente?
+    2. ¿Existe alguna contradicción en las observaciones?
+    3. ¿Cuál es la mínima hipótesis adicional que haría consistente todo el conjunto? (una sola observación en forma de literal)
+
+!!!ejercicio:#Aplicaciones-3
+    ![](../../Temas/Aplicaciones/img/electrico.png align=right width=50%)Hemos montado un circuito eléctrico en una vivienda con varios dispositivos iniciales: un generador que proporcionan energía, un interruptor automático que permite cortar la alimentación, un sensor de fugas de corriente, fusibles, una alarma que avisa de algún cortocircuito, un enchufe en la cocina, y luces en el salón. 
+
+    Al montarlo, nos hemos asegurado de que se verifiquen las siguientes condiciones:
+    * Las luces se encienden si hay energía del generador o del breaker.
+    * El breaker (que puede estar activo o no) protege contra fusibles fundidos cuando está activo.
+    * Si el fusible está fundido, el enchufe de la cocina no da electricidad.
+    * Una fuga de potencial dispara la alarma.
+    * La alarma corta la alimentación de las luces.
+    * Si no hay energía externa ni el breaker está cerrado, el fusible está fundido.
+    Observamos que las luces están encendidas y la alarma está sonando. Responde a las siguientes preguntas:
+    1. ¿Qué combinación de condiciones en el generador, el breaker y el fusible satisfacen ambas observaciones?
+    2. ¿Se puede concluir que el sensor de fuga está activo?
+    3. Propón una regla adicional que elimine la ambigüedad y vuelve el sistema determinista.
+
+!!!ejercicio:#Aplicaciones-4
+    ![](../../Temas/Aplicaciones/img/climatizador.png align=right width=50%)Tenemos un sistema de climatización con los siguientes componentes: un calefactor, un compresor de aire acondicionado, un termostato, un filtro de aire, un detector de suciedad, una alarma de incendio y un ventilador.
+
+    El sistema debe cumplir los siguientes estándares:
+    * El calefactor y el compresor no pueden operar simultáneamente.
+    * El compresor obliga el funcionamiento del ventilador.
+    * El calefactor también necesita ventilador.
+    * Un filtro sucio dispara el detector de suciedad.
+    * El detector activa la alarma.
+    * La alarma solo corta el ventilador cuando el filtro está limpio.
+    * Una vez alcanzada la temperatura, tanto el calefactor como el compresor se apagan.
+    En un momento, observamos que el ventilador está funcionando y la alarma comienza a sonar:
+    1. ¿Qué combinación de condiciones en el calefactor, compresor, termostato, filtro, detector satisfacen ambas observaciones?
+    2. ¿Se puede afirmar que el filtro está limpio? Explica.
+    3. Propón una regla extra que haga que, cuando el filtro está sucio, el ventilador se apague automáticamente (para evitar recirculación de aire contaminado).
+
+!!!ejercicio:#Aplicaciones-5
+    ![](../../Temas/Aplicaciones/img/sistema.png align=right width=50%)Un servidor cuenta con los siguientes sensores/sistemas para controlar el comportamiento de los componentes críticos: 
+    * `Power_OK`: La fuente de alimentación entrega tensión adecuada.
+    * `RAM_OK`: El módulo de memoria pasa la prueba POST.
+    * `Disk_OK`: El controlador de disco detecta los discos y los monta.
+    * `Fan_OK`: Todos los ventiladores giran a la velocidad mínima requerida.
+    * `BIOS_Beep`: El BIOS emite el pitido de arranque (placa base viva).
+    * `CPU_OK`: El procesador supera la auto‑prueba de arranque.
+    * `Error_LED`: Se enciende el LED de error del chasis.
+    * `Syslog_OK`: El registro del sistema muestra “boot successful”.
+    El sistema está configurado para que se cumplan las siguientes condiciones:
+    * La fuente de alimentación encendida permite que el BIOS emita pitido.
+    * El pitido sin LED de error indica CPU funcional.
+    * Si la CPU y RAM son correctas entonces el arranque es exitoso.
+    * La fuente fallida provoca la activación del LED de error.
+    * La memoria defectuosa provoca la activación del LED de error.
+    * El Controlador de disco defectuoso provoca la activación del LED de error.
+    * Los ventiladores parados provocan la activación del LED de error.
+    * El LED de error indica que el arranque no fue exitoso.
+    * El registro exitoso descarta el LED de error.
+    Supongamos que el administrador ve lo siguiente en el servidor: la fuente de alimentación no está entregando tensión, la BIOS emite un pitido, y los ventiladores no giran.
+
+    ¿Qué diagnóstico puede hacer el administrador del sistema sobre el estado de los componentes del servidor?
+
+!!!ejercicio:#Aplicaciones-6
+    ![](../../Temas/Aplicaciones/img/enfermedades.png align=right width=50%)Se desea construir un pequeño sistema experto basado en Lógica Proposicional que ayude a un médico a inferir posibles enfermedades y tratamientos a partir de los síntomas, antecedentes y factores de riesgo de un paciente. El sistema debe ser capaz de:
+
+    * Representar enfermedades, síntomas, antecedentes, riesgos y tratamientos como variables proposicionales.
+    * Codificar una base de conocimiento compuesta por reglas de implicación que relacionen dichos conceptos.
+    * Procesar un conjunto de observaciones (síntomas y antecedentes) del paciente.
+    * Realizar inferencias mediante un algoritmo SAT (por ejemplo, DPLL) para responder preguntas del tipo “¿Se deduce que el paciente tiene X?” o “¿Existe alguna contradicción si afirmamos ¬Y?”.
+    * Enumerar todos los modelos (interpretaciones) compatibles con la base de conocimiento y las observaciones, de modo que se puedan observar diferentes diagnósticos posibles.
+
+    Define variables proposicionales (con nombres legibles) para los siguientes conceptos:
+
+    * Enfermedades: asma, gripe, covid, alergia.
+    * Síntomas: tos, fiebre, mialgia, disnea, estornudo.
+    * Antecedentes: fumador, asma previa.
+    * Tratamientos: responde a antivirales, responde a broncodilatadores.
+    * Riesgo: factor de riesgo general.
+
+    Construye la base de conocimiento con reglas aprendidas de los médicos:
+
+    * Reglas de síntomas comunes
+        * Si tiene tos y fiebre, entonces tiene gripe,
+        * Si tiene fiebre y mialgia, entonces tiene covid,
+        * Si tiene tos y estornudo, entonces tiene alergia,
+        * Si tiene disnea y fiebre, entonces tiene asma
+    * Reglas de antecedentes
+        * Si es fumador y tiene disnea, entonces tiene asma,
+        * Si tiene antecedentes de asma y tos, entonces tiene asma,
+    * Población de riesgo
+        * Si tiene factor de riesgo, entonces tiene covid,
+        * Si tiene factor de riesgo, entonces tiene asma,
+    * Diagnóstico implica respuesta a tratamiento
+        * Si tiene covid, entonces responde a antivirales,
+        * Si tiene asma, entonces responde a broncodilatadores,
+    * Síntomas incompatibles
+        * Si estornuda y tiene mialgia, entonces no puede tener alergia,
+        * Si tiene disnea y estornuda, entonces no puede tener gripe.
+    Responde a las siguientes preguntas:
+    1. Determina si, a partir de la base de conocimiento y las observaciones, se deduce que el paciente tiene asma.
+    2. Determina si se deduce que el paciente tiene covid.
+    3. Lista todos los modelos compatibles con la información disponible.
+    4. Verifica si surge una contradicción al afirmar que el paciente no responde a broncodilatadores.
+    5. Muestra los resultados de forma clara en la consola, indicando para cada pregunta el valor booleano obtenido o la lista de modelos.
+
+### Una codificación más pequeña: la codificación secuencial
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#ejercicios_parametrizables/algunos_operadores_auxiliares/una_codificaci%C3%B3n_m%C3%A1s_peque%C3%B1a_la_codificaci%C3%B3n_secuencial)
+
+!!!ejercicio:#Aplicaciones-11
+    1. Escribe a mano la codificación secuencial de «a lo sumo uno» para $v_1, v_2, v_3$ y comprueba, con la tabla de verdad o con DPLL, que cada modelo de las cláusulas da, olvidando las variables auxiliares, una valoración con a lo sumo una $v_i$ verdadera, y que cada una de esas valoraciones se puede extender a un modelo de las cláusulas.
+    2. ¿Por qué la codificación secuencial no sirve para comprobar que una fórmula con `at_most_one` es una tautología? Pon un ejemplo con JuLIus.
+    3. Resuelve el Sudoku del capítulo con las dos codificaciones (`cardinality = :sequential`) y con DPLL y CDCL. Compara el número de cláusulas y los tiempos.
+
+### Problema de las $N$ reinas
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#ejercicios_parametrizables/problema_de_las_n_reinas)
+
+!!!ejercicio:#Aplicaciones-7
+    Calcular las formas de colocar $N$ reinas en un tablero de $N×N$ de forma que no se ataquen entre sí.
+    
+    ![](../../Temas/Aplicaciones/img/8reinas.png width=300px)
+
+    Una reina ataca a cualquier otra pieza que se encuentre en su misma fila, columna o diagonal (principal o secundaria).
+
+    Nuestro objetivo no va a ser encontrar todas las posibles soluciones, sino únicamente dar una representación formal en una de las lógicas y usar un algoritmo como DPLL para encontrar una de las soluciones.
+
+### Sudoku
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#ejercicios_parametrizables/sudoku)
+
+!!!ejercicio:#Aplicaciones-8
+    El Sudoku es un popular juego de lógica que consiste en rellenar una cuadrícula de $9×9$ celdas con números del $1$ al $9$, de manera que cada fila, cada columna y cada una de las nueve subcuadrículas de $3×3$ contengan todos los números del $1$ al $9$ sin repetirse.
+
+    ![](../../Temas/Aplicaciones/img/sudoku.png width = 20%)
+
+    El objetivo es completar la cuadrícula siguiendo estas reglas, partiendo de una configuración inicial en la que algunas celdas ya están rellenas con números.
+
+### Coloreado de mapas
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#ejercicios_parametrizables/coloreado_de_mapas)
+
+!!!ejercicio:#Aplicaciones-9
+    Dado un mapa dividido en regiones, el problema de coloreado de mapas consiste en asignar un color a cada región de manera que no haya dos regiones adyacentes (que comparten una frontera común) con el mismo color. El objetivo es utilizar el menor número posible de colores para lograr esta tarea.
+
+    ![](../../Temas/Aplicaciones/img/map_coloring.png width = 40%)
+
+    $\quad$
+
+### Puzles Lógicos: El Puzle de la Cebra
+
+[→ En el capítulo](../../Temas/Aplicaciones/index.html#ejercicios_parametrizables/puzles_l%C3%B3gicos_el_puzle_de_la_cebra)
+
+!!!ejercicio:#Aplicaciones-10
+    También conocido como el **Acertijo de Einstein** (aunque parece que no tiene nada que ver con Einstein, salvo la fama de que había que ser muy inteligente para resolverlo), es un acertijo lógico que se ha convertido en estándar de muchos problemas lógicos similares que aparecían como juegos en las publicaciones de principio de S. XX (tal y como hoy aparecen crucigramas o sudokus).
+
+    Han surgido muchas variantes de este acertijo. La versión que daremos sustituye la cebra por un pez (algo más común en las casas que una cebra), pero el planteamiento es el mismo. Hay versiones en las que se sustituyen las marcas de cigarrillos por alguna otra característica con mejor valoración social, en las que se cambian nacionalidades por tipos de sombreros, se cambia el número de casa, su distribución (por ejemplo, formado un círculo), o se cambian las bebidas por marcas de whisky.
+
+    En este caso, nos dan cierta información acerca de las características de un pequeño barrio formado por 5 casas en línea, y consiste en deducir qué características tiene cada una de las casas. Se sabe que cada casa tiene exactamente un ocupante de una nacionalidad distinta, está pintada de un color distinto, vive una mascota distinta, el ocupante bebe una bebida distinta y fuma una marca de cigarrillos distinta. Además, cada característica aparece en exactamente una casa.
+
+    ![](../../Temas/Aplicaciones/img/cebra.png align=right width=40%)Las características son:
+
+    - **Nacionalidades**: Británico, Sueco, Danés, Noruego, Alemán.
+    - **Colores**: Rojo, Verde, Amarillo, Azul, Blanco.
+    - **Mascotas**: Perro, Pájaro, Gato, Caballo, Pez.
+    - **Bebidas**: Té, Café, Leche, Cerveza, Agua.
+    - **Cigarrillos**: Pall Mall, Dunhill, Blend, Blue Master, Prince.
+
+    y la información que nos dan es:
+
+    1. El británico vive en la casa roja. 
+    2. El sueco tiene un perro.
+    3. El danés bebe té.
+    4. La casa verde está inmediatamente a la izquierda de la casa blanca.
+    5. El dueño de la casa verde bebe café.
+    6. La persona que fuma Pall Mall tiene un pájaro.
+    7. El dueño de la casa amarilla fuma Dunhill.
+    8. El hombre en la casa del medio bebe leche.
+    9. El noruego vive en la primera casa.
+    10. El hombre que fuma Blend vive al lado del que tiene un gato.
+    11. El hombre que tiene un caballo vive al lado del que fuma Dunhill.
+    12. El hombre que fuma Blue Master bebe cerveza.
+    13. El alemán fuma Prince.
+    14. El noruego vive al lado de la casa azul.
+    15. El hombre que fuma Blend vive al lado del que bebe agua.
+
+    El puzle se llama **El Puzle de la Cebra** porque la pregunta final es: **¿Quién tiene la cebra como mascota?** (en nuestro caso: **¿Quién tiene el pez como mascota?**), aunque para poder responder a esta pregunta hay que situar correctamente todas las características en las casas.
+
+## Aplicaciones de la LPO
+
+Del capítulo [Aplicaciones de la LPO](../../Temas/AplicacionesLPO/index.html).
+
+### Bases de conocimiento: una familia
+
+[→ En el capítulo](../../Temas/AplicacionesLPO/index.html#bases_de_conocimiento_una_familia)
+
+!!!ejercicio:#AplicacionesLPO-1
+   Amplía la base de conocimiento de la familia del capítulo:
+   1. Añade reglas para $Hermano(x, y)$ («$x$ e $y$ tienen un progenitor común») y $Tio(x, y)$. ¿Qué problema aparece con $Hermano(luis, luis)$? Resuélvelo con la igualdad ($x ≠ y$).
+   2. Haz las consultas «¿quiénes son los nietos de Juan?» y «¿tiene Eva algún abuelo?», y obtén las respuestas de los unificadores de la refutación.
+   3. Añade la regla «todo el mundo tiene un padre», $∀x ∃y\, Padre(y, x)$. ¿Qué símbolo de Skolem aparece? ¿Sigue siendo decidible la base de conocimiento? Compruébalo con una consulta negativa.
+
+### Grafos
+
+[→ En el capítulo](../../Temas/AplicacionesLPO/index.html#grafos)
+
+!!!ejercicio:#AplicacionesLPO-2
+   Escribe fórmulas de primer orden para las siguientes propiedades de un grafo (con el predicado $Arista$ y, si hace falta, la igualdad) y evalúalas en el grafo del capítulo y en el ciclo de cinco nodos:
+   1. Todo nodo tiene al menos dos vecinos distintos.
+   2. Hay un nodo conectado con todos los demás.
+   3. El grafo no tiene caminos de longitud 2 (todo nodo tiene como mucho un vecino).
+   4. Hay al menos tres nodos.
+
+!!!ejercicio:#AplicacionesLPO-3
+   Usa las reglas de conectividad del capítulo para decidir qué nodos están conectados en el grafo de aristas $\{1-2,\ 3-4,\ 4-5,\ 5-3,\ 6-1\}$. Explica por qué, aunque la regla de transitividad es recursiva, la resolución y el procedimiento de Gilmore terminan siempre con estas bases de conocimiento.
+
+### Taxonomías y sistemas expertos
+
+[→ En el capítulo](../../Temas/AplicacionesLPO/index.html#taxonom%C3%ADas_y_sistemas_expertos)
+
+!!!ejercicio:#AplicacionesLPO-4
+   Con la taxonomía de animales del capítulo:
+   1. Añade los pingüinos, que son aves pero no vuelan. ¿Qué ocurre al consultar si un pingüino vuela? Explica el problema y propón una forma de arreglarlo modificando las reglas.
+   2. Añade lo necesario para que «hay un mamífero que no es un perro» sea consecuencia de la base de conocimiento.
+   3. ¿Por qué la consulta $∃x\, ¬Perro(x)$ no tiene respuesta afirmativa si no se añade nada? Relaciónalo con la hipótesis de mundo abierto.
+
+## JuLIus
+
+Del capítulo [JuLIus](../../Temas/JuLIus/index.html). Casi todos estos ejercicios necesitan JuLIus arrancado.
+
+### Arrancar la aplicación web
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#c%C3%B3mo_acceder_julius/arrancar_la_aplicaci%C3%B3n_web)
+
+!!!ejercicio:#JuLIus-1
+    Instala Julia y descarga el paquete de prácticas del libro. Arranca su servidor y espera a que diga que JuLIus está listo.
+    1. Recarga el capítulo de [JuLIus](../../Temas/JuLIus/index.html) y comprueba que sus widgets ya no dicen que muestran resultados guardados.
+    2. En el widget de la ley de De Morgan, escribe en su lugar la ley de absorción $p ∨ (p ∧ q) ↔ p$ y comprueba con la tabla de verdad que es una tautología.
+    3. Usa el enlace «Abrir en JuLIus» del widget y localiza en el Analizador las mismas herramientas.
+
+### Del texto a la fórmula
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#c%C3%B3mo_funciona/del_texto_la_f%C3%B3rmula)
+
+!!!ejercicio:#JuLIus-2
+    Añade, a mano, los paréntesis que faltan en las siguientes fórmulas, según las reglas de precedencia del capítulo de [Sintaxis y Semántica](../../Temas/SintaxisSemanticaLP/index.html#sintaxis_de_lp/reducci%C3%B3n_de_par%C3%A9ntesis):
+    $$¬p ∧ q → r \qquad,\qquad p → q → r \qquad,\qquad p ∨ q ∧ r ↔ s \qquad,\qquad ¬p ↔ q ∨ ¬r$$
+    Después, escríbelas en el Analizador usando solo caracteres ASCII (`!`, `&`, `|`, `->`, `<->`) y comprueba tus respuestas con el árbol de formación de cada una.
+
+!!!ejercicio:#JuLIus-3
+    En un tablero de $n × n$, sea $t(i,j)$ la variable que indica que hay una torre en la fila $i$ y la columna $j$.
+    1. Escribe una fórmula paramétrica que exprese que en cada fila hay exactamente una torre y en cada columna exactamente una.
+    2. Usa la herramienta de modelos con $n = 3$ para contar sus modelos. ¿Qué número esperabas? ¿Cuál será el número de modelos para un $n$ cualquiera?
+    3. ¿Por qué no es buena idea usar la tabla de verdad para $n = 5$? Encuentra un modelo para $n = 5$ con DPLL o con CDCL.
+
+### Respuestas, trazas y límites
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#c%C3%B3mo_funciona/respuestas_trazas_y_l%C3%ADmites)
+
+!!!ejercicio:#JuLIus-4
+    Considera el conjunto $Γ = \{P(a),\ ∀x\, (P(x) → P(f(x))),\ ¬Q(a)\}$.
+    1. Analiza su satisfactibilidad en el Analizador de primer orden. ¿La decide JuLIus? Si es así, ¿con qué método? ¿Por qué resolución no puede decidirla por saturación? (Piensa en el universo de Herbrand de $Γ$).
+    2. Encuentra a mano un modelo finito de $Γ$, escríbelo en el editor de estructuras y comprueba que todas las fórmulas son verdaderas en él.
+    3. Añade a $Γ$ la fórmula $∀x\, (P(x) → Q(x))$. ¿Qué responde ahora JuLIus? ¿Qué método lo decide?
+
+!!!ejercicio:#JuLIus-5
+    El **principio del palomar** dice que no es posible colocar $n+1$ palomas en $n$ nidos sin que dos palomas compartan nido. Siendo $c(i,j)$ la variable que indica que la paloma $i$ está en el nido $j$:
+    1. Escribe una fórmula paramétrica que exprese que cada paloma está en algún nido y que en cada nido hay como mucho una paloma, y comprueba que es insatisfactible para $n = 2, 3, 4$.
+    2. Aumenta $n$ hasta que DPLL alcance el límite de pasos del Analizador. ¿Qué ocurre con CDCL para ese mismo valor? ¿Y con un tablero?
+    3. Cambia los límites en **⚙ Settings** y comprueba hasta qué valor de $n$ es capaz de llegar cada algoritmo. Explica los resultados.
+
+### El Analizador
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#las_herramientas/el_analizador)
+
+!!!ejercicio:#JuLIus-6
+    Decide si $\{p → q,\ ¬q ∨ r,\ ¬r\} \models ¬p$:
+    1. A mano, por el método que prefieras.
+    2. En el Analizador, comparando en sus dos paneles la traza de DPLL con la de CDCL, y el tablero con la resolución. ¿Cuántas ramas tiene el tablero? ¿Cuántas resolventes calcula cada estrategia de resolución?
+    3. Copia la dirección de la página y explica qué información contiene. Modifícala a mano para que abra el mismo problema con las herramientas de formas normales y de modelos.
+
+!!!ejercicio:#JuLIus-7
+    Usa la herramienta de Herbrand del Analizador de primer orden con el conjunto $\{P(a),\ ∀x\, (P(x) → Q(f(x))),\ ¬Q(f(a))\}$.
+    1. Calcula a mano su universo de Herbrand y las instancias básicas de profundidad 0 y 1.
+    2. ¿A qué profundidad encuentra JuLIus un conjunto de instancias básicas insatisfactible? Comprueba que coincide con lo que da el procedimiento de Gilmore a mano.
+
+### Las herramientas guiadas
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#las_herramientas/las_herramientas_guiadas)
+
+!!!ejercicio:#JuLIus-8
+    Con el tablero guiado, en el nivel de ayuda 3, demuestra que $\{∀x\, (P(x) → Q(x)),\ ∃x\, P(x)\} \models ∃x\, Q(x)$. ¿Por qué conviene aplicar la regla $δ$ antes que la $γ$? Construye después el tablero aplicando primero la regla $γ$ y compara la longitud de ambos.
+
+!!!ejercicio:#JuLIus-9
+    Con la resolución guiada, en el nivel de ayuda 2, construye una refutación para el conjunto del Ejemplo 1 del capítulo de [JuLIus](../../Temas/JuLIus/index.html) ($\{p ∨ q, p → r, q → r\} \models r$) que use el menor número posible de resolventes. Repite el ejercicio con $\{∀x\, (H(x) → M(x)),\ H(s)\} \models M(s)$ e indica el unificador de cada paso.
+
+!!!ejercicio:#JuLIus-10
+    Con las formas normales guiadas, en el nivel 2, transforma $(p ↔ q) → r$ en forma normal conjuntiva, aplicando una ley en cada paso. Compara el resultado con la FNC que calcula el Analizador: ¿son la misma fórmula? ¿Son equivalentes? Justifica tu respuesta.
+
+!!!ejercicio:#JuLIus-11
+    En el explorador de la semántica, con la estructura del ejemplo del capítulo ($\{1, 2, 3\}$ y $R = \{(1,2), (2,3), (3,1)\}$):
+    1. Añade, con el ratón, el menor número de pares a $R$ para que $∃y ∀x\, R(x,y)$ sea verdadera. ¿Hay una única forma de hacerlo?
+    2. Juega al juego de evaluación afirmando que $∀x ∃y\, R(x,y)$ es **falsa** en la estructura original. ¿Puedes ganar? Explica por qué, en términos de las estrategias del verificador y del falsador.
+
+### El Cuaderno
+
+[→ En el capítulo](../../Temas/JuLIus/index.html#las_herramientas/el_cuaderno)
+
+!!!ejercicio:#JuLIus-12
+    En el Cuaderno, escribe una función que, dado $n$, construya las fórmulas del problema de las $n$ reinas del Ejemplo 2 del capítulo de [JuLIus](../../Temas/JuLIus/index.html) (usa `parse_premises` con el parámetro `n`) y devuelva si tienen solución. Úsala para $n = 1, \ldots, 8$.
+    1. ¿Para qué valores de $n$ no hay solución?
+    2. Dibuja con **◇ Data flow** el flujo de datos de tu cuaderno.
+    3. Guárdalo como fichero `.jl` y ejecútalo en VS Code con la librería `PropositionalLogic`. ¿Qué has tenido que cambiar?
+
