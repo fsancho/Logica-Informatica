@@ -71,3 +71,4 @@ paquete = { orden = ["julia", "--startup-file=no", "distribucion/crear_zip.jl", 
 
 [portal]
 area = ["Informática", "Matemáticas"]
+portada = "img/portada.png"
