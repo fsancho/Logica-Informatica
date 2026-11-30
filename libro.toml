@@ -67,3 +67,7 @@ entorno = { JULIUS_NO_BROWSER = "1", JULIUS_ORIGINS = "{web}" }
 salud = "http://127.0.0.1:8000/api/health"
 espera = 900
 paquete = { orden = ["julia", "--startup-file=no", "distribucion/crear_zip.jl", "--destino", "{destino}"] }
+
+
+[portal]
+area = ["Informática", "Matemáticas"]
