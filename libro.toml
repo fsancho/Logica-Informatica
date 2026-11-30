@@ -31,7 +31,7 @@ url = "https://fsancho.github.io/Logica-Informatica/"
 # webs a las que el servidor del libro permite ejecutar código (además de él mismo)
 origenes = ["https://fsancho.github.io"]
 # lo que NO se publica, además de lo que nunca se publica (herramientas, notas de trabajo, entorno…): comodines desde la raíz
-excluir = ["Soluciones/*"]
+excluir = ["Soluciones/*", "img/portada_original.png"]
 # scripts propios del libro, que md/tema.js carga en todas las páginas (rutas desde la raíz): los widgets de JuLIus
 # (md/julius/, copia de JuLIus/embed) y su adaptador a markdeep 2
 scripts = ["md/julius/julius-embed.js", "md/libro/julius-libro.js"]
@@ -71,4 +71,4 @@ paquete = { orden = ["julia", "--startup-file=no", "distribucion/crear_zip.jl", 
 
 [portal]
 area = ["Informática", "Matemáticas"]
-portada = "img/portada.png"
+portada = "img/portada.jpg"

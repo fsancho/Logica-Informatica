@@ -17,14 +17,14 @@
    "Matemáticas"
   ],
   "palabras": [],
-  "portada": "img/portada.png"
+  "portada": "img/portada.jpg"
  },
  "cifras": {
   "capitulos": 13,
   "conceptos": 125,
   "bloques_ejecutables": 153,
   "practicas": 10,
-  "imagenes": 59
+  "imagenes": 60
  },
  "bloques": [
   {
