@@ -57,14 +57,18 @@ lectores = "Interesados en aprender los fundamentos de la Lógica con conocimien
 
 # SERVIDORES ACOMPAÑANTES (Julia/Servidor/src/acompanantes.jl): arrancar.jl (también desde el panel) lanza JuLIus en
 # segundo plano y lo cierra al parar, así el lector arranca una sola cosa; empaquetar.jl mete en el paquete la versión de
-# JuLIus para alumnos (sin soluciones ni generador de ejercicios), que prepara su propio distribucion/crear_zip.jl
+# JuLIus para alumnos (sin soluciones ni generador de ejercicios), que prepara su propio distribucion/crear_zip.jl.
+# Puerto: el primero libre entre el 8000 y el 8009 (en algunos ordenadores el 8000 está ocupado o reservado); los widgets
+# lo buscan en el mismo rango (JuLIus/embed/julius-embed.js) y JuLIus se reconoce por «JuLIusWeb» en su salud.
 [[servidores]]
 nombre = "JuLIus"
 descripcion = "los widgets y la aplicación web de lógica"
 carpeta = "JuLIus"
-orden = ["julia", "--startup-file=no", "web/start.jl"]
+orden = ["julia", "--startup-file=no", "web/start.jl", "{puerto}"]
 entorno = { JULIUS_NO_BROWSER = "1", JULIUS_ORIGINS = "{web}" }
-salud = "http://127.0.0.1:8000/api/health"
+puertos = [8000, 8009]
+salud = "http://127.0.0.1:{puerto}/api/health"
+reconocer = "JuLIusWeb"
 espera = 900
 paquete = { orden = ["julia", "--startup-file=no", "distribucion/crear_zip.jl", "--destino", "{destino}"] }
 

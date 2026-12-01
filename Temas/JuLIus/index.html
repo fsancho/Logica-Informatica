@@ -104,6 +104,9 @@ También se puede arrancar JuLIus por sí solo, sin el servidor del libro, desde
 
 En ese caso se abre una ventana propia que muestra el avance en cuatro pasos (comprobar los paquetes, cargar las librerías, preparar las páginas y arrancar) y, al terminar, el navegador en la dirección `http://127.0.0.1:8000`.
 
+!!!note: Si el puerto 8000 está ocupado
+   En algunos ordenadores (los de un aula, por ejemplo) el puerto 8000 lo usa otro programa, o Windows lo reserva. Entonces JuLIus usa el siguiente libre, hasta el 8009, y lo dice en su ventana (`JuLIus is running at http://127.0.0.1:8001`, por ejemplo). Las páginas del libro lo buscan en esos puertos, así que sus widgets y sus enlaces a JuLIus funcionan igual. Lo mismo hace el servidor del libro, entre el 8100 y el 8119. Si estuvieran ocupados todos, la ventana lo dice al empezar e indica cómo averiguar por qué.
+
 !!!att: No cierres la ventana del servidor mientras uses JuLIus
    Esa ventana (la del servidor del libro o la de JuLIus) **es el servidor**: tanto la aplicación web como los widgets del libro le piden a él cada resultado. Para terminar, basta cerrarla (o pulsar `Ctrl+C` en ella).
 
@@ -137,7 +140,7 @@ Para usar JuLIus no es necesario conocer su funcionamiento interno, pero entende
 
 ### Un servidor en tu ordenador
 
-Al arrancar JuLIus se pone en marcha un pequeño **servidor web escrito en Julia** que carga las dos librerías y espera peticiones en la dirección `127.0.0.1:8000`, que solo es accesible desde el propio ordenador. Las páginas (las de la aplicación web y las del libro) están escritas en JavaScript y no saben nada de lógica: se limitan a enviar al servidor lo que escribe el usuario y a dibujar lo que este les devuelve.
+Al arrancar JuLIus se pone en marcha un pequeño **servidor web escrito en Julia** que carga las dos librerías y espera peticiones en la dirección `127.0.0.1:8000` (o en el siguiente puerto libre), que solo es accesible desde el propio ordenador. Las páginas (las de la aplicación web y las del libro) están escritas en JavaScript y no saben nada de lógica: se limitan a enviar al servidor lo que escribe el usuario y a dibujar lo que este les devuelve.
 
 ```diagram
 +--------------+    petición: fórmulas     +------------------+

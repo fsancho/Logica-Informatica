@@ -95,6 +95,7 @@ Cuando haya un paquete nuevo, las páginas te avisarán (abajo a la derecha) al 
 
 * **"julia" no se reconoce como un comando**: Julia no está instalado, o la terminal se abrió antes de instalarlo. Cierra todas las terminales (y el `arrancar.bat`) y vuelve a probar; si sigue fallando, reinstala Julia (paso 1).
 * **La primera vez tarda mucho en arrancar**: está descargando e instalando paquetes. Con una conexión lenta puede pasar de diez minutos. No cierres la ventana.
-* **Error porque el puerto 8100 está ocupado**: ya tienes otro servidor del libro abierto (quizá en otra ventana). Usa ese, o ciérralo antes de arrancar otro.
+* **El servidor dice que el puerto 8100 está ocupado**: no pasa nada; usa el siguiente libre (hasta el 8119) y las páginas lo encuentran solas. Si ya tenías abierto el servidor del libro (quizá en otra ventana), lo reconoce y usa ese.
+* **El servidor dice que están ocupados todos los puertos del 8100 al 8119**: los usan otros programas, o Windows los reserva. La ventana dice cómo comprobarlo; avisa a tu profesor.
 * **Los bloques dicen que arranques el servidor, aunque está en marcha**: recarga la página. Si sigue igual, comprueba que aceptaste el permiso de red local del navegador (en Chrome, en el icono que hay a la izquierda de la dirección de la página).
 * **Un bloque tarda demasiado**: púlsale **■ Detener** (o espera: se corta solo a los $60$ segundos). Julia se reinicia y la sesión de la página empieza de cero.

@@ -1,6 +1,6 @@
 /* =====================================================================
    markdeep-plus.js — numeración automática y referencias cruzadas
-   del sistema de libros vivos (se configura para cada libro con libro.toml)
+   del sistema de códices (se configura para cada libro con libro.toml)
    Se carga JUSTO ANTES de markdeep. En el libro lo carga el tema md/tema.js
    (Markdeep 2); a mano sería, en la primera línea:
        <meta charset="utf-8" lang="es"><script src="..\..\md\markdeep-plus.js"></script><script src="...markdeep2.min.js" markdeep="2"></script><plaintext>
@@ -102,6 +102,9 @@ function procesar() {
         ejemplo: 'Ejemplo',
         def: 'Definición',
         teorema: 'Teorema',
+        lema: 'Lema',
+        proposicion: 'Proposición',
+        corolario: 'Corolario',
         alg: 'Algoritmo',
         demo: 'Demostración',
         note: 'Nota',
@@ -113,7 +116,7 @@ function procesar() {
 
     // Tipos que son ENUNCIADOS FORMALES: su título numerado se escribe como en los libros
     // (ver la sección 7 de newsmag2.css), no como «Definición 4: Satisfactibilidad»
-    var FORMALES = { def: 1, teorema: 1, alg: 1, ejemplo: 1, demo: 1 };
+    var FORMALES = { def: 1, teorema: 1, lema: 1, proposicion: 1, corolario: 1, alg: 1, ejemplo: 1, demo: 1 };
     // Una página puede añadir otros: markdeepPlusOptions = {formales: ['ejercicio']} (la hoja de
     // ejercicios: «Ej. 3 (Título).» en línea con el enunciado, sin caja)
     (opciones.formales || []).forEach(function (t) { FORMALES[String(t).toLowerCase()] = 1; });

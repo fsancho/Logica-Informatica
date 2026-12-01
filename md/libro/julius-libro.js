@@ -17,24 +17,38 @@
     var hecho = false;
     trasDibujar(function () { if (!hecho) { hecho = true; unaVezPorBloque(); arrancar(); enlacesALaAplicacion(); } });
 
-    // Los enlaces a la APLICACIÓN de JuLIus (la tarjeta «JuLIus» de los Recursos de la portada): la aplicación está en el
-    // ordenador del lector (JULIUS_API, 127.0.0.1:8000) y solo mientras está en marcha. El enlace va de entrada a donde
-    // dice su href (cómo arrancarla); si JuLIus responde, pasa a la aplicación (data-julius-app, una ruta suya: "/",
-    // "/notebook"…) y su descripción, a la de data-julius-desc.
+    // Los enlaces a la APLICACIÓN de JuLIus: la aplicación está en el ordenador del lector y solo mientras está en marcha,
+    // en el primer puerto libre entre el 8000 y el 8009 (JuLIus/web/start.jl): julius-embed.js la busca y deja la
+    // promesa window.JULIUS_FOUND (su dirección, o null). Con ella:
+    //  - los enlaces con data-julius-app (las tarjetas de la portada y de la página de Prácticas) van de entrada a donde
+    //    dice su href (cómo arrancarla); si JuLIus está en marcha, pasan a la aplicación (data-julius-app, una ruta suya:
+    //    "/", "/notebook?practice=P3"…) y su descripción, a la de data-julius-desc;
+    //  - los enlaces escritos en el texto a http://127.0.0.1:8000/… (las notas «Ejercicios» de los capítulos) pasan al
+    //    puerto en que esté, si no es el 8000.
     function enlacesALaAplicacion() {
-        var enlaces = document.querySelectorAll('a[data-julius-app]');
-        if (!enlaces.length || !window.fetch) { return; }
-        var base = (window.JULIUS_API || 'http://127.0.0.1:8000').replace(/\/$/, '');
-        fetch(base + '/api/health', {cache: 'no-store'}).then(function (r) {
-            if (!r.ok) { return; }
-            enlaces.forEach(function (a) {
+        if (!window.fetch) { return; }
+        var hallado = window.JULIUS_FOUND || comprobar(window.JULIUS_API || 'http://127.0.0.1:8000');
+        hallado.then(function (base) {
+            if (!base) { return; }                          // (sin JuLIus: los enlaces se quedan como están)
+            base = base.replace(/\/$/, '');
+            document.querySelectorAll('a[data-julius-app]').forEach(function (a) {
                 a.href = base + a.getAttribute('data-julius-app');
                 a.target = '_blank';
                 var desc = a.querySelector('.desc');
                 if (desc && a.getAttribute('data-julius-desc')) { desc.textContent = a.getAttribute('data-julius-desc'); }
                 a.classList.add('julius-en-marcha');
             });
-        }).catch(function () { /* (sin JuLIus: el enlace se queda como está) */ });
+            document.querySelectorAll('a[href^="http://127.0.0.1:8000/"]').forEach(function (a) {
+                a.href = base + a.getAttribute('href').slice('http://127.0.0.1:8000'.length);
+            });
+        });
+    }
+
+    // (con una copia de los widgets anterior a JULIUS_FOUND: ¿responde JuLIus en esa dirección?)
+    function comprobar(base) {
+        return fetch(base + '/api/health', {cache: 'no-store'})
+            .then(function (r) { return r.ok ? base : null; })
+            .catch(function () { return null; });
     }
 
     // markdeep 2 pone la clase del bloque («~~~~ none julius») en DOS elementos: un div que envuelve el <pre> y el div

@@ -19,10 +19,19 @@
   "use strict";
 
   const HERE = document.currentScript.src.replace(/[^/]*$/, "");
-  const VERSION = "0.4.32";                          // (put by embed/build.jl: the version of the web)
+  const VERSION = "0.4.33";                          // (put by embed/build.jl: the version of the web)
   const file = name => `${HERE}${name}?v=${VERSION}`;      // so that the browser does not keep old copies
-  window.JULIUS_API = window.JULIUS_API || "http://127.0.0.1:8000";
-  const SERVER = window.JULIUS_API;
+  // Where JuLIus is: the address the page gives (window.JULIUS_API) or, if none, the first port from 8000 to 8009 where
+  // a JuLIus answers: web/start.jl takes the first free one, and 8000 is taken on some computers (another program, or a
+  // port that Windows keeps for itself). 8000 is asked first, and the port found last time, so that the usual case
+  // tries no closed ports; then the others, all at once (a closed port answers at once). window.JULIUS_FOUND is a
+  // promise of the address (or null, without JuLIus), for other scripts of the page (links to the application…).
+  const JULIUS_PORTS = [8000, 8001, 8002, 8003, 8004, 8005, 8006, 8007, 8008, 8009];
+  const GIVEN = window.JULIUS_API;
+  let SERVER = GIVEN || "http://127.0.0.1:8000";
+  window.JULIUS_API = SERVER;
+  const FOUND = findServer();
+  window.JULIUS_FOUND = FOUND;
 
   const css = document.createElement("link");
   css.rel = "stylesheet";
@@ -47,20 +56,46 @@
     });
   }
 
-  async function serverUp() {
+  /** Does a JuLIus answer at `base`? (a long wait: a JuLIus that has just started compiles its first answer) */
+  async function isJulius(base) {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 15000);
     try {
-      const r = await fetch(SERVER + "/api/health");
-      return (await r.json()).ok === true;
+      const j = await (await fetch(base + "/api/health", { signal: stop.signal })).json();
+      return j.ok === true && (j.app === "JuLIusWeb" || j.app === undefined);
     } catch {
       return false;
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  /** The address of the JuLIus of this computer, or null (it also sets window.JULIUS_API and SERVER). */
+  async function findServer() {
+    const found = base => { SERVER = base; window.JULIUS_API = base; remember(base); return base; };
+    if (GIVEN) return (await isJulius(GIVEN)) ? GIVEN : null;
+    const url = p => `http://127.0.0.1:${p}`;
+    const first = [...new Set([recalled(), JULIUS_PORTS[0]].filter(p => JULIUS_PORTS.includes(p)))];
+    for (const p of first) if (await isJulius(url(p))) return found(url(p));
+    const rest = JULIUS_PORTS.filter(p => !first.includes(p));
+    const answers = await Promise.all(rest.map(p => isJulius(url(p))));
+    const k = answers.indexOf(true);
+    return k >= 0 ? found(url(rest[k])) : null;
+  }
+
+  // The port found last time, in this tab (sessionStorage may be missing or blocked: then nothing is remembered)
+  function recalled() {
+    try { return parseInt(sessionStorage.getItem("julius-port"), 10) || null; } catch { return null; }
+  }
+  function remember(base) {
+    try { sessionStorage.setItem("julius-port", new URL(base).port); } catch { /* nothing */ }
   }
 
   async function start() {
     const blocks = [...document.querySelectorAll(".julius")].map(div => ({ div, pre: div.closest("pre") || div }));
     if (!blocks.length) return;
     await loadScript(file("texts.js"));                 // the texts (also for the note when there is no server)
-    const up = await serverUp();
+    const up = (await FOUND) !== null;                  // (common.js, loaded below, takes window.JULIUS_API as its base)
     const saved = !up && await loadSnapshot();           // without JuLIus: the answers saved next to the page, if any
     window.JULIUS_OFFLINE = !up;                         // (api() in common.js answers from them)
     if (up || saved) {
