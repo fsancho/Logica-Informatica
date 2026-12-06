@@ -232,7 +232,7 @@
  },
  "lp.formula": {
   "fecha": "2026-11-28 13:14",
-  "huella": "2f76cec4bd4d",
+  "huella": "79233c88d9e3",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "El conjunto de las fórmulas proposicionales, $PROP$, es el menor conjunto de expresiones sobre el alfabeto proposicional que contiene las variables ($VP \\subseteq PROP$) y es cerrado bajo las conectivas: si $F \\in PROP$, entonces $\\neg F \\in PROP$, y si $F, G \\in PROP$, entonces $(F \\wedge G)$, $(F \\vee G)$, $(F \\to G)$ y $(F \\leftrightarrow G)$ pertenecen a $PROP$. Es una definición constructiva y recursiva: partiendo de las fórmulas más pequeñas, las variables, se obtienen fórmulas mayores aplicando una conectiva a una o dos fórmulas ya construidas, según su aridad. Las conectivas binarias encierran el resultado entre paréntesis; la negación, no. Así, $(p \\to q) \\vee (\\neg q \\wedge r)$ es una fórmula bien formada, mientras que $p \\neg \\wedge q$ no lo es."
@@ -260,7 +260,7 @@
  },
  "lp.logica_proposicional": {
   "fecha": "2026-11-28 13:14",
-  "huella": "2f76cec4bd4d",
+  "huella": "79233c88d9e3",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "En la Lógica Proposicional (LP, o PL por *Propositional Logic*) las expresiones se construyen con un alfabeto de tres tipos de símbolos: un conjunto infinito numerable $VP$ de variables proposicionales ($p$, $q$, $r$, $s$, …, $p_1$, $p_2$, …), que representan afirmaciones atómicas, verdaderas o falsas y no descomponibles; las conectivas $\\neg$ (negación, unaria), $\\vee$ (disyunción), $\\wedge$ (conjunción), $\\to$ (implicación) y $\\leftrightarrow$ (doble implicación), binarias, que construyen expresiones complejas a partir de otras más simples; y los paréntesis $($ y $)$ como símbolos auxiliares para agrupar según el orden de aplicación. No toda combinación de símbolos es correcta: solo lo son las fórmulas bien formadas. Por ejemplo, $(p \\to q) \\vee (\\neg q \\wedge r)$ es una fórmula, mientras que $p \\neg \\wedge q$ no lo es."
@@ -281,7 +281,7 @@
  },
  "lp.refutacion": {
   "fecha": "2026-11-28 13:14",
-  "huella": "addca8bb2a02a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
+  "huella": "664a16440f99a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Cuando una cláusula $C$ se obtiene de un conjunto $S$ por aplicación sucesiva de la regla de resolución, se escribe $S ⊢_r C$ (deducción por resolución); el caso particular $S ⊢_r \\square$, deducir la cláusula vacía, es una refutación. La deducción por resolución es correcta ($S ⊢_r C ⇒ S \\models C$), no es completa (por ejemplo, $\\{p\\} \\models \\{p, q\\}$ pero $\\{p\\} ⊬_r \\{p, q\\}$) y es refutacionalmente completa: $S ⊢_r \\square ⇔ S \\models \\square$, es decir, $S$ es insatisfactible exactamente cuando se refuta. Como la consecuencia lógica se reduce a la satisfactibilidad, esto basta: para comprobar $S \\models s$ se refuta $S ∪ \\{¬s\\}$."
@@ -295,7 +295,7 @@
  },
  "lp.resolucion": {
   "fecha": "2026-11-28 13:14",
-  "huella": "addca8bb2a02a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
+  "huella": "664a16440f99a0cf33f5d3f3373a1180e1ffb5414f6ab7c3",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Si $C_1 = \\{L_1, …, L_n, L\\}$ y $C_2 = \\{M_1, …, M_k, L^c\\}$ contienen un par de literales complementarios, su resolvente respecto de $L$ es $res_L(C_1, C_2) = \\{L_1, …, L_n, M_1, …, M_k\\}$, y $Res(C_1, C_2)$ es el conjunto de las resolventes respecto de todos los pares complementarios. Por ejemplo, con $C_1 = \\{p, q, ¬r\\}$ y $C_2 = \\{¬p, r, s\\}$, $Res(C_1, C_2) = \\{\\{q, ¬r, r, s\\}, \\{p, ¬p, q, s\\}\\}$. La regla generaliza Modus Ponens, Modus Tollens y Encadenamiento, que en forma clausal cancelan un literal con su complementario y conservan los restantes. Es correcta: si $C ∈ Res(C_1, C_2)$, entonces $\\{C_1, C_2\\} \\models C$."
@@ -456,7 +456,7 @@
  },
  "lpo.formula_cerrada": {
   "fecha": "2026-11-28 13:14",
-  "huella": "07a228a0fab8",
+  "huella": "820b030ad514",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Una fórmula es cerrada si no contiene variables libres, es decir, si todas las ocurrencias de todas sus variables son ligadas, como $∀x\\, (x < \\boldsymbol{1} ∨ x = \\boldsymbol{0})$ u $O(Cesar, Marco)$; no lo es $∀x\\, L(x, Cesar) ∨ O(Cesar, x)$, donde la segunda $x$ es libre. Una fórmula es abierta si no contiene cuantificadores, y entonces todas sus variables son libres, como $P(x) ↔ ¬IA(f(x), Marco)$. Los dos conceptos no son opuestos: una fórmula sin cuantificadores ni variables, como $(\\boldsymbol{0} < \\boldsymbol{1}) → (s(\\boldsymbol{0}) < s(\\boldsymbol{1}))$, es abierta y cerrada a la vez. En los términos, que no tienen cuantificadores, toda variable es libre, y un término es cerrado si no contiene ninguna variable, como $s(\\boldsymbol{1})$ o $\\boldsymbol{0} + \\boldsymbol{1}$."
@@ -498,7 +498,7 @@
  },
  "lpo.lenguaje": {
   "fecha": "2026-11-28 13:14",
-  "huella": "a865d90cccb6a072e738dca0a6f27de80ceb7d5991d9937307a228a0fab82bd278dee7d0",
+  "huella": "a865d90cccb6a072e738dca0a6f27de80ceb7d5991d99373820b030ad5142bd278dee7d0",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "A diferencia de la LP, cada lenguaje de primer orden puede tener símbolos propios del dominio sobre el que habla. Consta de símbolos lógicos, comunes a todos (variables $x, y, x_1, …$, que identifican objetos y no tienen valor de verdad; las conectivas $\\neg, \\wedge, \\vee, \\rightarrow, \\leftrightarrow$; los cuantificadores $\\exists$ y $\\forall$, y los paréntesis), y de símbolos no lógicos: constantes $L_C$, símbolos de función $L_F$ y símbolos de predicado $L_P$, cada uno con su aridad. Los predicados de aridad $0$ actúan como símbolos proposicionales. Si se incluye el símbolo de igualdad $=$, se habla de lenguajes de primer orden con igualdad. Con estos símbolos se construyen términos, que hablan de objetos, y fórmulas, que expresan afirmaciones. Por ejemplo, $L_A = \\{\\boldsymbol{0}, \\boldsymbol{1}, Par^{1}, <^{2}, =^{2}, s^{1}, +^{2}\\}$, donde los superíndices indican la aridad."
@@ -603,7 +603,7 @@
  },
  "lpo.variables_libres": {
   "fecha": "2026-11-28 13:14",
-  "huella": "07a228a0fab8",
+  "huella": "820b030ad514",
   "modelo": "claude-opus-5-5",
   "revisado": true,
   "texto": "Una ocurrencia de una variable es *ligada* cuando pertenece al subárbol que cuelga de un cuantificador sobre esa variable en el árbol de formación, y libre en otro caso. Una variable $x$ es libre en una fórmula $F$ si tiene alguna ocurrencia libre en $F$, y ligada si tiene alguna ocurrencia ligada, así que puede ser ambas cosas a la vez. En $∀x\\, (P(x,y) → ∃y\\, R(y,x))$, $x$ es exclusivamente ligada, mientras que $y$ es libre (su ocurrencia en $P(x,y)$) y ligada (su ocurrencia en $R(y,x)$). Para evitar ambigüedades, cuando una misma variable aparece libre y ligada, o ligada por cuantificadores distintos, se renombran las variables sin cambiar el sentido de la fórmula, por ejemplo escribiendo $∃z_1$ en lugar de un segundo $∃z$."
