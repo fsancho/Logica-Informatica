@@ -1,7 +1,7 @@
 /* =====================================================================
    julius-libro.js — arranca los widgets de JuLIus en las páginas de ESTE libro (script propio del libro)
 
-   Los widgets (md/julius/, copiados de JuLIus con `julia JuLIus/embed/build.jl md/julius`) se preparan en
+   Los widgets (md/libro/julius/, copiados de JuLIus con `julia JuLIus/embed/build.jl md/libro/julius`) se preparan en
    markdeepOptions.onLoad, que llamaba el markdeep modificado de la web de la asignatura. En este libro las páginas
    usan markdeep 2, que solo llama a UN postRenderCallback: el despachador común window.libroTrasDibujar del sistema.
    Este script, que se carga DESPUÉS de julius-embed.js (libro.toml, [web] scripts), apunta en ese despachador la
