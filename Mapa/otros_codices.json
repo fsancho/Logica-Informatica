@@ -1,0 +1,473 @@
+{
+ "en_portal": true,
+ "portal": "https://codicarium.eu/",
+ "nota": "",
+ "conceptos": {
+  "aplpo.base_conocimiento": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Agente lógico",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#agentes_l%C3%B3gicos"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Programa lógico",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#programaci%C3%B3n_l%C3%B3gica_un_miniprolog"
+   }
+  ],
+  "aplpo.datalog": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Encadenamiento hacia delante",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/otros_m%C3%A9todos_de_inferencia/cl%C3%A1usulas_de_horn_y_encadenamiento"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Encadenamiento hacia delante en LPO",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#encadenamiento_hacia_delante"
+   }
+  ],
+  "aplpo.mundo_abierto": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Hipótesis del mundo abierto",
+    "capitulo": "Representación del Conocimiento",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Representacion_Conocimiento/index.html#l%C3%B3gicas_descriptivas/individuos_y_el_mundo_abierto"
+   }
+  ],
+  "aplpo.respuesta_unificacion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Programa lógico",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#programaci%C3%B3n_l%C3%B3gica_un_miniprolog"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Resolución SLD",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#programaci%C3%B3n_l%C3%B3gica_un_miniprolog/resoluci%C3%B3n_sld"
+   }
+  ],
+  "aplpo.taxonomia": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Subsunción y clasificación",
+    "capitulo": "Representación del Conocimiento",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Representacion_Conocimiento/index.html#l%C3%B3gicas_descriptivas/tbox_y_abox"
+   }
+  ],
+  "app.coloreado": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Coloreado de mapas",
+    "capitulo": "Satisfacción de Restricciones",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html"
+   }
+  ],
+  "app.n_reinas": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Problema de las N reinas",
+    "capitulo": "Satisfacción de Restricciones",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html#definici%C3%B3n_formal_de_csp/algunos_ejemplos_cl%C3%A1sicos"
+   }
+  ],
+  "app.sudoku": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Sudoku como CSP",
+    "capitulo": "Satisfacción de Restricciones",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html#m%C3%A9todos_de_resoluci%C3%B3n/consistencia_de_arcos_ac3/mantener_la_arcoconsistencia_durante_la_b%C3%BAsqueda_mac"
+   }
+  ],
+  "jl.modulos": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Módulos",
+    "capitulo": "Programar en Julia",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Programar_en_Julia/index.html#paquetes/m%C3%B3dulos"
+   }
+  ],
+  "jl.multiple_dispatch": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Despacho múltiple",
+    "capitulo": "Programar en Julia",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Programar_en_Julia/index.html#funciones/dispatch"
+   }
+  ],
+  "jl.orden_superior": [
+   {
+    "tipo": "relacionado",
+    "libro": "NetLogo",
+    "nombre": "Aplicar a cada elemento (map)",
+    "capitulo": "Uso avanzado de listas",
+    "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#iteraciones_sobre_listas"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "NetLogo",
+    "nombre": "Filtrado de listas (filter)",
+    "capitulo": "Uso avanzado de listas",
+    "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#filtrado_de_listas"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "NetLogo",
+    "nombre": "Procedimientos anónimos",
+    "capitulo": "Uso avanzado de listas",
+    "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#procedimientos_an%C3%B3nimos"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "NetLogo",
+    "nombre": "Reducción de listas (reduce)",
+    "capitulo": "Uso avanzado de listas",
+    "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#iteraciones_sobre_listas"
+   }
+  ],
+  "lp.clausula": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Cláusula y forma clausal",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales/cl%C3%A1usulas"
+   }
+  ],
+  "lp.clausula_vacia": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Cláusula y forma clausal",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales/cl%C3%A1usulas"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Regla de resolución",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/otros_m%C3%A9todos_de_inferencia/resoluci%C3%B3n"
+   }
+  ],
+  "lp.clausulas_horn": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Cláusula de Horn",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/otros_m%C3%A9todos_de_inferencia/cl%C3%A1usulas_de_horn_y_encadenamiento"
+   }
+  ],
+  "lp.consecuencia_logica": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Consecuencia lógica",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   }
+  ],
+  "lp.dpll": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Algoritmo DPLL",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/dpll"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Propagación de unidades",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/dpll"
+   }
+  ],
+  "lp.equivalencia": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Fórmulas equivalentes",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/f%C3%B3rmulas_equivalentes"
+   }
+  ],
+  "lp.estrategias_resolucion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Propagación de unidades",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/dpll"
+   }
+  ],
+  "lp.fnc_fnd": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Formas normales (FNC y FND)",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales"
+   }
+  ],
+  "lp.formalizacion": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Formalización en Lógica Proposicional",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica/representaci%C3%B3n_en_l%C3%B3gica_proposicional"
+   }
+  ],
+  "lp.formula": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Lógica Proposicional",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica"
+   }
+  ],
+  "lp.leyes_algebra": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Fórmulas equivalentes",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/f%C3%B3rmulas_equivalentes"
+   }
+  ],
+  "lp.literal": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Literal",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales"
+   }
+  ],
+  "lp.literal_puro": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Literal puro",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/dpll"
+   }
+  ],
+  "lp.logica_proposicional": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Lógica Proposicional",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica"
+   }
+  ],
+  "lp.problema_sat": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Problema SAT",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   }
+  ],
+  "lp.resolucion": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Regla de resolución",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/otros_m%C3%A9todos_de_inferencia/resoluci%C3%B3n"
+   }
+  ],
+  "lp.satisfactibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Problema SAT",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Satisfactibilidad, tautología y modelo",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   }
+  ],
+  "lp.tabla_verdad": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Tabla de verdad",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica"
+   }
+  ],
+  "lp.tautologia": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Satisfactibilidad, tautología y modelo",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   }
+  ],
+  "lp.teorema_consecuencia": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Consecuencia lógica por reducción al absurdo",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   }
+  ],
+  "lp.transformacion_fn": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Paso a forma normal",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales"
+   }
+  ],
+  "lp.valoracion": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Valoración y evaluación",
+    "capitulo": "Lógica Proposicional",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica"
+   }
+  ],
+  "lpo.algoritmo_umg": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Algoritmo de unificación",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#unificaci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Comprobación de ocurrencia",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#unificaci%C3%B3n"
+   }
+  ],
+  "lpo.completitud_semidecidibilidad": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Semidecidibilidad de la LPO",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sem%C3%A1ntica"
+   }
+  ],
+  "lpo.forma_skolem": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Skolemización",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#resoluci%C3%B3n_en_primer_orden"
+   }
+  ],
+  "lpo.formula": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Términos y fórmulas",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sintaxis"
+   }
+  ],
+  "lpo.formula_cerrada": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Variables libres y ligadas; sentencia",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sintaxis"
+   }
+  ],
+  "lpo.l_estructura": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Estructura (interpretación)",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sem%C3%A1ntica"
+   }
+  ],
+  "lpo.lenguaje": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Lenguaje de primer orden",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sintaxis"
+   }
+  ],
+  "lpo.resolucion_no_restringida": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Completitud de la refutación por resolución",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#resoluci%C3%B3n_en_primer_orden"
+   }
+  ],
+  "lpo.sustitucion": [
+   {
+    "tipo": "mismo",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Sustitución",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#unificaci%C3%B3n"
+   }
+  ],
+  "lpo.termino": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Términos y fórmulas",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sintaxis"
+   }
+  ],
+  "lpo.unificacion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Inteligencia Artificial en Julia",
+    "nombre": "Unificador más general",
+    "capitulo": "Lógica de Primer Orden",
+    "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#unificaci%C3%B3n"
+   }
+  ]
+ }
+}
