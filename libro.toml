@@ -52,8 +52,8 @@ asistente = ""
 
 [asistente]
 # cómo se presenta el libro en las instrucciones del asistente: «Eres el asistente del libro «<título>», <esto>.»
-descripcion = "un libro con librerías propias en Julia"
-lectores = "Interesados en aprender los fundamentos de la Lógica con conocimientos en programación"
+descripcion = "un códice universitario de Lógica proposicional y de primer orden que implementa sus algoritmos (tableros semánticos, formas normales, DPLL, resolución) en librerías propias en Julia"
+lectores = "Sus lectores saben programar, pero muchos empiezan con la Lógica formal."
 
 # SERVIDORES ACOMPAÑANTES (Julia/Servidor/src/acompanantes.jl): arrancar.jl (también desde el panel) lanza JuLIus en
 # segundo plano y lo cierra al parar, así el lector arranca una sola cosa; empaquetar.jl mete en el paquete la versión de
