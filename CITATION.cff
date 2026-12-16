@@ -1,0 +1,38 @@
+# CITATION.cff — cómo citar este códice. Lo escribe «Aplicar la configuración del códice»
+# (herramientas/configuracion/aplicar.jl) desde libro.toml: no se edita a mano.
+cff-version: 1.2.0
+message: "Si usas este códice, cítalo así."
+type: software
+title: "Lógica Informática"
+authors:
+  - family-names: "Sancho Caparrini"
+    given-names: "Fernando"
+    affiliation: "Dpt. Ciencias de la Computación e Inteligencia Artificial, Universidad de Sevilla"
+version: "2026"
+url: "https://fsancho.github.io/Logica-Informatica/"
+license:
+  - "CC-BY-NC-SA-4.0"
+  - "MIT"
+keywords:
+  - "lógica proposicional"
+  - "lógica de primer orden"
+  - "tableros semánticos"
+  - "formas normales"
+  - "DPLL"
+  - "resolución"
+  - "Skolem"
+  - "Julia"
+  - "JuLIus"
+abstract: "Un recorrido por la Lógica Computacional, desde los fundamentos hasta la implementación efectiva de sus algoritmos en Julia."
+preferred-citation:
+  type: book
+  title: "Lógica Informática"
+  authors:
+    - family-names: "Sancho Caparrini"
+      given-names: "Fernando"
+      affiliation: "Dpt. Ciencias de la Computación e Inteligencia Artificial, Universidad de Sevilla"
+  year: 2026
+  edition: "2026"
+  url: "https://fsancho.github.io/Logica-Informatica/"
+  languages:
+    - "es"
