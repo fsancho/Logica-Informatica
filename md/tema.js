@@ -129,8 +129,12 @@ if (!PAGINA_DEL_SISTEMA && !PRESENTACION) {
 
 // EL LIBRO: título, carpeta de las librerías, nombre del paquete, autor y licencias. NO se cambia aquí: lo escribe, desde libro.toml, la tarea
 // «Aplicar la configuración del libro» (herramientas/configuracion/aplicar.jl).
-var LIBRO = {titulo: 'Lógica Informática', librerias: 'Julia/Librerias', clave: 'LogicaJulia', idioma: 'es', autor: 'Fernando Sancho Caparrini', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Logica-Informatica/', asistente: 'un códice universitario de Lógica proposicional y de primer orden que implementa sus algoritmos (tableros semánticos, formas normales, DPLL, resolución) en librerías propias en Julia', lectores: 'Sus lectores saben programar, pero muchos empiezan con la Lógica formal.', cita_autor: 'Sancho Caparrini, Fernando', edicion: '2026', scripts: ['md/libro/julius/julius-embed.js', 'md/libro/julius-libro.js']};
+var LIBRO = {titulo: 'Lógica Informática', librerias: 'Julia/Librerias', clave: 'LogicaJulia', idioma: 'es', autor: 'Fernando Sancho Caparrini', anio: '2026', licencia_textos: 'CC BY-NC-SA 4.0', licencia_textos_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es', licencia_codigo: 'MIT', web: 'https://fsancho.github.io/Logica-Informatica/', asistente: 'un códice universitario de Lógica proposicional y de primer orden que implementa sus algoritmos (tableros semánticos, formas normales, DPLL, resolución) en librerías propias en Julia', lectores: 'Sus lectores saben programar, pero muchos empiezan con la Lógica formal.', cita_autor: 'Sancho Caparrini, Fernando', edicion: '2026', scripts: ['md/libro/julius/julius-embed.js', 'md/libro/julius-libro.js'], bibliotecas: ['https://codicarium.eu/']};
 window.LIBRO = LIBRO;
+// itinera.js: la barra de un itinerario ENTRE CÓDICES, de una biblioteca, si el lector viene de uno (la dirección lo dice,
+// y se quita de ella: antes de que la lean los demás)
+document.write('<script src="' +
+    document.currentScript.src.replace(/[^/]*$/, 'itinera.js') + '"><\/script>');
 // LENGUAJES DE CÓDIGO propios de un libro (los bloques «~~~~ milenguaje» con color): un script propio (abajo) añade
 //     (window.lenguajesCodigo ||= []).push({nombre: 'milenguaje', definicion: function (hljs) { return {…}; }});
 // con la definición de highlight.js (https://highlightjs.readthedocs.io/en/latest/language-guide.html). markdeep trae
