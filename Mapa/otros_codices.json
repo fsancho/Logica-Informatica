@@ -96,6 +96,51 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html#m%C3%A9todos_de_resoluci%C3%B3n/consistencia_de_arcos_ac3/mantener_la_arcoconsistencia_durante_la_b%C3%BAsqueda_mac"
    }
   ],
+  "hist.diagonal_cantor": [
+   {
+    "tipo": "mismo",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Argumento diagonal",
+    "capitulo": "Preliminares",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Preliminares/index.html#cardinalidad"
+   }
+  ],
+  "hist.incompletitud": [
+   {
+    "tipo": "mismo",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Teorema de incompletitud",
+    "capitulo": "Reducciones y Problemas Indecidibles",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Reducciones/index.html#la_incompletitud"
+   }
+  ],
+  "hist.indecidibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Entscheidungsproblem",
+    "capitulo": "Introducción",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Introduccion/index.html"
+   }
+  ],
+  "hist.paradoja_russell": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Argumento diagonal",
+    "capitulo": "Preliminares",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Preliminares/index.html#cardinalidad"
+   }
+  ],
+  "hist.programa_hilbert": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Entscheidungsproblem",
+    "capitulo": "Introducción",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Introduccion/index.html"
+   }
+  ],
   "jl.modulos": [
    {
     "tipo": "mismo",
@@ -142,6 +187,15 @@
     "nombre": "Reducción de listas (reduce)",
     "capitulo": "Uso avanzado de listas",
     "url": "https://fsancho.github.io/NetLogo-Una-herramienta-de-modelado/Temas/Listas/index.html#iteraciones_sobre_listas"
+   }
+  ],
+  "lp.algoritmo_decision": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Conjunto recursivo",
+    "capitulo": "Funciones Recursivas",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Funciones_Recursivas/index.html#predicados_y_conjuntos_recursivos"
    }
   ],
   "lp.clausula": [
@@ -248,6 +302,15 @@
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/sintaxis_y_sem%C3%A1ntica"
    }
   ],
+  "lp.induccion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Principio de inducción débil",
+    "capitulo": "Preliminares",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Preliminares/index.html#pruebas_matem%C3%A1ticas/principio_de_inducci%C3%B3n_d%C3%A9bil"
+   }
+  ],
   "lp.leyes_algebra": [
    {
     "tipo": "relacionado",
@@ -255,6 +318,13 @@
     "nombre": "Fórmulas equivalentes",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/f%C3%B3rmulas_equivalentes"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Operaciones con conjuntos",
+    "capitulo": "Preliminares",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Preliminares/index.html#conjuntos"
    }
   ],
   "lp.literal": [
@@ -291,6 +361,13 @@
     "nombre": "Problema SAT",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Conjunto r.e. completo",
+    "capitulo": "Reducciones y Problemas Indecidibles",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Reducciones/index.html#conjuntos_completos"
    }
   ],
   "lp.resolucion": [
@@ -343,6 +420,13 @@
     "nombre": "Consecuencia lógica por reducción al absurdo",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Reducción al absurdo",
+    "capitulo": "Preliminares",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Preliminares/index.html#pruebas_matem%C3%A1ticas/reducci%C3%B3n_al_absurdo"
    }
   ],
   "lp.transformacion_fn": [
@@ -386,6 +470,20 @@
     "nombre": "Semidecidibilidad de la LPO",
     "capitulo": "Lógica de Primer Orden",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sem%C3%A1ntica"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Conjunto recursivamente enumerable",
+    "capitulo": "Conjuntos Recursivamente Enumerables. Indecidibilidad",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Conjuntos_RE/index.html#conjuntos_recursivamente_enumerables"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Entscheidungsproblem",
+    "capitulo": "Introducción",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Introduccion/index.html"
    }
   ],
   "lpo.forma_skolem": [
@@ -413,6 +511,22 @@
     "nombre": "Variables libres y ligadas; sentencia",
     "capitulo": "Lógica de Primer Orden",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Primer_Orden/index.html#sintaxis"
+   }
+  ],
+  "lpo.indecidibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Conjunto recursivamente enumerable",
+    "capitulo": "Conjuntos Recursivamente Enumerables. Indecidibilidad",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Conjuntos_RE/index.html#conjuntos_recursivamente_enumerables"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Teoría de la Computabilidad",
+    "nombre": "Problema de la parada",
+    "capitulo": "Conjuntos Recursivamente Enumerables. Indecidibilidad",
+    "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Conjuntos_RE/index.html#el_problema_de_la_parada"
    }
   ],
   "lpo.l_estructura": [
