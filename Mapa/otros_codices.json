@@ -76,6 +76,13 @@
     "nombre": "Coloreado de mapas",
     "capitulo": "Satisfacción de Restricciones",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Reducción",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/reducir"
    }
   ],
   "app.n_reinas": [
@@ -85,6 +92,13 @@
     "nombre": "Problema de las N reinas",
     "capitulo": "Satisfacción de Restricciones",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Satisfaccion_de_Restricciones/index.html#definici%C3%B3n_formal_de_csp/algunos_ejemplos_cl%C3%A1sicos"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Vuelta atrás",
+    "capitulo": "Buscar sin mirarlo todo",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Buscar_sin_Mirarlo_Todo/index.html#m%C3%A1s_all%C3%A1_de_la_mochila/ocho_reinas"
    }
   ],
   "app.sudoku": [
@@ -115,6 +129,13 @@
    }
   ],
   "hist.indecidibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "El problema de la parada",
+    "capitulo": "Más allá de P y NP",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Mas_Alla_de_NP/index.html#lo_que_no_se_puede_calcular"
+   },
    {
     "tipo": "relacionado",
     "libro": "Teoría de la Computabilidad",
@@ -244,6 +265,13 @@
   "lp.dpll": [
    {
     "tipo": "mismo",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Suponer y deducir (DPLL)",
+    "capitulo": "Buscar sin mirarlo todo",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Buscar_sin_Mirarlo_Todo/index.html#la_teor%C3%ADa/deducir_lo_obligado"
+   },
+   {
+    "tipo": "mismo",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "Algoritmo DPLL",
     "capitulo": "Lógica Proposicional",
@@ -255,6 +283,15 @@
     "nombre": "Propagación de unidades",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/dpll"
+   }
+  ],
+  "lp.equisatisfactibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Reducción",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/reducir"
    }
   ],
   "lp.equivalencia": [
@@ -357,10 +394,31 @@
   "lp.problema_sat": [
    {
     "tipo": "mismo",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Cumplir una fórmula (SAT)",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/el_primero_de_todos"
+   },
+   {
+    "tipo": "mismo",
     "libro": "Inteligencia Artificial en Julia",
     "nombre": "Problema SAT",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/deducci%C3%B3n"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "La pregunta P = NP",
+    "capitulo": "Fácil de comprobar",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Facil_de_Comprobar/index.html#la_teor%C3%ADa/la_pregunta"
+   },
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Teorema de Cook y Levin",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/el_primero_de_todos"
    },
    {
     "tipo": "relacionado",
@@ -380,6 +438,13 @@
    }
   ],
   "lp.satisfactibilidad": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Cumplir una fórmula (SAT)",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/el_primero_de_todos"
+   },
    {
     "tipo": "relacionado",
     "libro": "Inteligencia Artificial en Julia",
@@ -436,6 +501,24 @@
     "nombre": "Paso a forma normal",
     "capitulo": "Lógica Proposicional",
     "url": "https://fsancho.github.io/Inteligencia-Artificial/Temas/Logica_Proposicional/index.html#l%C3%B3gica_proposicional/formas_normales"
+   }
+  ],
+  "lp.transicion_fase": [
+   {
+    "tipo": "mismo",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Dónde está lo difícil",
+    "capitulo": "Buscar sin mirarlo todo",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Buscar_sin_Mirarlo_Todo/index.html#verificar/romper_otra_ni_pocas_ni_muchas_condiciones"
+   }
+  ],
+  "lp.tseitin": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "Teorema de Cook y Levin",
+    "capitulo": "El mismo problema, disfrazado",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/El_Mismo_Problema_Disfrazado/index.html#la_teor%C3%ADa/el_primero_de_todos"
    }
   ],
   "lp.valoracion": [
@@ -527,6 +610,15 @@
     "nombre": "Problema de la parada",
     "capitulo": "Conjuntos Recursivamente Enumerables. Indecidibilidad",
     "url": "https://fsancho.github.io/Teoria-de-la-Computabilidad/Temas/Conjuntos_RE/index.html#el_problema_de_la_parada"
+   }
+  ],
+  "lpo.juego_evaluacion": [
+   {
+    "tipo": "relacionado",
+    "libro": "Algoritmos y complejidad",
+    "nombre": "La clase PSPACE",
+    "capitulo": "Más allá de P y NP",
+    "url": "https://fsancho.github.io/Algoritmos-y-complejidad/Temas/Mas_Alla_de_NP/index.html#la_memoria"
    }
   ],
   "lpo.l_estructura": [
